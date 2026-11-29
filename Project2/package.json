@@ -1,0 +1,17 @@
+{
+  "name": "project2-hd2d-starlight-catgirl",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "preview": "node scripts/preview.mjs",
+    "build:standalone": "node scripts/build-standalone.mjs",
+    "create-char": "node scripts/pixellab-create.mjs",
+    "animate": "node scripts/pixellab-animate.mjs"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}

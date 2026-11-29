@@ -1,0 +1,125 @@
+{
+  "character": {
+    "id": "b8728079-ef42-478d-9315-5e0f5b78f374",
+    "name": "Idle",
+    "prompt": "Cute anime whale maid girl with long voluminous wavy royal-blue to sky-blue gradient hair, single curved ahoge on top, ruffled white lace maid headdress, dark-navy whale fin ears on sides of head with small sky-blue bows, cheerful smiling face with bright blue eyes, wearing dark-navy and white Victorian maid dress with cold-shoulder puffed sleeves, white ruffled lace bib with navy bow at collar, white frilly maid apron embroidered with a tiny dark-blue whale at bottom, gold-embroidered trim and small ribbons along long dark-navy and blue-striped skirt with white ruffled petticoat, large white back waist bow, cute curving dark-navy whale fluke tail emerging from behind her skirt, white stockings, and navy Mary Jane shoes.",
+    "size": {
+      "width": 64,
+      "height": 64
+    },
+    "directions": 8,
+    "view": "low top-down"
+  },
+  "spritesheet": {
+    "path": "Cute_anime_whale_maid_gi-Idle.png",
+    "cell_size": {
+      "width": 88,
+      "height": 88
+    },
+    "sheet_size": {
+      "width": 704,
+      "height": 968
+    },
+    "columns": 8,
+    "pivot": "cell-center",
+    "rows": [
+      {
+        "row": 0,
+        "type": "rotations",
+        "frame_count": 8,
+        "directions": [
+          "south",
+          "south-east",
+          "east",
+          "north-east",
+          "north",
+          "north-west",
+          "west",
+          "south-west"
+        ]
+      },
+      {
+        "row": 1,
+        "type": "animation",
+        "frame_count": 8,
+        "animation": "idle",
+        "animation_group_id": "214b371d-7f75-4eff-a7d5-01bdc7247594",
+        "direction": "south"
+      },
+      {
+        "row": 2,
+        "type": "animation",
+        "frame_count": 8,
+        "animation": "idle",
+        "animation_group_id": "214b371d-7f75-4eff-a7d5-01bdc7247594",
+        "direction": "south-east"
+      },
+      {
+        "row": 3,
+        "type": "animation",
+        "frame_count": 8,
+        "animation": "idle",
+        "animation_group_id": "214b371d-7f75-4eff-a7d5-01bdc7247594",
+        "direction": "east"
+      },
+      {
+        "row": 4,
+        "type": "animation",
+        "frame_count": 8,
+        "animation": "idle",
+        "animation_group_id": "214b371d-7f75-4eff-a7d5-01bdc7247594",
+        "direction": "north-east"
+      },
+      {
+        "row": 5,
+        "type": "animation",
+        "frame_count": 8,
+        "animation": "idle",
+        "animation_group_id": "214b371d-7f75-4eff-a7d5-01bdc7247594",
+        "direction": "north"
+      },
+      {
+        "row": 6,
+        "type": "animation",
+        "frame_count": 8,
+        "animation": "walking",
+        "animation_group_id": "e948eee8-497f-4416-b6e8-a6b658b1bd35",
+        "direction": "south"
+      },
+      {
+        "row": 7,
+        "type": "animation",
+        "frame_count": 8,
+        "animation": "walking",
+        "animation_group_id": "e948eee8-497f-4416-b6e8-a6b658b1bd35",
+        "direction": "south-east"
+      },
+      {
+        "row": 8,
+        "type": "animation",
+        "frame_count": 8,
+        "animation": "walking",
+        "animation_group_id": "e948eee8-497f-4416-b6e8-a6b658b1bd35",
+        "direction": "east"
+      },
+      {
+        "row": 9,
+        "type": "animation",
+        "frame_count": 8,
+        "animation": "walking",
+        "animation_group_id": "e948eee8-497f-4416-b6e8-a6b658b1bd35",
+        "direction": "north-east"
+      },
+      {
+        "row": 10,
+        "type": "animation",
+        "frame_count": 8,
+        "animation": "walking",
+        "animation_group_id": "e948eee8-497f-4416-b6e8-a6b658b1bd35",
+        "direction": "north"
+      }
+    ]
+  },
+  "export_version": "1.0",
+  "export_date": "2026-11-29T12:03:37.275531+00:00"
+}

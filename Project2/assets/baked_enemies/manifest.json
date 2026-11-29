@@ -1,0 +1,65 @@
+{
+  "minion": {
+    "file": "minion.png",
+    "cols": 6,
+    "rows": 9,
+    "cellSize": 64,
+    "walkFrames": 6,
+    "attackFrames": 4,
+    "deathFrames": 5
+  },
+  "rogue": {
+    "file": "rogue.png",
+    "cols": 6,
+    "rows": 9,
+    "cellSize": 64,
+    "walkFrames": 6,
+    "attackFrames": 4,
+    "deathFrames": 5
+  },
+  "warrior": {
+    "file": "warrior.png",
+    "cols": 6,
+    "rows": 9,
+    "cellSize": 64,
+    "walkFrames": 6,
+    "attackFrames": 4,
+    "deathFrames": 5
+  },
+  "mage": {
+    "file": "mage.png",
+    "cols": 6,
+    "rows": 9,
+    "cellSize": 64,
+    "walkFrames": 6,
+    "attackFrames": 4,
+    "deathFrames": 5
+  },
+  "mimic": {
+    "file": "mimic.png",
+    "cols": 6,
+    "rows": 9,
+    "cellSize": 64,
+    "walkFrames": 6,
+    "attackFrames": 4,
+    "deathFrames": 5
+  },
+  "miniboss_lich": {
+    "file": "miniboss_lich.png",
+    "cols": 6,
+    "rows": 9,
+    "cellSize": 80,
+    "walkFrames": 6,
+    "attackFrames": 4,
+    "deathFrames": 5
+  },
+  "boss_dragon": {
+    "file": "boss_dragon.png",
+    "cols": 6,
+    "rows": 9,
+    "cellSize": 112,
+    "walkFrames": 6,
+    "attackFrames": 4,
+    "deathFrames": 5
+  }
+}

@@ -1,0 +1,125 @@
+{
+  "character": {
+    "id": "8891045b-bbb7-47e7-bbd0-e58571943b47",
+    "name": "Idle",
+    "prompt": "Elegant anime Victorian sunburst maiden with long flowing vivid terracotta-orange to warm-amber hair, orange sunburst daisy hair ornament with black ribbon and cream tassels on the left side of head, composed serene expression with golden-amber eyes, wearing cream-ivory Victorian capelet dress with orange sunburst floral emblems on both shoulders, ruffled high collar with orange sunburst flower brooch and black neck ribbon, puffed ivory sleeves with crisscrossed laced forearm cuffs, dark charcoal-black high corset waist with delicate gold chain and hanging terracotta-orange and black ribbon sashes, long pleated cream-ivory skirt with orange floral hem filigree layered over a black underskirt with orange sunburst motifs and white ruffled petticoat, black bow with long black-and-orange tails at the back waist, and lace-up ivory ankle boots.",
+    "size": {
+      "width": 64,
+      "height": 64
+    },
+    "directions": 8,
+    "view": "low top-down"
+  },
+  "spritesheet": {
+    "path": "Elegant_anime_Victorian-Idle.png",
+    "cell_size": {
+      "width": 76,
+      "height": 76
+    },
+    "sheet_size": {
+      "width": 608,
+      "height": 836
+    },
+    "columns": 8,
+    "pivot": "cell-center",
+    "rows": [
+      {
+        "row": 0,
+        "type": "rotations",
+        "frame_count": 8,
+        "directions": [
+          "south",
+          "south-east",
+          "east",
+          "north-east",
+          "north",
+          "north-west",
+          "west",
+          "south-west"
+        ]
+      },
+      {
+        "row": 1,
+        "type": "animation",
+        "frame_count": 8,
+        "animation": "walking",
+        "animation_group_id": "24ca2d39-791b-4797-8c95-108ec638b8f5",
+        "direction": "south"
+      },
+      {
+        "row": 2,
+        "type": "animation",
+        "frame_count": 8,
+        "animation": "walking",
+        "animation_group_id": "24ca2d39-791b-4797-8c95-108ec638b8f5",
+        "direction": "south-east"
+      },
+      {
+        "row": 3,
+        "type": "animation",
+        "frame_count": 8,
+        "animation": "walking",
+        "animation_group_id": "24ca2d39-791b-4797-8c95-108ec638b8f5",
+        "direction": "east"
+      },
+      {
+        "row": 4,
+        "type": "animation",
+        "frame_count": 8,
+        "animation": "walking",
+        "animation_group_id": "24ca2d39-791b-4797-8c95-108ec638b8f5",
+        "direction": "north-east"
+      },
+      {
+        "row": 5,
+        "type": "animation",
+        "frame_count": 8,
+        "animation": "walking",
+        "animation_group_id": "24ca2d39-791b-4797-8c95-108ec638b8f5",
+        "direction": "north"
+      },
+      {
+        "row": 6,
+        "type": "animation",
+        "frame_count": 8,
+        "animation": "idle",
+        "animation_group_id": "ab918cde-c703-4da7-a633-cd8cb28fd9f7",
+        "direction": "south"
+      },
+      {
+        "row": 7,
+        "type": "animation",
+        "frame_count": 8,
+        "animation": "idle",
+        "animation_group_id": "ab918cde-c703-4da7-a633-cd8cb28fd9f7",
+        "direction": "south-east"
+      },
+      {
+        "row": 8,
+        "type": "animation",
+        "frame_count": 8,
+        "animation": "idle",
+        "animation_group_id": "ab918cde-c703-4da7-a633-cd8cb28fd9f7",
+        "direction": "east"
+      },
+      {
+        "row": 9,
+        "type": "animation",
+        "frame_count": 8,
+        "animation": "idle",
+        "animation_group_id": "ab918cde-c703-4da7-a633-cd8cb28fd9f7",
+        "direction": "north-east"
+      },
+      {
+        "row": 10,
+        "type": "animation",
+        "frame_count": 8,
+        "animation": "idle",
+        "animation_group_id": "ab918cde-c703-4da7-a633-cd8cb28fd9f7",
+        "direction": "north"
+      }
+    ]
+  },
+  "export_version": "1.0",
+  "export_date": "2026-11-29T12:14:54.990722+00:00"
+}

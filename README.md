@@ -1,30 +1,14 @@
-# Gemini 4 Neon · 立体书宣传短片 (1080×1080, 14.0s)
+# Gemini-Project
 
-参考 [`nolangz/popup-book-constraints`](https://github.com/nolangz/popup-book-constraints) 的手工定格立体书（Stop-Motion Pop-Up Book）美学制作的 **1080×1080 / 14.0 秒** Gemini 4 Neon 宣传短片。
+本仓库包含两个基于 Three.js 与现代 Web 媒体管线制作的创意项目：
 
-## 成品输出
+## [Project2 · 星光圣殿（HD-2D × 3D 像素肉鸽幸存者）](./Project2/)
+- **一键离线启动（无需安装任何依赖）**：下载或双击打开 [`Project2/starlight-sanctuary.html`](./Project2/starlight-sanctuary.html) 即可直接在浏览器游玩（所有 3D 场景、像素角色、预烘焙怪物、17 轨 CC0 音效/BGM 与像素字体均已单文件内嵌）。
+- **三位 8 方向像素主角（选人界面自由切换）**：
+  - **极其猫**（星穹异瞳魔导 · 高移速高暴击）
+  - **大肥鱼**（深海鲸歌女仆 · 135 血量 + 开局寒星潮汐结界）
+  - **Claude酱**（晨曦星芒圣女 · 开局双发星芒弹 + 爆发减冷却）
+- 本地开发运行与重新打包见 [`Project2/README.md`](./Project2/README.md)。
 
-- 成片视频：`renders/gemini-4-neon-1080x1080.mp4`（1080×1080，24 fps，H.264 `yuv420p`，48 kHz 立体声 AAC，14.00 秒）
-- 关键帧预览：`renders/keyframes/frame_*.png`
-- 音频分轨：`assets/audio/{foley,musicbox,mix}.wav`
-
-## 工程结构
-
-- `index.html` — 1080×1080 主合成页（Three.js 3D 纸艺舞台 + 手撕纸条定格字幕）
-- `src/timeline.js` — 画面机关、镜头机位、字幕与音频共用的唯一时间轴真源（14.0s）
-- `src/art.js` & `src/paper.js` — 程序化手剪纸纹、贴纸白边、烫金布面封面、百叶窗翻转画幅、纸艺立牌
-- `src/handmade.js` — 五维定格手工层（TIME 12 fps 一拍二不规则节奏、SPACE 手放微抖、FORM 边缘颤动、MATTER 颗粒+16采样景深散景、LIGHT 曝光微闪）
-- `src/scene.js` — Three.js 3D 立体书机械结构与灯光渲染
-- `scripts/sound.mjs` — 纯 Node 程序化合成纸艺拟音（拉条、翻页、爆开、折页、百叶窗、木击）+ 八音盒配乐
-- `scripts/fetch-fonts.mjs` — 按文案字符集拉取子集化中英文字体（Noto Serif SC / Long Cang / Special Elite）
-- `scripts/render.mjs` — 无头 Chrome 逐帧渲染并经 FFmpeg 封装 MP4
-- `scripts/preview.mjs` — 本地浏览器交互预览服务
-
-## 常用命令
-
-```bash
-npm run preview   # 本地浏览器实时预览（http://127.0.0.1:4173/?autoplay=1）
-npm run sound     # 重新合成音频分轨与混音（assets/audio/*.wav）
-npm run fonts     # 修改文案后重新拉取子集字体
-npm run render    # 重新渲染 1080×1080 MP4 至 renders/gemini-4-neon-1080x1080.mp4
-```
+## [Project1 · Gemini 4 Neon 1080×1080 立体书宣传片](./Project1/)
+- 手绘风 3D 立体翻书 WebGL 动画与 CC0 音效渲染项目，说明见 [`Project1/README.md`](./Project1/README.md)。

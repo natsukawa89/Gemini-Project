@@ -6,6 +6,7 @@ renders/
 
 # Dependencies & caches
 node_modules/
+.tmp-standalone/
 
 # Secrets
 .env
