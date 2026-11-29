@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-composition-variables="[
+    {&quot;id&quot;:&quot;captions&quot;,&quot;type&quot;:&quot;boolean&quot;,&quot;label&quot;:&quot;字幕（烧进画面）&quot;,&quot;default&quot;:true},
+    {&quot;id&quot;:&quot;fps&quot;,&quot;type&quot;:&quot;enum&quot;,&quot;label&quot;:&quot;TIME · 定格帧率&quot;,&quot;default&quot;:&quot;12&quot;,&quot;options&quot;:[{&quot;value&quot;:&quot;8&quot;,&quot;label&quot;:&quot;8 fps&quot;},{&quot;value&quot;:&quot;12&quot;,&quot;label&quot;:&quot;12 fps（一拍二）&quot;},{&quot;value&quot;:&quot;24&quot;,&quot;label&quot;:&quot;24 fps（逐帧）&quot;}]},
+    {&quot;id&quot;:&quot;jitter&quot;,&quot;type&quot;:&quot;number&quot;,&quot;label&quot;:&quot;SPACE · 手放位移&quot;,&quot;default&quot;:1,&quot;min&quot;:0,&quot;max&quot;:2,&quot;step&quot;:0.05},
+    {&quot;id&quot;:&quot;boil&quot;,&quot;type&quot;:&quot;number&quot;,&quot;label&quot;:&quot;FORM · 边缘颤动&quot;,&quot;default&quot;:1,&quot;min&quot;:0,&quot;max&quot;:2,&quot;step&quot;:0.05},
+    {&quot;id&quot;:&quot;matter&quot;,&quot;type&quot;:&quot;number&quot;,&quot;label&quot;:&quot;MATTER · 颗粒&quot;,&quot;default&quot;:1,&quot;min&quot;:0,&quot;max&quot;:2,&quot;step&quot;:0.05},
+    {&quot;id&quot;:&quot;flicker&quot;,&quot;type&quot;:&quot;number&quot;,&quot;label&quot;:&quot;LIGHT · 曝光闪烁&quot;,&quot;default&quot;:1,&quot;min&quot;:0,&quot;max&quot;:2,&quot;step&quot;:0.05}
+  ]">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=1080, height=1080">
+    <title>Gemini 4 Neon · 立体书</title>
+    <script type="importmap">{ "imports": { "three": "./assets/vendor/three/three.module.js" } }</script>
+    <style>
+      @font-face { font-family: "Noto Serif SC"; font-style: normal; font-weight: 500; font-display: block; src: url("assets/fonts/NotoSerifSC-500.woff2") format("woff2"); }
+      @font-face { font-family: "Noto Serif SC"; font-style: normal; font-weight: 900; font-display: block; src: url("assets/fonts/NotoSerifSC-900.woff2") format("woff2"); }
+      @font-face { font-family: "Long Cang"; font-style: normal; font-weight: 400; font-display: block; src: url("assets/fonts/LongCang-400.woff2") format("woff2"); }
+      @font-face { font-family: "Special Elite"; font-style: normal; font-weight: 400; font-display: block; src: url("assets/fonts/SpecialElite-400.woff2") format("woff2"); }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1080px; overflow: hidden; background: #120c08; }
+      #root { position: relative; width: 1080px; height: 1080px; overflow: hidden; background: #120c08; }
+      #stage { position: absolute; inset: 0; width: 1080px; height: 1080px; display: block; }
+      #captions { position: absolute; inset: 0; pointer-events: none; }
+      .cap {
+        position: absolute; left: 0; right: 0; bottom: 54px; height: 92px;
+        display: flex; align-items: center; justify-content: center;
+      }
+      .cap-paper {
+        display: block; opacity: 0;
+        font-family: "Noto Serif SC", "Songti SC", serif;
+        font-weight: 900; font-size: 40px; line-height: 56px; letter-spacing: 0.04em;
+        color: #1f1b17; background: #f3ebdd; padding: 14px 36px 15px;
+        box-shadow: 0 8px 24px rgba(12, 8, 4, 0.50);
+        clip-path: polygon(
+          0.6% 6%, 12% 0%, 31% 4%, 52% 1%, 73% 5%, 91% 0%, 99.4% 7%,
+          100% 52%, 98.8% 94%, 82% 100%, 61% 96%, 40% 100%, 18% 95%, 1.4% 100%, 0% 48%
+        );
+        will-change: transform, opacity;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="14.0" data-width="1080" data-height="1080">
+      <canvas id="stage" width="1080" height="1080"></canvas>
+      <div id="captions"></div>
+      <audio id="mix" src="assets/audio/mix.wav" preload="none" data-start="0" data-duration="14.0" data-volume="1"></audio>
+    </div>
+
+    <script type="module">
+      import { CUES, DURATION } from "./src/timeline.js";
+      import "./src/scene.js";
+
+      const capRoot = document.getElementById("captions");
+      const capEls = CUES.map((c) => {
+        const wrap = document.createElement("div");
+        wrap.className = "cap";
+        const span = document.createElement("span");
+        span.className = "cap-paper";
+        span.textContent = c.text;
+        wrap.appendChild(span);
+        capRoot.appendChild(wrap);
+        return { el: span, cue: c };
+      });
+
+      function updateCaptions(t) {
+        for (const { el, cue } of capEls) {
+          const inDur = 0.28;
+          const outDur = 0.18;
+          const outStart = Math.max(cue.start + 0.3, cue.end - outDur);
+          let op = 0, dy = 16, sc = 0.96;
+          if (t >= cue.start && t <= cue.end) {
+            if (t < cue.start + inDur) {
+              const u = Math.min(1, Math.max(0, (t - cue.start) / inDur));
+              const v = 1 - Math.pow(1 - u, 3);
+              op = v; dy = 16 * (1 - v); sc = 0.96 + 0.04 * v;
+            } else if (t > outStart) {
+              const u = Math.min(1, Math.max(0, (t - outStart) / outDur));
+              const v = 1 - u * u;
+              op = v; dy = -4 * u; sc = 1;
+            } else {
+              op = 1; dy = 0; sc = 1;
+            }
+          }
+          el.style.opacity = op.toFixed(4);
+          el.style.transform = `translateY(${dy.toFixed(2)}px) scale(${sc.toFixed(4)}) rotate(${cue.rot}deg)`;
+        }
+      }
+
+      const params = new URLSearchParams(location.search);
+      if (params.get("captions") === "false") capRoot.style.display = "none";
+
+      window.__seekTo = function (t) {
+        window.__hfThreeTime = t;
+        updateCaptions(t);
+        window.dispatchEvent(new CustomEvent("hf-seek", { detail: { time: t } }));
+      };
+
+      // Optional live preview playback when opened directly in browser with ?autoplay=1
+      if (params.get("autoplay") === "1") {
+        window.__hf.buildReady["popup-book"].then(() => {
+          const t0 = performance.now();
+          const tick = () => {
+            const elapsed = ((performance.now() - t0) / 1000) % DURATION;
+            window.__seekTo(elapsed);
+            requestAnimationFrame(tick);
+          };
+          requestAnimationFrame(tick);
+        });
+      }
+    </script>
+  </body>
+</html>

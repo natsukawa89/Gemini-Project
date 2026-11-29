@@ -1,0 +1,15 @@
+{
+  "name": "gemini-4-neon-popup-book",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "fonts": "node scripts/fetch-fonts.mjs",
+    "sound": "node scripts/sound.mjs",
+    "render": "node scripts/render.mjs",
+    "preview": "node scripts/preview.mjs"
+  },
+  "devDependencies": {
+    "ffmpeg-static": "^5.2.0",
+    "puppeteer-core": "^23.11.1"
+  }
+}

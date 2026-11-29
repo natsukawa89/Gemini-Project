@@ -1,0 +1,17 @@
+# Render output & preview artifacts
+renders/
+*.mp4
+*.mov
+*.webm
+
+# Dependencies & caches
+node_modules/
+
+# Secrets
+.env
+.env.*
+*.pem
+*.key
+
+# OS
+.DS_Store
