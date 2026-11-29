@@ -13,5 +13,8 @@ node_modules/
 *.pem
 *.key
 
+# Agent skills & local tooling
+.agents/
+
 # OS
 .DS_Store
