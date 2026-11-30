@@ -236,7 +236,13 @@ export function createInspector2D(root, initialSheet) {
   drawMain();
 
   let rafId = 0;
+  let active = false;
+
   function tick(now) {
+    if (!active) {
+      rafId = 0;
+      return;
+    }
     rafId = requestAnimationFrame(tick);
     if (!playing) return;
     if (now - lastTick >= 1000 / fps) {
@@ -245,9 +251,23 @@ export function createInspector2D(root, initialSheet) {
       drawMain();
     }
   }
-  rafId = requestAnimationFrame(tick);
+
+  function setActive(nextActive) {
+    const flag = Boolean(nextActive);
+    if (flag === active) return;
+    active = flag;
+    if (active) {
+      lastTick = performance.now();
+      drawMain();
+      if (!rafId) rafId = requestAnimationFrame(tick);
+    } else if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
+  }
 
   return {
+    setActive,
     updateSheet(newSheet) {
       sheet = newSheet;
       renderAnimButtons();
@@ -257,7 +277,7 @@ export function createInspector2D(root, initialSheet) {
       if (showFullSheet) drawFullSheet();
     },
     destroy() {
-      cancelAnimationFrame(rafId);
+      setActive(false);
     },
   };
 }

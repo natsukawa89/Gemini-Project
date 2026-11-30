@@ -8,8 +8,38 @@ import * as esbuild from "esbuild";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = path.resolve(__dirname, "..");
 const REPO_ROOT = path.resolve(PROJECT_ROOT, "..");
-const FFMPEG = path.join(REPO_ROOT, "Project1/node_modules/ffmpeg-static/ffmpeg");
+const FFMPEG_PROJECT1 = path.join(REPO_ROOT, "Project1/node_modules/ffmpeg-static/ffmpeg");
 const TMP_DIR = path.join(PROJECT_ROOT, ".tmp-standalone");
+
+function resolveFfmpegPath() {
+  if (fs.existsSync(FFMPEG_PROJECT1)) {
+    try {
+      fs.accessSync(FFMPEG_PROJECT1, fs.constants.X_OK);
+      console.log(`    [ffmpeg] OK: using ${path.relative(REPO_ROOT, FFMPEG_PROJECT1)}`);
+      return FFMPEG_PROJECT1;
+    } catch (err) {
+      console.warn(`    [ffmpeg] WARN: found ${path.relative(REPO_ROOT, FFMPEG_PROJECT1)} but not executable (${err.message})`);
+    }
+  } else {
+    console.warn(`    [ffmpeg] WARN: missing ${path.relative(REPO_ROOT, FFMPEG_PROJECT1)}`);
+  }
+
+  try {
+    const sysPath = execFileSync("which", ["ffmpeg"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+    if (sysPath) {
+      console.log(`    [ffmpeg] FALLBACK: using system ffmpeg at ${sysPath}`);
+      return sysPath;
+    }
+  } catch {}
+
+  console.warn(
+    "    [ffmpeg] WARNING: No ffmpeg binary available! Images will NOT be compressed (standalone HTML size will increase significantly)."
+  );
+  return null;
+}
+
+let resolvedFfmpeg = null;
+const imageOptStats = { optimized: 0, fallback: 0, origBytes: 0, outBytes: 0 };
 
 const MIME_BY_EXT = {
   ".png": "image/png",
@@ -24,10 +54,21 @@ const MIME_BY_EXT = {
 };
 
 function optimizeImageToJpg(srcAbs, maxDim, quality = 4) {
-  if (!fs.existsSync(FFMPEG)) return { bytes: fs.readFileSync(srcAbs), mime: MIME_BY_EXT[path.extname(srcAbs).toLowerCase()] || "application/octet-stream" };
+  const origBytes = fs.readFileSync(srcAbs);
+  imageOptStats.origBytes += origBytes.length;
+
+  if (!resolvedFfmpeg) {
+    imageOptStats.fallback++;
+    imageOptStats.outBytes += origBytes.length;
+    console.warn(
+      `    [ffmpeg] Uncompressed fallback: ${path.relative(PROJECT_ROOT, srcAbs)} (${(origBytes.length / 1024).toFixed(1)} KB)`
+    );
+    return { bytes: origBytes, mime: MIME_BY_EXT[path.extname(srcAbs).toLowerCase()] || "application/octet-stream" };
+  }
+
   fs.mkdirSync(TMP_DIR, { recursive: true });
   const outPath = path.join(TMP_DIR, `${path.basename(srcAbs)}_${maxDim}.jpg`);
-  execFileSync(FFMPEG, [
+  execFileSync(resolvedFfmpeg, [
     "-y",
     "-i",
     srcAbs,
@@ -39,7 +80,10 @@ function optimizeImageToJpg(srcAbs, maxDim, quality = 4) {
     "error",
     outPath,
   ]);
-  return { bytes: fs.readFileSync(outPath), mime: "image/jpeg" };
+  const outBytes = fs.readFileSync(outPath);
+  imageOptStats.optimized++;
+  imageOptStats.outBytes += outBytes.length;
+  return { bytes: outBytes, mime: "image/jpeg" };
 }
 
 function collectRuntimeAssets() {
@@ -215,6 +259,9 @@ function buildInlineBootstrapper() {
     return out;
   }
   window.__ASSETS_READY = (async function() {
+    if (typeof DecompressionStream === "undefined") {
+      throw new Error("当前浏览器版本过旧（不支持 DecompressionStream，iOS 需升级至 16.4+ 或使用新版 Safari/Chrome）");
+    }
     const el = document.getElementById("embedded-assets-gz");
     const gzBytes = b64ToBytes(el.textContent.trim());
     el.textContent = "";
@@ -248,7 +295,18 @@ function buildInlineBootstrapper() {
 
 async function main() {
   console.log("1/4 Collecting & optimizing runtime assets...");
+  resolvedFfmpeg = resolveFfmpegPath();
   const entries = collectRuntimeAssets();
+  if (imageOptStats.optimized > 0) {
+    const savedPct = Math.round((1 - imageOptStats.outBytes / Math.max(1, imageOptStats.origBytes)) * 100);
+    console.log(
+      `    [ffmpeg] Compressed ${imageOptStats.optimized} images: ${(imageOptStats.origBytes / 1024).toFixed(1)} KB -> ${(imageOptStats.outBytes / 1024).toFixed(1)} KB (-${savedPct}%)`
+    );
+  } else if (imageOptStats.fallback > 0) {
+    console.warn(
+      `    [ffmpeg] Skipped compression for ${imageOptStats.fallback} images (${(imageOptStats.origBytes / 1024).toFixed(1)} KB uncompressed)`
+    );
+  }
   const archive = packGzippedArchive(entries);
   console.log(
     `    Packed ${entries.length} files | raw ${(archive.rawBytes / 1024 / 1024).toFixed(2)} MB -> gzip ${(archive.gzBytes / 1024 / 1024).toFixed(2)} MB`

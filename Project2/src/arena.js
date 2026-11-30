@@ -78,11 +78,12 @@ export function buildStarlightArena(scene, assets) {
   outerRing.position.y = -0.65;
   scene.add(outerRing);
 
+  const astrolabeTex = buildPixelAstrolabeTexture();
   // 4. Central Crisp Pixel-Art Rotating Astrolabe Circle
   const astrolabe = new THREE.Mesh(
     new THREE.PlaneGeometry(10.5, 10.5),
     new THREE.MeshBasicMaterial({
-      map: buildPixelAstrolabeTexture(),
+      map: astrolabeTex,
       transparent: true,
       opacity: 0.58,
       depthWrite: false,
@@ -320,5 +321,24 @@ export function buildStarlightArena(scene, assets) {
     }
   }
 
-  return { colliders, updateArena, arenaRadius: ARENA_RADIUS, moonAzimuth };
+  function disposeArena() {
+    floor.geometry.dispose();
+    floor.material.dispose();
+    outerRing.geometry.dispose();
+    outerRing.material.dispose();
+    astrolabe.geometry.dispose();
+    astrolabe.material.dispose();
+    astrolabeTex.dispose();
+    borderRing.geometry.dispose();
+    borderRing.material.dispose();
+    starGeo.dispose();
+    starField.material.dispose();
+    sparkTex.dispose();
+    if (moonKey.shadow.map) {
+      moonKey.shadow.map.dispose();
+      moonKey.shadow.map = null;
+    }
+  }
+
+  return { colliders, updateArena, disposeArena, arenaRadius: ARENA_RADIUS, moonAzimuth, moonKey };
 }

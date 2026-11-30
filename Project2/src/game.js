@@ -384,6 +384,8 @@ export function createRoguelikeGame({
   sheetsById = null,
   roster = null,
   initialCharId = "jiqimao",
+  isMobile = false,
+  initialQuality = "high",
   assets,
   audio,
   callbacks,
@@ -396,8 +398,15 @@ export function createRoguelikeGame({
     120
   );
 
-  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  let qualityMode = initialQuality === "eco" ? "eco" : "high";
+  function getTargetPixelRatio() {
+    const dpr = window.devicePixelRatio || 1;
+    if (qualityMode === "eco") return Math.min(dpr, 1.0);
+    return Math.min(dpr, isMobile ? 1.5 : 2);
+  }
+
+  const renderer = new THREE.WebGLRenderer({ antialias: !isMobile, powerPreference: "high-performance" });
+  renderer.setPixelRatio(getTargetPixelRatio());
   renderer.setSize(container.clientWidth, container.clientHeight);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -418,6 +427,7 @@ export function createRoguelikeGame({
 
   // Gentle high-threshold selective bloom (keeps drops, chests & pixel art razor-sharp with zero blowout!)
   const composer = new EffectComposer(renderer);
+  composer.setPixelRatio(getTargetPixelRatio());
   composer.addPass(new RenderPass(scene, camera));
   const bloomPass = new UnrealBloomPass(
     new THREE.Vector2(container.clientWidth, container.clientHeight),
@@ -431,6 +441,38 @@ export function createRoguelikeGame({
   // Build HD-2D Stylized Dungeon Ruins Arena
   const arena = buildStarlightArena(scene, assets);
   const moonAzimuth = arena.moonAzimuth;
+
+  function applyShadowQuality() {
+    if (!arena.moonKey) return;
+    const targetSize = qualityMode === "eco" ? 512 : isMobile ? 1024 : 2048;
+    if (arena.moonKey.shadow.mapSize.x !== targetSize || arena.moonKey.shadow.mapSize.y !== targetSize) {
+      arena.moonKey.shadow.mapSize.set(targetSize, targetSize);
+      if (arena.moonKey.shadow.map) {
+        arena.moonKey.shadow.map.dispose();
+        arena.moonKey.shadow.map = null;
+      }
+      renderer.shadowMap.needsUpdate = true;
+    }
+  }
+
+  function applyQualityMode(nextMode) {
+    qualityMode = nextMode === "eco" ? "eco" : "high";
+    const pr = getTargetPixelRatio();
+    renderer.setPixelRatio(pr);
+    composer.setPixelRatio(pr);
+    bloomPass.enabled = qualityMode === "high";
+    applyShadowQuality();
+    resize();
+    return qualityMode;
+  }
+
+  function renderScene() {
+    if (qualityMode === "eco") {
+      renderer.render(scene, camera);
+    } else {
+      composer.render();
+    }
+  }
 
   // Shared pixel billboard geometries & materials (balanced LDR so pixel colors never wash out!)
   const contactShadowTex = makePixelContactShadowTex();
@@ -604,6 +646,14 @@ export function createRoguelikeGame({
     activeHero = nextHero;
     sheet = nextSheet;
     activeScaleRatio = (sheet.cellHeight || 84) / 84;
+    for (let i = afterimages.length - 1; i >= 0; i--) {
+      const ai = afterimages[i];
+      entitiesGroup.remove(ai.mesh);
+      ai.mesh.geometry.dispose();
+      ai.mat.dispose();
+      ai.tex.dispose();
+      afterimages.splice(i, 1);
+    }
     const oldTex = spriteTex;
     spriteTex = makeSheetTexture(sheet);
     playerStandee.swapTexture(spriteTex, sheet.columns, sheet.totalRows, activeScaleRatio);
@@ -697,9 +747,40 @@ export function createRoguelikeGame({
   const afterimages = [];
   const mines = [];
 
+  let victoryTimer = null;
   const keys = new Set();
-  let orbiting = false;
-  let lastPointerX = 0;
+  const virtualMove = { x: 0, y: 0 };
+  let mouseOrbiting = false;
+  let lastMouseOrbitX = 0;
+  let touchOrbitId = null;
+  let touchOrbitStartX = 0;
+  let touchOrbitStartY = 0;
+  let touchOrbitLastX = 0;
+  let touchOrbitActive = false;
+
+  function getMoveInput() {
+    let inF =
+      (keys.has("KeyW") || keys.has("ArrowUp") ? 1 : 0) -
+      (keys.has("KeyS") || keys.has("ArrowDown") ? 1 : 0);
+    let inR =
+      (keys.has("KeyD") || keys.has("ArrowRight") ? 1 : 0) -
+      (keys.has("KeyA") || keys.has("ArrowLeft") ? 1 : 0);
+
+    if (inF === 0 && inR === 0 && (virtualMove.x !== 0 || virtualMove.y !== 0)) {
+      inR = virtualMove.x;
+      inF = virtualMove.y;
+    }
+    return { inF, inR };
+  }
+
+  function clearInputs() {
+    keys.clear();
+    virtualMove.x = 0;
+    virtualMove.y = 0;
+    mouseOrbiting = false;
+    touchOrbitId = null;
+    touchOrbitActive = false;
+  }
 
   function onKeyDown(e) {
     if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(e.code)) {
@@ -724,37 +805,89 @@ export function createRoguelikeGame({
   function onKeyUp(e) {
     keys.delete(e.code);
   }
-  window.addEventListener("keydown", onKeyDown);
-  window.addEventListener("keyup", onKeyUp);
+  function onWindowBlur() {
+    keys.clear();
+    mouseOrbiting = false;
+    touchOrbitId = null;
+    touchOrbitActive = false;
+  }
 
-  renderer.domElement.addEventListener("contextmenu", (e) => e.preventDefault());
-  renderer.domElement.addEventListener("pointerdown", (e) => {
+  function onCanvasContextMenu(e) {
+    e.preventDefault();
+  }
+  function onCanvasPointerDown(e) {
+    if (e.pointerType === "touch" || e.pointerType === "pen") {
+      // Touch devices: NEVER trigger Star Nova on screen tap.
+      // Only allow 3D camera orbit when dragging in the upper-half blank area with anti-accidental deadzone.
+      if (touchOrbitId !== null) return;
+      const rect = renderer.domElement.getBoundingClientRect();
+      const relY = e.clientY - rect.top;
+      if (relY <= rect.height * 0.54) {
+        touchOrbitId = e.pointerId;
+        touchOrbitStartX = e.clientX;
+        touchOrbitStartY = e.clientY;
+        touchOrbitLastX = e.clientX;
+        touchOrbitActive = false;
+      }
+      return;
+    }
+
+    // Desktop mouse controls preserved
     if (e.button === 2 || e.button === 1) {
-      orbiting = true;
-      lastPointerX = e.clientX;
+      mouseOrbiting = true;
+      lastMouseOrbitX = e.clientX;
       return;
     }
     if (e.button === 0 && mode === "playing") {
       triggerNova();
     }
-  });
-  window.addEventListener("pointermove", (e) => {
-    if (!orbiting) return;
-    const dx = e.clientX - lastPointerX;
-    lastPointerX = e.clientX;
+  }
+  function onWindowPointerMove(e) {
+    if (e.pointerType === "touch" || e.pointerType === "pen") {
+      if (touchOrbitId === null || e.pointerId !== touchOrbitId) return;
+      if (!touchOrbitActive) {
+        const totalDx = e.clientX - touchOrbitStartX;
+        const totalDy = e.clientY - touchOrbitStartY;
+        if (Math.abs(totalDx) >= 10 && Math.abs(totalDx) >= Math.abs(totalDy) * 0.7) {
+          touchOrbitActive = true;
+          touchOrbitLastX = e.clientX;
+        }
+        return;
+      }
+      const dx = e.clientX - touchOrbitLastX;
+      touchOrbitLastX = e.clientX;
+      targetCamYaw -= dx * 0.0075;
+      return;
+    }
+
+    if (!mouseOrbiting) return;
+    const dx = e.clientX - lastMouseOrbitX;
+    lastMouseOrbitX = e.clientX;
     targetCamYaw -= dx * 0.008;
-  });
-  window.addEventListener("pointerup", () => {
-    orbiting = false;
-  });
-  renderer.domElement.addEventListener(
-    "wheel",
-    (e) => {
-      e.preventDefault();
-      camZoom = Math.max(7.8, Math.min(18.5, camZoom + e.deltaY * 0.006));
-    },
-    { passive: false }
-  );
+  }
+  function onWindowPointerUp(e) {
+    if (e.pointerId === touchOrbitId) {
+      touchOrbitId = null;
+      touchOrbitActive = false;
+    }
+    if (e.pointerType === "mouse" || e.pointerType === "") {
+      mouseOrbiting = false;
+    }
+  }
+  function onCanvasWheel(e) {
+    e.preventDefault();
+    camZoom = Math.max(7.8, Math.min(18.5, camZoom + e.deltaY * 0.006));
+  }
+
+  window.addEventListener("keydown", onKeyDown);
+  window.addEventListener("keyup", onKeyUp);
+  window.addEventListener("blur", onWindowBlur);
+  renderer.domElement.addEventListener("contextmenu", onCanvasContextMenu);
+  renderer.domElement.addEventListener("pointerdown", onCanvasPointerDown);
+  window.addEventListener("pointermove", onWindowPointerMove);
+  window.addEventListener("pointerup", onWindowPointerUp);
+  window.addEventListener("pointercancel", onWindowPointerUp);
+  renderer.domElement.addEventListener("wheel", onCanvasWheel, { passive: false });
 
   function addShake(mag, dur = 0.16) {
     shakeMag = Math.max(shakeMag, mag);
@@ -1060,8 +1193,11 @@ export function createRoguelikeGame({
       if (activeBoss === enemy) activeBoss = null;
 
       if (enemy.typeKey === "boss_dragon" && !endlessMode) {
-        setTimeout(() => {
+        clearTimeout(victoryTimer);
+        victoryTimer = setTimeout(() => {
+          victoryTimer = null;
           if (mode === "playing") {
+            clearInputs();
             mode = "victory";
             audio.playLevelUp();
             callbacks.onVictory?.(getSummary());
@@ -1088,6 +1224,7 @@ export function createRoguelikeGame({
     spawnDamageNumber(player.x, 1.8, player.z, `-${amount}`, "hurt");
 
     if (player.hp <= 0) {
+      clearInputs();
       mode = "gameover";
       callbacks.onGameOver?.(getSummary());
     }
@@ -1111,23 +1248,24 @@ export function createRoguelikeGame({
       player.hp = Math.min(stats.maxHp, player.hp + 30);
       return;
     }
+    clearInputs();
     mode = "levelup";
     callbacks.onLevelUp?.(choices, title, (choice) => {
       audio.playUI();
       choice.apply(stats, player);
       rebuildOrbitBlades();
+      lastT = performance.now();
       mode = "playing";
     });
   }
 
   function triggerDash() {
-    if (player.dashCd > 0 || player.dashTime > 0) return;
+    if (player.dashCd > 0 || player.dashTime > 0 || mode !== "playing") return;
     const fwdX = -Math.sin(camYaw);
     const fwdZ = -Math.cos(camYaw);
     const rightX = Math.cos(camYaw);
     const rightZ = -Math.sin(camYaw);
-    let inF = (keys.has("KeyW") || keys.has("ArrowUp") ? 1 : 0) - (keys.has("KeyS") || keys.has("ArrowDown") ? 1 : 0);
-    let inR = (keys.has("KeyD") || keys.has("ArrowRight") ? 1 : 0) - (keys.has("KeyA") || keys.has("ArrowLeft") ? 1 : 0);
+    const { inF, inR } = getMoveInput();
     let vx = fwdX * inF + rightX * inR;
     let vz = fwdZ * inF + rightZ * inR;
     const len = Math.hypot(vx, vz);
@@ -1450,14 +1588,53 @@ export function createRoguelikeGame({
     playerStandee.setFrame(resolved.row, resolved.startCol + f);
   }
 
+  function disposeChestMesh(mesh) {
+    if (!mesh) return;
+    mesh.traverse((obj) => {
+      if (obj.isMesh && obj.material) {
+        const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+        for (const m of mats) m.dispose();
+      }
+    });
+  }
+
   function clearEntities() {
+    clearTimeout(victoryTimer);
+    victoryTimer = null;
     for (const e of enemies) {
       e.standee.dispose();
       e.tex.dispose();
     }
+    for (const w of pixelWaves) {
+      w.mesh.geometry.dispose();
+      w.mat.dispose();
+      w.tex.dispose();
+    }
+    for (const ex of pixelExplosions) {
+      ex.mesh.geometry.dispose();
+      ex.mat.dispose();
+      ex.tex.dispose();
+    }
+    for (const m of meteors) {
+      m.telegraph.geometry.dispose();
+      m.telegraph.material.dispose();
+    }
+    for (const lb of lightningBolts) {
+      lb.line.geometry.dispose();
+      lb.line.material.dispose();
+    }
+    for (const ai of afterimages) {
+      ai.mesh.geometry.dispose();
+      ai.mat.dispose();
+      ai.tex.dispose();
+    }
+    for (const c of chests) {
+      disposeChestMesh(c.mesh);
+    }
     while (entitiesGroup.children.length > 0) {
       entitiesGroup.remove(entitiesGroup.children[0]);
     }
+    if (dmgLayer) dmgLayer.innerHTML = "";
     enemies.length = 0;
     projectiles.length = 0;
     enemyProjectiles.length = 0;
@@ -1474,7 +1651,9 @@ export function createRoguelikeGame({
   }
 
   function startNewRun(heroId = null) {
+    audio.unlock?.();
     if (heroId) setCharacter(heroId);
+    clearInputs();
     clearEntities();
     stats = createInitialStats();
     activeHero.applyInitialBonus?.(stats);
@@ -1528,6 +1707,7 @@ export function createRoguelikeGame({
   }
 
   function returnToTitle() {
+    clearInputs();
     clearEntities();
     frostRing.material.opacity = 0;
     Object.assign(player, {
@@ -1574,14 +1754,50 @@ export function createRoguelikeGame({
   }
   const ro = new ResizeObserver(resize);
   ro.observe(container);
+  applyQualityMode(qualityMode);
 
   let rafId = 0;
   let lastT = performance.now();
   let hudAccum = 0;
+  let externalSuspended = false;
+  let hiddenSuspended = false;
+
+  function syncLoopSuspension() {
+    const shouldSuspend = externalSuspended || hiddenSuspended;
+    if (shouldSuspend) {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    } else if (!rafId) {
+      lastT = performance.now();
+      rafId = requestAnimationFrame(tick);
+    }
+  }
+
+  function onVisibilityChange() {
+    if (document.hidden) {
+      clearInputs();
+      if (mode === "playing") {
+        mode = "paused";
+        callbacks.onAutoPause?.();
+      }
+      hiddenSuspended = true;
+      syncLoopSuspension();
+    } else {
+      hiddenSuspended = false;
+      syncLoopSuspension();
+    }
+  }
+  document.addEventListener("visibilitychange", onVisibilityChange);
 
   function tick(now) {
+    if (externalSuspended || hiddenSuspended) {
+      rafId = 0;
+      return;
+    }
     rafId = requestAnimationFrame(tick);
-    const rawDt = Math.min(0.05, (now - lastT) / 1000);
+    const rawDt = Math.max(0, Math.min(0.05, (now - lastT) / 1000));
     lastT = now;
     const t = now * 0.001;
 
@@ -1600,18 +1816,18 @@ export function createRoguelikeGame({
       playerAuraLight.position.set(0, 3.1, 0);
       camera.position.set(Math.sin(camYaw) * 10.5, 6.2, Math.cos(camYaw) * 10.5);
       camera.lookAt(0, 0.9, -1.2);
-      composer.render();
+      renderScene();
       return;
     }
 
     if (mode !== "playing") {
-      composer.render();
+      renderScene();
       return;
     }
 
     if (hitstop > 0) {
       hitstop -= rawDt;
-      composer.render();
+      renderScene();
       return;
     }
 
@@ -1634,8 +1850,7 @@ export function createRoguelikeGame({
     const rightX = Math.cos(camYaw);
     const rightZ = -Math.sin(camYaw);
 
-    let inF = (keys.has("KeyW") || keys.has("ArrowUp") ? 1 : 0) - (keys.has("KeyS") || keys.has("ArrowDown") ? 1 : 0);
-    let inR = (keys.has("KeyD") || keys.has("ArrowRight") ? 1 : 0) - (keys.has("KeyA") || keys.has("ArrowLeft") ? 1 : 0);
+    const { inF, inR } = getMoveInput();
     let mx = fwdX * inF + rightX * inR;
     let mz = fwdZ * inF + rightZ * inR;
     const moving = mx !== 0 || mz !== 0;
@@ -2122,6 +2337,7 @@ export function createRoguelikeGame({
       }
       if (Math.hypot(player.x - c.x, player.z - c.z) < 1.25) {
         entitiesGroup.remove(c.mesh);
+        disposeChestMesh(c.mesh);
         chests.splice(i, 1);
         audio.playChest();
         spawnPixelWave(c.x, c.z, 5.2, "gold", 0.55);
@@ -2216,7 +2432,7 @@ export function createRoguelikeGame({
       ai.mat.opacity = (1 - ai.life / ai.dur) * 0.52;
     }
 
-    composer.render();
+    renderScene();
 
     hudAccum += dt;
     if (hudAccum >= 0.065) {
@@ -2252,21 +2468,85 @@ export function createRoguelikeGame({
     enterEndless,
     triggerNova,
     triggerDash,
+    setVirtualMove(rx, fy) {
+      virtualMove.x = rx;
+      virtualMove.y = fy;
+    },
+    clearInputs,
+    setQualityMode: applyQualityMode,
+    getQualityMode: () => qualityMode,
     resetCamera() {
       targetCamYaw = 0;
     },
     setPaused(p) {
-      if (p && mode === "playing") mode = "paused";
-      else if (!p && mode === "paused") mode = "playing";
+      if (p && mode === "playing") {
+        clearInputs();
+        mode = "paused";
+      } else if (!p && mode === "paused") {
+        lastT = performance.now();
+        mode = "playing";
+      }
+    },
+    setSuspended(flag) {
+      externalSuspended = Boolean(flag);
+      syncLoopSuspension();
     },
     getMode: () => mode,
     getHero: () => activeHero,
     destroy() {
-      cancelAnimationFrame(rafId);
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+      clearTimeout(victoryTimer);
+      victoryTimer = null;
       ro.disconnect();
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keyup", onKeyUp);
+      window.removeEventListener("blur", onWindowBlur);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      renderer.domElement.removeEventListener("contextmenu", onCanvasContextMenu);
+      renderer.domElement.removeEventListener("pointerdown", onCanvasPointerDown);
+      window.removeEventListener("pointermove", onWindowPointerMove);
+      window.removeEventListener("pointerup", onWindowPointerUp);
+      window.removeEventListener("pointercancel", onWindowPointerUp);
+      renderer.domElement.removeEventListener("wheel", onCanvasWheel);
+
+      clearEntities();
       playerStandee.dispose();
+      if (spriteTex) spriteTex.dispose();
+      contactShadowTex.dispose();
+      unitQuad.dispose();
+      frostRing.geometry.dispose();
+      frostRing.material.dispose();
+      for (const mat of [
+        boltMatGold,
+        boltMatViolet,
+        boltMatOceanA,
+        boltMatOceanB,
+        boltMatSunA,
+        boltMatSunB,
+        bladeMat,
+        enemyOrbMat,
+        gemShadowMat,
+        ...Object.values(gemMats),
+        ...particleMats,
+      ]) {
+        mat.dispose();
+      }
+      for (const val of Object.values(vfx)) {
+        if (!val) continue;
+        if (Array.isArray(val)) {
+          val.forEach((t) => t?.dispose?.());
+        } else if (val.texture?.dispose) {
+          val.texture.dispose();
+        } else if (val.dispose) {
+          val.dispose();
+        }
+      }
+      arena.disposeArena?.();
+      bloomPass.dispose?.();
+      composer.dispose?.();
       renderer.dispose();
     },
   };

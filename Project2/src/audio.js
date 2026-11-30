@@ -26,17 +26,20 @@ export function createAudioEngine() {
   let bgmBus = null;
   let activeBgmNode = null;
   let activeBgmKey = null;
+  let desiredBgmKey = null;
   const buffers = {};
   let muted = false;
   let loadPromise = null;
+  let silentUnlocked = false;
   const lastPlayed = {};
   let gemCombo = 0;
   let lastGemAt = 0;
   let shootToggle = 0;
 
-  async function init() {
+  function ensureContextSync() {
     if (!ctx) {
       const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
       ctx = new AC();
 
       // Master bus with soft limiter/compressor so dense combat never clips!
@@ -60,12 +63,18 @@ export function createAudioEngine() {
       bgmBus.connect(comp);
       comp.connect(masterGain);
       masterGain.connect(ctx.destination);
-    }
 
-    if (ctx.state === "suspended") {
-      await ctx.resume();
+      ctx.addEventListener?.("statechange", () => {
+        if (ctx && ctx.state === "running" && desiredBgmKey && !activeBgmNode && buffers[desiredBgmKey]) {
+          startBgm(desiredBgmKey);
+        }
+      });
     }
+    return ctx;
+  }
 
+  function loadBuffers() {
+    if (!ctx) return Promise.resolve();
     if (!loadPromise) {
       loadPromise = Promise.all(
         Object.entries(AUDIO_MANIFEST).map(async ([key, url]) => {
@@ -73,14 +82,86 @@ export function createAudioEngine() {
             const res = await fetch(url);
             if (!res.ok) return;
             const arr = await res.arrayBuffer();
-            buffers[key] = await ctx.decodeAudioData(arr);
+            if (!ctx) return;
+            buffers[key] = await ctx.decodeAudioData(arr.slice(0));
           } catch (err) {
             console.warn(`Audio decode failed [${key}]:`, err);
           }
         })
-      );
+      ).then(() => {
+        if (ctx && ctx.state === "running" && desiredBgmKey && !activeBgmNode && buffers[desiredBgmKey]) {
+          startBgm(desiredBgmKey);
+        }
+      });
     }
-    await loadPromise;
+    return loadPromise;
+  }
+
+  // Must be callable synchronously inside iOS Safari touchstart/click user gesture
+  function unlock() {
+    const c = ensureContextSync();
+    if (!c) return Promise.resolve();
+
+    if (!silentUnlocked) {
+      silentUnlocked = true;
+      try {
+        const silentBuf = c.createBuffer(1, 1, 22050);
+        const src = c.createBufferSource();
+        src.buffer = silentBuf;
+        src.connect(c.destination);
+        src.start(0);
+      } catch {}
+    }
+
+    let resumePromise = Promise.resolve();
+    if (c.state === "suspended" || c.state === "interrupted") {
+      try {
+        resumePromise = c.resume().then(() => {
+          if (ctx && ctx.state === "running" && desiredBgmKey && !activeBgmNode && buffers[desiredBgmKey]) {
+            startBgm(desiredBgmKey);
+          }
+        }).catch(() => {});
+      } catch {}
+    }
+
+    loadBuffers();
+    return resumePromise;
+  }
+
+  async function init() {
+    await unlock();
+    await loadBuffers();
+  }
+
+  function onUserGesture() {
+    if (!ctx || ctx.state !== "running" || !loadPromise) {
+      unlock();
+    }
+  }
+
+  function onVisibilityOrFocus() {
+    if (typeof document !== "undefined" && document.hidden) return;
+    if (!ctx) return;
+    if (ctx.state === "suspended" || ctx.state === "interrupted") {
+      ctx
+        .resume()
+        .then(() => {
+          if (ctx && ctx.state === "running" && desiredBgmKey && !activeBgmNode && buffers[desiredBgmKey]) {
+            startBgm(desiredBgmKey);
+          }
+        })
+        .catch(() => {});
+    }
+  }
+
+  if (typeof window !== "undefined" && typeof document !== "undefined") {
+    window.addEventListener("touchstart", onUserGesture, { capture: true, passive: true });
+    window.addEventListener("pointerdown", onUserGesture, { capture: true, passive: true });
+    window.addEventListener("click", onUserGesture, { capture: true, passive: true });
+    window.addEventListener("keydown", onUserGesture, { capture: true, passive: true });
+    document.addEventListener("visibilitychange", onVisibilityOrFocus);
+    window.addEventListener("pageshow", onVisibilityOrFocus);
+    window.addEventListener("focus", onVisibilityOrFocus);
   }
 
   function playSfx(key, { volume = 0.55, rate = 1.0, jitter = 0.06, cooldown = 0.05 } = {}) {
@@ -101,9 +182,10 @@ export function createAudioEngine() {
   }
 
   function startBgm(trackKey = "bgmCombat") {
+    desiredBgmKey = trackKey;
     if (!ctx || ctx.state !== "running" || !buffers[trackKey]) return;
     if (activeBgmKey === trackKey && activeBgmNode) return;
-    stopBgm();
+    stopBgm(false);
 
     const src = ctx.createBufferSource();
     src.buffer = buffers[trackKey];
@@ -121,19 +203,41 @@ export function createAudioEngine() {
     activeBgmKey = trackKey;
   }
 
-  function stopBgm() {
+  function stopBgm(clearDesired = true) {
+    if (clearDesired) desiredBgmKey = null;
     if (!activeBgmNode) return;
     try {
       activeBgmNode.src.stop();
+      activeBgmNode.src.disconnect();
+      activeBgmNode.g.disconnect();
     } catch {}
     activeBgmNode = null;
     activeBgmKey = null;
   }
 
+  function destroy() {
+    stopBgm(true);
+    if (typeof window !== "undefined" && typeof document !== "undefined") {
+      window.removeEventListener("touchstart", onUserGesture, { capture: true });
+      window.removeEventListener("pointerdown", onUserGesture, { capture: true });
+      window.removeEventListener("click", onUserGesture, { capture: true });
+      window.removeEventListener("keydown", onUserGesture, { capture: true });
+      document.removeEventListener("visibilitychange", onVisibilityOrFocus);
+      window.removeEventListener("pageshow", onVisibilityOrFocus);
+      window.removeEventListener("focus", onVisibilityOrFocus);
+    }
+    if (ctx) {
+      ctx.close?.().catch?.(() => {});
+      ctx = null;
+    }
+  }
+
   return {
+    unlock,
     init,
     startBgm,
     stopBgm,
+    destroy,
     toggleMute() {
       muted = !muted;
       if (masterGain && ctx) {

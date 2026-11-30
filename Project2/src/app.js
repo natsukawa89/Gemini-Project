@@ -11,15 +11,39 @@ function resolveAssetUrl(url) {
   return typeof window !== "undefined" && window.__resolveAsset ? window.__resolveAsset(url) : url;
 }
 
+function detectTouchOrMobile() {
+  if (typeof window === "undefined") return false;
+  const coarse = window.matchMedia?.("(pointer: coarse)")?.matches;
+  const ua = navigator.userAgent || "";
+  const mobileUa = /Android|iPhone|iPad|iPod|Mobile/i.test(ua);
+  const ipadDesktopUa = /Macintosh/i.test(ua) && (navigator.maxTouchPoints || 0) > 1;
+  return Boolean(coarse || mobileUa || ipadDesktopUa);
+}
+
+let isTouchMode = detectTouchOrMobile();
+document.body.classList.toggle("touch-mode", isTouchMode);
+
+// Prevent accidental iOS Safari pinch-zoom gesture on the game viewport
+window.addEventListener(
+  "gesturestart",
+  (e) => {
+    e.preventDefault();
+  },
+  { passive: false }
+);
+
 // Wire crisp 16x16 pixel icons across the entire HUD (zero OS emojis!)
 document.getElementById("ico-heart").src = getPixelIconUrl("starlight_heal");
 document.getElementById("ico-skull").src = getPixelIconUrl("skull");
 document.getElementById("ico-sound").src = getPixelIconUrl("sound_on");
 document.getElementById("ico-compass").src = getPixelIconUrl("compass");
 document.getElementById("ico-book").src = getPixelIconUrl("sprite_book");
+document.getElementById("ico-swap").src = getPixelIconUrl("hero_swap");
 document.getElementById("ico-title-book").src = getPixelIconUrl("sprite_book");
 document.getElementById("ico-dash").src = getPixelIconUrl("phantom_step");
 document.getElementById("ico-nova").src = getPixelIconUrl("nova_mastery");
+document.getElementById("ico-touch-dash").src = getPixelIconUrl("phantom_step");
+document.getElementById("ico-touch-nova").src = getPixelIconUrl("nova_mastery");
 
 const loadFill = document.getElementById("load-fill");
 const loadLabel = document.getElementById("load-label");
@@ -33,6 +57,7 @@ const hudAvatar = document.getElementById("hud-avatar");
 const hudCharName = document.getElementById("hud-char-name");
 const titleCta = document.getElementById("title-cta");
 const overlayTitle = document.getElementById("overlay-title");
+const overlayPause = document.getElementById("overlay-pause");
 const overlayLevelUp = document.getElementById("overlay-levelup");
 const overlayEnd = document.getElementById("overlay-end");
 const hud = document.getElementById("hud");
@@ -41,6 +66,24 @@ const inspectorModal = document.getElementById("inspector-modal");
 const inspHeroesEl = document.getElementById("insp-heroes");
 const inspTitleEl = document.getElementById("insp-title");
 const inspConceptImg = document.getElementById("insp-concept-img");
+
+const btnQuality = document.getElementById("btn-quality");
+const icoQuality = document.getElementById("ico-quality");
+const txtQuality = document.getElementById("txt-quality");
+const txtQualityExt = document.getElementById("txt-quality-ext");
+const btnTitleQuality = document.getElementById("btn-title-quality");
+const icoTitleQuality = document.getElementById("ico-title-quality");
+const txtTitleQuality = document.getElementById("txt-title-quality");
+
+const joyZone = document.getElementById("joy-zone");
+const joyBase = document.getElementById("joy-base");
+const joyKnob = document.getElementById("joy-knob");
+const btnTouchDash = document.getElementById("btn-touch-dash");
+const btnTouchNova = document.getElementById("btn-touch-nova");
+const cdTouchDash = document.getElementById("cd-touch-dash");
+const cdTouchNova = document.getElementById("cd-touch-nova");
+const txtTouchDash = document.getElementById("txt-touch-dash");
+const txtTouchNova = document.getElementById("txt-touch-nova");
 
 let game = null;
 let inspector = null;
@@ -52,6 +95,137 @@ const audio = createAudioEngine();
 let currentChoices = [];
 let currentPickHandler = null;
 let bannerTimer = null;
+
+// Quality mode preference (high / eco)
+let qualityMode = "high";
+try {
+  const savedQ = window.localStorage?.getItem("starlight_quality_mode");
+  if (savedQ === "eco" || savedQ === "high") qualityMode = savedQ;
+} catch {}
+
+function syncQualityUI(mode) {
+  const isEco = mode === "eco";
+  const iconUrl = getPixelIconUrl(isEco ? "quality_eco" : "quality_high");
+  icoQuality.src = iconUrl;
+  txtQuality.textContent = isEco ? "省电" : "高";
+  txtQualityExt.textContent = isEco ? "" : "画质";
+  btnQuality.classList.toggle("is-eco", isEco);
+  icoTitleQuality.src = iconUrl;
+  txtTitleQuality.textContent = isEco ? "省电" : "高画质";
+  btnTitleQuality.classList.toggle("is-eco", isEco);
+}
+syncQualityUI(qualityMode);
+
+function toggleQualityMode() {
+  audio.unlock?.();
+  audio.playUI();
+  qualityMode = qualityMode === "high" ? "eco" : "high";
+  try {
+    window.localStorage?.setItem("starlight_quality_mode", qualityMode);
+  } catch {}
+  syncQualityUI(qualityMode);
+  game?.setQualityMode(qualityMode);
+  showBanner(qualityMode === "eco" ? "已切换至省电模式（关闭泛光与高分辨率阴影）" : "已切换至高画质模式", "wave");
+}
+btnQuality.onclick = toggleQualityMode;
+btnTitleQuality.onclick = toggleQualityMode;
+
+// Dynamically enter touch-mode on hybrid devices if a real touch occurs
+window.addEventListener(
+  "pointerdown",
+  (e) => {
+    if (e.pointerType === "touch" && !isTouchMode) {
+      isTouchMode = true;
+      document.body.classList.add("touch-mode");
+    }
+  },
+  { capture: true, passive: true }
+);
+
+// Prevent long-press context menus on HUD / touch controls
+hud.addEventListener("contextmenu", (e) => e.preventDefault());
+
+// Virtual Joystick (Bottom-Left, independent pointerId for true multi-touch)
+let joyPointerId = null;
+
+function resetJoystick() {
+  joyPointerId = null;
+  joyZone.classList.remove("active");
+  joyKnob.style.transform = "translate3d(0px, 0px, 0px)";
+  game?.setVirtualMove(0, 0);
+}
+
+function updateJoystickFromPoint(clientX, clientY) {
+  const rect = joyBase.getBoundingClientRect();
+  const cx = rect.left + rect.width * 0.5;
+  const cy = rect.top + rect.height * 0.5;
+  const maxR = Math.max(24, rect.width * 0.36);
+
+  const rawDx = clientX - cx;
+  const rawDy = clientY - cy;
+  const dist = Math.hypot(rawDx, rawDy);
+  const clamped = Math.min(dist, maxR);
+  const angle = Math.atan2(rawDy, rawDx);
+  const kx = dist > 0.001 ? Math.cos(angle) * clamped : 0;
+  const ky = dist > 0.001 ? Math.sin(angle) * clamped : 0;
+
+  joyKnob.style.transform = `translate3d(${kx.toFixed(1)}px, ${ky.toFixed(1)}px, 0px)`;
+
+  if (dist / maxR < 0.14) {
+    game?.setVirtualMove(0, 0);
+  } else {
+    // Camera-relative right (+X) and forward (+Y = screen up = -rawDy)
+    game?.setVirtualMove(rawDx / dist, -rawDy / dist);
+  }
+}
+
+joyZone.addEventListener("pointerdown", (e) => {
+  e.preventDefault();
+  e.stopPropagation();
+  audio.unlock?.();
+  if (joyPointerId !== null) return;
+  joyPointerId = e.pointerId;
+  joyZone.classList.add("active");
+  try {
+    joyZone.setPointerCapture(e.pointerId);
+  } catch {}
+  updateJoystickFromPoint(e.clientX, e.clientY);
+});
+
+joyZone.addEventListener("pointermove", (e) => {
+  if (joyPointerId === null || e.pointerId !== joyPointerId) return;
+  e.preventDefault();
+  e.stopPropagation();
+  updateJoystickFromPoint(e.clientX, e.clientY);
+});
+
+function onJoystickRelease(e) {
+  if (joyPointerId === null || e.pointerId !== joyPointerId) return;
+  e.preventDefault();
+  e.stopPropagation();
+  resetJoystick();
+}
+joyZone.addEventListener("pointerup", onJoystickRelease);
+joyZone.addEventListener("pointercancel", onJoystickRelease);
+joyZone.addEventListener("lostpointercapture", onJoystickRelease);
+
+// Multi-Touch Action Buttons (Right Thumb — instant trigger on pointerdown)
+function bindTouchActionButton(btnEl, actionFn) {
+  btnEl.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    audio.unlock?.();
+    btnEl.classList.add("pressed");
+    actionFn();
+  });
+  const clearPressed = () => btnEl.classList.remove("pressed");
+  btnEl.addEventListener("pointerup", clearPressed);
+  btnEl.addEventListener("pointercancel", clearPressed);
+  btnEl.addEventListener("pointerleave", clearPressed);
+}
+
+bindTouchActionButton(btnTouchDash, () => game?.triggerDash());
+bindTouchActionButton(btnTouchNova, () => game?.triggerNova());
 
 function showBanner(text, kind = "wave") {
   bannerEl.textContent = text;
@@ -99,12 +273,20 @@ function updateHud(d) {
   const dashRatio = d.dashCd > 0 ? d.dashCd / d.dashMax : 0;
   document.getElementById("cd-dash").style.transform = `scaleY(${dashRatio})`;
   document.getElementById("slot-dash").classList.toggle("ready", dashRatio === 0);
-  document.getElementById("txt-dash").textContent = dashRatio > 0 ? `冷却 ${d.dashCd.toFixed(1)}s` : "[Shift] 就绪";
+  document.getElementById("txt-dash").textContent =
+    dashRatio > 0 ? `冷却 ${d.dashCd.toFixed(1)}s` : isTouchMode ? "就绪" : "[Shift] 就绪";
+  cdTouchDash.style.transform = `scaleY(${dashRatio})`;
+  btnTouchDash.classList.toggle("ready", dashRatio === 0);
+  txtTouchDash.textContent = dashRatio > 0 ? `${d.dashCd.toFixed(1)}s` : "就绪";
 
   const novaRatio = d.novaCd > 0 ? d.novaCd / d.novaMax : 0;
   document.getElementById("cd-nova").style.transform = `scaleY(${novaRatio})`;
   document.getElementById("slot-nova").classList.toggle("ready", novaRatio === 0);
-  document.getElementById("txt-nova").textContent = novaRatio > 0 ? `冷却 ${d.novaCd.toFixed(1)}s` : "[Space] 就绪";
+  document.getElementById("txt-nova").textContent =
+    novaRatio > 0 ? `冷却 ${d.novaCd.toFixed(1)}s` : isTouchMode ? "就绪" : "[Space] 就绪";
+  cdTouchNova.style.transform = `scaleY(${novaRatio})`;
+  btnTouchNova.classList.toggle("ready", novaRatio === 0);
+  txtTouchNova.textContent = novaRatio > 0 ? `${d.novaCd.toFixed(1)}s` : "就绪";
 
   const bossBar = document.getElementById("boss-bar");
   if (d.boss) {
@@ -120,6 +302,7 @@ function updateHud(d) {
 }
 
 function openLevelUp(choices, title, onPick) {
+  resetJoystick();
   currentChoices = choices;
   currentPickHandler = onPick;
   document.getElementById("draft-title").textContent = title;
@@ -155,11 +338,15 @@ function pickCard(idx) {
 }
 
 function openEndModal(summary, victory) {
+  resetJoystick();
+  overlayPause.hidden = true;
   document.getElementById("end-badge").textContent = victory ? "VICTORY" : "GAME OVER";
   document.getElementById("end-title").textContent = victory ? "击败星骸巨龙！" : "星光暂歇 · 再战一局";
   document.getElementById("end-sub").textContent = victory
     ? "你用星辰魔法击溃了地牢深处的星骸巨龙！可继续挑战无尽星域，或开启新构筑。"
-    : "骷髅军团势头凶猛——调整升级构筑并善用 Shift 闪避与 Space 星辰爆发！";
+    : isTouchMode
+      ? "骷髅军团势头凶猛——调整升级构筑并善用闪避与爆发！"
+      : "骷髅军团势头凶猛——调整升级构筑并善用 Shift 闪避与 Space 星辰爆发！";
   document.getElementById("sum-time").textContent = summary.timeStr;
   document.getElementById("sum-wave").textContent = summary.wave;
   document.getElementById("sum-lv").textContent = `LV.${summary.level}`;
@@ -185,7 +372,10 @@ function applySelectedHero(heroId, playClick = false) {
   if (!sheetsById[heroId]) return;
   selectedHeroId = heroId;
   const hero = getHeroById(heroId);
-  if (playClick) audio.playUI();
+  if (playClick) {
+    audio.unlock?.();
+    audio.playUI();
+  }
 
   rosterGrid.querySelectorAll(".hero-card").forEach((el) => {
     el.classList.toggle("selected", el.dataset.heroId === heroId);
@@ -215,7 +405,72 @@ function syncInspectorHero(heroId) {
   if (inspector) inspector.updateSheet(sheetsById[heroId]);
 }
 
+// Managed Roster Preview Loop (properly cancelled when leaving title screen / opening inspector / hidden!)
+let rosterPreviewRaf = 0;
+let rosterPreviewFrame = 0;
+let lastRosterPreviewTick = 0;
+
+function drawRosterPreviewFrame() {
+  for (const item of heroPreviewCanvases) {
+    const s = sheetsById[item.heroId];
+    if (!s) continue;
+    const resolved = s.resolveAnim("idle", "south");
+    const f = rosterPreviewFrame % Math.max(1, resolved.frameCount);
+    const rect = s.getCellRect(resolved.row, resolved.startCol + f);
+    const ctx = item.ctx;
+    ctx.clearRect(0, 0, 108, 108);
+    ctx.imageSmoothingEnabled = false;
+    const drawSz = Math.round(120 * ((s.cellWidth || 84) / 84));
+    const ox = Math.round((108 - drawSz) / 2);
+    const oy = Math.round((108 - drawSz) / 2) + 2;
+    ctx.drawImage(s.image, rect.sx, rect.sy, rect.sw, rect.sh, ox, oy, drawSz, drawSz);
+  }
+}
+
+function animateRosterPreviews(now) {
+  if (overlayTitle.hidden || !inspectorModal.hidden || document.hidden) {
+    rosterPreviewRaf = 0;
+    return;
+  }
+  rosterPreviewRaf = requestAnimationFrame(animateRosterPreviews);
+  if (now - lastRosterPreviewTick < 145) return;
+  lastRosterPreviewTick = now;
+  rosterPreviewFrame++;
+  drawRosterPreviewFrame();
+}
+
+function startRosterPreviewLoop() {
+  if (overlayTitle.hidden || !inspectorModal.hidden || document.hidden) return;
+  drawRosterPreviewFrame();
+  if (!rosterPreviewRaf) {
+    lastRosterPreviewTick = performance.now();
+    rosterPreviewRaf = requestAnimationFrame(animateRosterPreviews);
+  }
+}
+
+function stopRosterPreviewLoop() {
+  if (rosterPreviewRaf) {
+    cancelAnimationFrame(rosterPreviewRaf);
+    rosterPreviewRaf = 0;
+  }
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) {
+    resetJoystick();
+    stopRosterPreviewLoop();
+    inspector?.setActive(false);
+  } else {
+    if (!inspectorModal.hidden) {
+      inspector?.setActive(true);
+    } else if (!overlayTitle.hidden) {
+      startRosterPreviewLoop();
+    }
+  }
+});
+
 function buildRosterUI() {
+  stopRosterPreviewLoop();
   rosterGrid.innerHTML = "";
   heroPreviewCanvases.length = 0;
   inspHeroesEl.innerHTML = "";
@@ -253,30 +508,7 @@ function buildRosterUI() {
     inspHeroesEl.appendChild(pill);
   }
 
-  let previewFrame = 0;
-  let lastPreviewTick = performance.now();
-  function animateRosterPreviews(now) {
-    requestAnimationFrame(animateRosterPreviews);
-    if (overlayTitle.hidden) return;
-    if (now - lastPreviewTick < 145) return;
-    lastPreviewTick = now;
-    previewFrame++;
-    for (const item of heroPreviewCanvases) {
-      const s = sheetsById[item.heroId];
-      if (!s) continue;
-      const resolved = s.resolveAnim("idle", "south");
-      const f = previewFrame % Math.max(1, resolved.frameCount);
-      const rect = s.getCellRect(resolved.row, resolved.startCol + f);
-      const ctx = item.ctx;
-      ctx.clearRect(0, 0, 108, 108);
-      ctx.imageSmoothingEnabled = false;
-      const drawSz = Math.round(120 * ((s.cellWidth || 84) / 84));
-      const ox = Math.round((108 - drawSz) / 2);
-      const oy = Math.round((108 - drawSz) / 2) + 2;
-      ctx.drawImage(s.image, rect.sx, rect.sy, rect.sw, rect.sh, ox, oy, drawSz, drawSz);
-    }
-  }
-  requestAnimationFrame(animateRosterPreviews);
+  startRosterPreviewLoop();
 }
 
 async function loadPrebakedEnemiesIfPresent() {
@@ -371,6 +603,8 @@ async function boot() {
     sheetsById,
     roster: CHARACTER_ROSTER,
     initialCharId: selectedHeroId,
+    isMobile: isTouchMode,
+    initialQuality: qualityMode,
     assets,
     audio,
     callbacks: {
@@ -381,6 +615,12 @@ async function boot() {
       onVictory: (s) => openEndModal(s, true),
       onGameOver: (s) => openEndModal(s, false),
       onToggleMute: () => syncMuteBtn(audio.toggleMute()),
+      onAutoPause: () => {
+        resetJoystick();
+        if (inspectorModal.hidden) {
+          overlayPause.hidden = false;
+        }
+      },
     },
   });
 
@@ -392,41 +632,72 @@ async function boot() {
   titleCta.hidden = false;
 
   btnStart.onclick = () => {
+    audio.unlock?.();
+    stopRosterPreviewLoop();
+    resetJoystick();
     overlayTitle.hidden = true;
+    overlayPause.hidden = true;
     hud.hidden = false;
     game.startNewRun(selectedHeroId);
   };
   document.getElementById("btn-restart").onclick = () => {
+    audio.unlock?.();
+    resetJoystick();
     overlayEnd.hidden = true;
+    overlayPause.hidden = true;
     hud.hidden = false;
     game.startNewRun(selectedHeroId);
   };
   const openRoster = () => {
+    resetJoystick();
     overlayEnd.hidden = true;
     overlayLevelUp.hidden = true;
+    overlayPause.hidden = true;
     hud.hidden = true;
     overlayTitle.hidden = false;
     game.returnToTitle();
+    startRosterPreviewLoop();
   };
   document.getElementById("btn-switch-hero").onclick = openRoster;
   document.getElementById("btn-hud-roster").onclick = openRoster;
+  document.getElementById("btn-pause-roster").onclick = openRoster;
+  document.getElementById("btn-resume").onclick = () => {
+    audio.unlock?.();
+    overlayPause.hidden = true;
+    game.setPaused(false);
+  };
   document.getElementById("btn-endless").onclick = () => {
+    audio.unlock?.();
     overlayEnd.hidden = true;
     game.enterEndless();
   };
   document.getElementById("slot-dash").onclick = () => game.triggerDash();
   document.getElementById("slot-nova").onclick = () => game.triggerNova();
   document.getElementById("btn-cam-reset").onclick = () => game.resetCamera();
-  document.getElementById("btn-mute").onclick = () => syncMuteBtn(audio.toggleMute());
+  document.getElementById("btn-mute").onclick = () => {
+    audio.unlock?.();
+    syncMuteBtn(audio.toggleMute());
+  };
 
   const openInsp = () => {
+    resetJoystick();
+    stopRosterPreviewLoop();
     game.setPaused(true);
+    game.setSuspended(true);
     syncInspectorHero(selectedHeroId);
     inspectorModal.hidden = false;
+    inspector.setActive(true);
   };
   const closeInsp = () => {
+    inspector.setActive(false);
     inspectorModal.hidden = true;
-    game.setPaused(false);
+    game.setSuspended(false);
+    if (overlayPause.hidden) {
+      game.setPaused(false);
+    }
+    if (!overlayTitle.hidden) {
+      startRosterPreviewLoop();
+    }
   };
   document.getElementById("btn-open-insp").onclick = openInsp;
   document.getElementById("btn-title-insp").onclick = openInsp;
