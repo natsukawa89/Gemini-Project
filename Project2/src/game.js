@@ -742,6 +742,7 @@ export function createRoguelikeGame({
     anim: "idle",
     frame: 0,
     frameTimer: 0,
+    stridePhase: 0,
     idleTimer: 0,
     emotePlaying: false,
     emoteElapsed: 0,
@@ -1082,9 +1083,11 @@ export function createRoguelikeGame({
     });
     const geo = new THREE.PlaneGeometry(length, width);
     const mesh = new THREE.Mesh(geo, mat);
+    const dirX = Math.sin(angle);
+    const dirZ = Math.cos(angle);
     mesh.rotation.x = -Math.PI / 2;
-    mesh.rotation.z = -(angle - Math.PI / 2);
-    mesh.position.set(x + Math.sin(angle) * (length * 0.5), 0.055, z + Math.cos(angle) * (length * 0.5));
+    mesh.rotation.z = Math.atan2(-dirZ, dirX);
+    mesh.position.set(x + dirX * (length * 0.5), 0.055, z + dirZ * (length * 0.5));
     entitiesGroup.add(mesh);
     telegraphLines.push({ mesh, mat, geo, life: 0, dur });
   }
@@ -1303,13 +1306,12 @@ export function createRoguelikeGame({
     );
     spawnParticles(enemy.x, enemy.cfg.worldHeight * 0.48, enemy.z, isCrit ? 7 : 3, isCrit ? 0 : 1, isCrit ? 1.15 : 0.85);
 
-    // Claude exclusive mechanic: consecutive hits charge Solar Gauge -> auto piercing Sun Beam!
+    // Claude exclusive mechanic: consecutive hits charge Solar Gauge -> auto piercing Sun Beam aimed at enemy!
     if (activeHero.id === "claude" && !opts.fromSunBeam && mode === "playing") {
       const chargeGain = style === "normal" ? 8 : 5;
       player.sunCharge = Math.min(100, player.sunCharge + chargeGain);
-      if (player.sunCharge >= 100) {
+      if (player.sunCharge >= 100 && fireClaudeSunBeam()) {
         player.sunCharge = 0;
-        fireClaudeSunBeam();
       }
     }
 
@@ -1626,33 +1628,37 @@ export function createRoguelikeGame({
 
   function fireClaudeSunBeam() {
     const living = enemies.filter((e) => !e.dead && !e.disguised);
-    let angle = player.facingAngle;
-    if (living.length > 0) {
-      let best = living[0];
-      let bestD = Infinity;
-      for (const e of living) {
-        const d = Math.hypot(e.x - player.x, e.z - player.z);
-        if (d < bestD) {
-          bestD = d;
-          best = e;
-        }
-      }
-      angle = Math.atan2(best.x - player.x, best.z - player.z);
-      player.facingAngle = angle;
-    }
+    if (living.length === 0) return false;
 
+    // Aim straight from Claude's side toward the nearest active monster!
+    let best = living[0];
+    let bestD = Infinity;
+    for (const e of living) {
+      const d = Math.hypot(e.x - player.x, e.z - player.z);
+      if (d < bestD) {
+        bestD = d;
+        best = e;
+      }
+    }
+    const angle = Math.atan2(best.x - player.x, best.z - player.z);
+    player.facingAngle = angle;
+
+    const startOff = 0.65;
     const beamLen = 17.5;
     const beamHalfW = 1.45;
     const dirX = Math.sin(angle);
     const dirZ = Math.cos(angle);
     const beamDmg = Math.round(stats.boltDamage * 3.4 + 46);
+    const muzzleX = player.x + dirX * startOff;
+    const muzzleZ = player.z + dirZ * startOff;
 
     audio.playNova();
     addShake(0.36, 0.24);
     spawnDamageNumber(player.x, 2.25, player.z, "破晓贯光!", "crit");
-    spawnPixelWave(player.x, player.z, 3.6, "sunburst", 0.36);
+    spawnPixelWave(muzzleX, muzzleZ, 2.6, "sunburst", 0.32);
+    spawnParticles(muzzleX, 0.78, muzzleZ, 10, 0, 1.15);
 
-    // Animated 4-frame crisp pixel solar beam strip!
+    // Animated 4-frame crisp pixel solar beam strip starting right beside Claude -> straight through monster!
     const src = vfx.sunBeam;
     const tex = src.texture.clone();
     tex.needsUpdate = true;
@@ -1669,24 +1675,25 @@ export function createRoguelikeGame({
     const geo = new THREE.PlaneGeometry(beamLen, 2.35);
     const mesh = new THREE.Mesh(geo, mat);
     mesh.rotation.x = -Math.PI / 2;
-    mesh.rotation.z = -(angle - Math.PI / 2);
-    mesh.position.set(player.x + dirX * (beamLen * 0.5), 0.72, player.z + dirZ * (beamLen * 0.5));
+    mesh.rotation.z = Math.atan2(-dirZ, dirX);
+    mesh.position.set(muzzleX + dirX * (beamLen * 0.5), 0.76, muzzleZ + dirZ * (beamLen * 0.5));
     entitiesGroup.add(mesh);
     sunBeams.push({ mesh, mat, geo, tex, frames: src.frames, life: 0, dur: 0.34 });
 
-    // Pierce ALL enemies along the corridor (bypasses Warrior shield!)
+    // Pierce ALL enemies along the corridor from Claude's side outward (bypasses Warrior shield!)
     for (const e of enemies) {
-      if (e.dead) continue;
+      if (e.dead || e.disguised) continue;
       const rx = e.x - player.x;
       const rz = e.z - player.z;
       const proj = rx * dirX + rz * dirZ;
-      if (proj < -0.5 || proj > beamLen + e.radius) continue;
+      if (proj < 0 || proj > startOff + beamLen + e.radius) continue;
       const perp = Math.abs(rx * -dirZ + rz * dirX);
       if (perp <= beamHalfW + e.radius) {
         damageEnemy(e, beamDmg, dirX * 5.2, dirZ * 5.2, "crit", { fromSunBeam: true });
         spawnParticles(e.x, e.cfg.worldHeight * 0.55, e.z, 6, 0, 1.25);
       }
     }
+    return true;
   }
 
   function spawnPlayerBolt(x, z, dx, dz, damage, pierce = 1, gold = true) {
@@ -2095,6 +2102,7 @@ export function createRoguelikeGame({
       anim: "idle",
       frame: 0,
       frameTimer: 0,
+      stridePhase: 0,
       idleTimer: 0,
       emotePlaying: false,
       emoteElapsed: 0,
@@ -2446,6 +2454,10 @@ export function createRoguelikeGame({
       }
     }
 
+    if (activeHero.id === "claude" && player.sunCharge >= 100 && fireClaudeSunBeam()) {
+      player.sunCharge = 0;
+    }
+
     // Batch 4: Complete 7-Action × 8-Direction Player Animation State Machine!
     player.dir = angleToDir8(player.facingAngle - camYaw);
     if (player.casting) {
@@ -2455,7 +2467,7 @@ export function createRoguelikeGame({
       const f = Math.floor((player.castTime / castDur) * resolvedCast.frameCount);
       if (f >= resolvedCast.frameCount) {
         player.casting = false;
-        player.anim = moving ? "running" : "idle";
+        player.anim = moving ? "walking" : "idle";
         player.frame = 0;
       } else {
         player.anim = "star_cast";
@@ -2472,8 +2484,10 @@ export function createRoguelikeGame({
       if (player.dashTime > 0) {
         nextAnim = "running";
       } else if (moving) {
-        // Play energetic running when dashing, speed boosted, or steadily sprinting > 0.55s!
-        nextAnim = (stats.moveSpeed > 5.7 || player.moveRunTimer > 0.55) ? "running" : "walking";
+        // Stay continuously in smooth 8-frame walking during normal movement (zero jarring 0.55s mid-stride jump!);
+        // switch seamlessly into running when speed-boosted (>= 6.0) or sprinting!
+        const sprintActive = stats.moveSpeed >= 6.0 || (activeHero.id === "jiqimao" && player.moveRunTimer >= 1.4);
+        nextAnim = sprintActive ? "running" : "walking";
       } else if (sheet.animations.idle_emote) {
         // Natural non-repetitive emote cadence: wait 4s -> play ONE smooth emote (~1.9s) -> rest 7.5s in calm idle!
         const emoteInfo = sheet.resolveAnim("idle_emote", player.dir);
@@ -2498,21 +2512,26 @@ export function createRoguelikeGame({
         }
       }
 
-      if (nextAnim !== "idle_emote") {
+      if (nextAnim === "walking" || nextAnim === "running") {
+        // Phase-locked stride cycle: NEVER resets to frame 0 when turning across 8 dirs or switching walk <-> run!
+        const wasMovingAnim = player.anim === "walking" || player.anim === "running";
+        if (!wasMovingAnim) {
+          player.stridePhase = 0;
+        }
+        player.anim = nextAnim;
+        const resolvedMove = sheet.resolveAnim(nextAnim, player.dir);
+        const speedScale = Math.max(0.85, stats.moveSpeed / 5.2);
+        const cyclesPerSec =
+          player.dashTime > 0 ? 2.15 : nextAnim === "running" ? 1.65 * speedScale : 1.32 * speedScale;
+        player.stridePhase = (player.stridePhase + dt * cyclesPerSec) % 1;
+        player.frame = Math.min(resolvedMove.frameCount - 1, Math.floor(player.stridePhase * resolvedMove.frameCount));
+      } else if (nextAnim !== "idle_emote") {
         if (player.anim !== nextAnim) {
           player.anim = nextAnim;
           player.frame = 0;
           player.frameTimer = 0;
         }
-        const resolvedNext = sheet.resolveAnim(nextAnim, player.dir);
-        const fps =
-          nextAnim === "running"
-            ? resolvedNext.frameCount <= 4
-              ? 9
-              : 13
-            : nextAnim === "walking"
-              ? 11
-              : 5.5;
+        const fps = 5.5;
         player.frameTimer += dt;
         if (player.frameTimer >= 1 / fps) {
           player.frameTimer -= 1 / fps;
@@ -2522,10 +2541,9 @@ export function createRoguelikeGame({
     }
 
     applyPlayerUV(player.anim, player.dir, player.frame);
-    const castHover = player.casting ? Math.sin(Math.min(1, player.castTime / 0.62) * Math.PI) * 0.14 : 0;
-    const walkBob = moving && !player.casting ? Math.abs(Math.sin(t * 13)) * 0.035 : 0;
+    const castHover = player.casting ? Math.sin(Math.min(1, player.castTime / 0.62) * Math.PI) * 0.12 : 0;
     playerStandee.root.position.set(player.x, 0, player.z);
-    playerStandee.faceCamera(camYaw, castHover + walkBob);
+    playerStandee.faceCamera(camYaw, castHover);
     playerAuraLight.position.set(player.x, 3.1, player.z);
 
     if (player.hurtFlash > 0) {
