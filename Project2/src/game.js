@@ -251,6 +251,7 @@ export function createRoguelikeGame({
   initialQuality = "high",
   assets,
   audio,
+  haptics = null,
   callbacks,
 }) {
   const scene = new THREE.Scene();
@@ -1070,6 +1071,7 @@ export function createRoguelikeGame({
     enemy.standee.root.visible = true;
     enemy.spawnPop = 0.3;
     audio.playBossRoar();
+    haptics?.play("bossSpawn");
     addShake(0.24, 0.2);
     spawnPixelWave(enemy.x, enemy.z, 3.2, "crimson", 0.44);
     spawnParticles(enemy.x, 0.85, enemy.z, 12, 3, 1.2);
@@ -1205,6 +1207,7 @@ export function createRoguelikeGame({
     if (cfg.boss) {
       activeBoss = enemy;
       audio.playBossRoar();
+      haptics?.play("bossSpawn");
       addShake(0.45, 0.45);
       callbacks.onBanner?.(`BOSS 降临 · ${cfg.name}`, "boss");
     }
@@ -1267,6 +1270,7 @@ export function createRoguelikeGame({
     enemy.vz += knockZ * res * knockBoost;
 
     audio.playHit(isCrit);
+    haptics?.play(isCrit ? "crit" : "hit");
     spawnDamageNumber(
       enemy.x,
       enemy.cfg.worldHeight * 0.88,
@@ -1336,6 +1340,7 @@ export function createRoguelikeGame({
     kills++;
     callbacks.onEnemyKill?.(enemy.typeKey);
     audio.playKill();
+    haptics?.play(enemy.cfg.boss ? "bossKill" : enemy.cfg.elite ? "eliteKill" : "kill");
     addShake(enemy.cfg.elite ? 0.22 : 0.09, enemy.cfg.elite ? 0.14 : 0.07);
     if (enemy.cfg.elite && hitstopCd <= 0) {
       hitstop = Math.max(hitstop, 0.032);
@@ -1363,6 +1368,7 @@ export function createRoguelikeGame({
             clearInputs();
             mode = "victory";
             audio.playLevelUp();
+            haptics?.play("victory");
             callbacks.onVictory?.(getSummary());
           }
         }, 900);
@@ -1392,6 +1398,7 @@ export function createRoguelikeGame({
     player.hurtFlash = 0.28;
     resetPlayerIdleEmote(4.0);
     audio.playHurt();
+    haptics?.play(player.hp <= 0 ? "death" : "hurt");
     addShake(0.32, 0.22);
     spawnDamageNumber(player.x, 1.8, player.z, `-${amount}`, "hurt");
 
@@ -1430,6 +1437,7 @@ export function createRoguelikeGame({
       level++;
       xpToNext = Math.round(38 * Math.pow(1.22, level - 1));
       audio.playLevelUp();
+      haptics?.play("levelup");
       spawnPixelWave(player.x, player.z, 6.2, "gold", 0.55);
       openUpgradeDraft(`升级至 Lv.${level} · 选择强化祝福`, false);
     }
@@ -1489,7 +1497,7 @@ export function createRoguelikeGame({
     });
   }
 
-  function triggerDash() {
+  function triggerDash(opts = {}) {
     if (player.dashCd > 0 || player.dashTime > 0 || mode !== "playing") return;
     resetPlayerIdleEmote(4.0);
     const fwdX = -Math.sin(camYaw);
@@ -1510,17 +1518,20 @@ export function createRoguelikeGame({
     }
 
     // Jiqimao Exclusive Mechanic: Perfect Dodge near enemy or enemy orb -> Guaranteed Critical next attacks!
+    let triggeredPerfectDodge = false;
     if (activeHero.id === "jiqimao") {
       const nearEnemy = enemies.some(
         (e) => !e.dead && !e.disguised && Math.hypot(e.x - player.x, e.z - player.z) <= e.radius + 3.0
       );
       const nearOrb = enemyProjectiles.some((p) => Math.hypot(p.x - player.x, p.z - player.z) <= 2.8);
       if (nearEnemy || nearOrb) {
+        triggeredPerfectDodge = true;
         player.guaranteedCritShots = Math.max(player.guaranteedCritShots, stats.boltCount + 1);
         player.perfectDodgeFlash = 0.55;
         hitstop = 0.028;
         hitstopCd = 0.25;
         audio.playSparkle();
+        haptics?.play("perfectDodge", { skipFirstOnIOS: Boolean(opts?.fromDirectTouch) });
         spawnPixelWave(player.x, player.z, 4.4, "gold", 0.42);
         spawnParticles(player.x, 0.9, player.z, 14, 0, 1.3);
         spawnDamageNumber(player.x, 2.2, player.z, "极限闪避·必暴!", "crit");
@@ -1533,6 +1544,9 @@ export function createRoguelikeGame({
     player.dashVz = vz * stats.moveSpeed * 2.75;
     player.afterimageTimer = 0;
     audio.playDash();
+    if (!triggeredPerfectDodge) {
+      haptics?.play("dash", { skipFirstOnIOS: Boolean(opts?.fromDirectTouch) });
+    }
     spawnParticles(player.x, 0.5, player.z, 7, 5, 0.9);
     spawnParticles(player.x, 0.7, player.z, 5, activeHero.id === "claude" ? 0 : 2, 1.1);
 
@@ -1563,8 +1577,9 @@ export function createRoguelikeGame({
     }
   }
 
-  function executeNovaBlast(knockMult = 8.5) {
+  function executeNovaBlast(knockMult = 8.5, opts = {}) {
     audio.playNova();
+    haptics?.play("nova", { skipFirstOnIOS: Boolean(opts?.fromDirectTouch) });
     addShake(0.32, 0.22);
     spawnPixelWave(player.x, player.z, stats.novaRadius * 2.05, activeHero.novaPalette || "gold", 0.54);
     spawnPixelWave(player.x, player.z, stats.novaRadius * 1.45, activeHero.novaSecondary || "violet", 0.42);
@@ -1595,7 +1610,7 @@ export function createRoguelikeGame({
     }
   }
 
-  function triggerNova() {
+  function triggerNova(opts = {}) {
     if (player.novaCd > 0 || mode !== "playing") return;
     resetPlayerIdleEmote(4.0);
     player.novaCd = stats.novaCooldown;
@@ -1609,13 +1624,14 @@ export function createRoguelikeGame({
       player.dafeiyuVortexTime = 0.26;
       player.dafeiyuVortexPendingBlast = true;
       audio.playDash();
+      haptics?.play("vortex", { skipFirstOnIOS: Boolean(opts?.fromDirectTouch) });
       spawnPixelWave(player.x, player.z, (stats.novaRadius + 1.8) * 1.8, "ocean", 0.34);
       spawnParticles(player.x, 0.75, player.z, 12, 7, 0.9);
       spawnDamageNumber(player.x, 2.0, player.z, "鲸歌聚流!", "magic");
       return;
     }
 
-    executeNovaBlast(8.5);
+    executeNovaBlast(8.5, opts);
   }
 
   function fireClaudeSunBeam() {
@@ -1645,6 +1661,7 @@ export function createRoguelikeGame({
     const muzzleZ = player.z + dirZ * startOff;
 
     audio.playSunBeam();
+    haptics?.play("sunbeam");
     addShake(0.36, 0.24);
     spawnDamageNumber(player.x, 2.25, player.z, "破晓贯光!", "crit");
     spawnPixelWave(muzzleX, muzzleZ, 2.6, "sunburst", 0.32);
@@ -2704,6 +2721,7 @@ export function createRoguelikeGame({
               const frontDot = pDirX * eFaceX + pDirZ * eFaceZ;
               if (frontDot < -0.15) {
                 audio.playShieldClang();
+                haptics?.play("shield");
                 e.hitSquash = Math.max(e.hitSquash || 0, 0.48);
                 spawnHitSparks(p.x, 1.0, p.z, -pDirX, -pDirZ, 6, 2, 1.15);
                 spawnDamageNumber(e.x, e.cfg.worldHeight * 0.95, e.z, "格挡!", "normal");
@@ -2762,6 +2780,7 @@ export function createRoguelikeGame({
 
       if (m.elapsed >= m.delay) {
         audio.playMeteor();
+        haptics?.play("meteor");
         addShake(m.hostile ? 0.35 : 0.25, 0.2);
         spawnPixelWave(m.tx, m.tz, m.radius * 2.1, m.hostile ? "crimson" : "gold", 0.45);
         spawnPixelExplosion(m.tx, 1.15, m.tz, m.radius * 1.35, m.hostile);
@@ -3114,6 +3133,7 @@ export function createRoguelikeGame({
         if (g.shadow) entitiesGroup.remove(g.shadow);
         xpGems.splice(i, 1);
         audio.playGem();
+        haptics?.play("gem");
         gainXp(g.value);
       }
     }
@@ -3132,6 +3152,7 @@ export function createRoguelikeGame({
         disposeChestMesh(c.mesh);
         chests.splice(i, 1);
         audio.playChest();
+        haptics?.play("chest");
         spawnPixelWave(c.x, c.z, 5.2, "gold", 0.55);
         spawnParticles(c.x, 0.8, c.z, 16, 0, 1.3);
         const healAmt = Math.round(stats.maxHp * 0.3);

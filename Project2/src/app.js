@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { loadSpriteSheet } from "./spritesheet.js";
 import { loadAllAssets } from "./assets.js";
 import { createAudioEngine } from "./audio.js";
+import { createHapticsEngine } from "./haptics.js";
 import { createRoguelikeGame } from "./game.js";
 import { createInspector2D } from "./inspector2d.js";
 import { createBestiary2D } from "./bestiary2d.js";
@@ -98,6 +99,15 @@ const txtQualityExt = document.getElementById("txt-quality-ext");
 const btnTitleQuality = document.getElementById("btn-title-quality");
 const icoTitleQuality = document.getElementById("ico-title-quality");
 const txtTitleQuality = document.getElementById("txt-title-quality");
+const btnTitleHaptics = document.getElementById("btn-title-haptics");
+const icoTitleHaptics = document.getElementById("ico-title-haptics");
+const txtTitleHaptics = document.getElementById("txt-title-haptics");
+const btnTouchHaptics = document.getElementById("btn-touch-haptics");
+const icoTouchHaptics = document.getElementById("ico-touch-haptics");
+const txtTouchHaptics = document.getElementById("txt-touch-haptics");
+const btnPauseHaptics = document.getElementById("btn-pause-haptics");
+const icoPauseHaptics = document.getElementById("ico-pause-haptics");
+const txtPauseHaptics = document.getElementById("txt-pause-haptics");
 
 const joyZone = document.getElementById("joy-zone");
 const joyBase = document.getElementById("joy-base");
@@ -158,6 +168,46 @@ let inspHeroId = selectedHeroId;
 const sheetsById = {};
 const heroPreviewCanvases = [];
 const audio = createAudioEngine();
+const haptics = createHapticsEngine();
+// Bind dedicated native iOS <input type="checkbox" switch> controls to touch skill labels for 0ms Taptic Engine feedback!
+haptics.registerDirectSwitch("ios-haptic-dash");
+haptics.registerDirectSwitch("ios-haptic-nova");
+haptics.registerDirectSwitch("ios-haptic-toggle");
+
+function syncHapticsUI(on) {
+  const iconUrl = getPixelIconUrl(on ? "haptic_on" : "haptic_off");
+  const label = on ? "震动开" : "震动关";
+  if (icoTitleHaptics) icoTitleHaptics.src = iconUrl;
+  if (txtTitleHaptics) txtTitleHaptics.textContent = label;
+  if (btnTitleHaptics) btnTitleHaptics.classList.toggle("is-off", !on);
+
+  if (icoTouchHaptics) icoTouchHaptics.src = iconUrl;
+  if (txtTouchHaptics) txtTouchHaptics.textContent = on ? "震动" : "静音";
+  if (btnTouchHaptics) btnTouchHaptics.classList.toggle("is-off", !on);
+
+  if (icoPauseHaptics) icoPauseHaptics.src = iconUrl;
+  if (txtPauseHaptics) txtPauseHaptics.textContent = label;
+  if (btnPauseHaptics) btnPauseHaptics.classList.toggle("is-off", !on);
+}
+syncHapticsUI(haptics.isEnabled());
+
+function toggleHaptics(e) {
+  e?.stopPropagation?.();
+  audio.unlock?.();
+  audio.playUI();
+  const next = haptics.toggle();
+  syncHapticsUI(next);
+  if (next) {
+    // Immediate double-pulse test confirmation so iPhone players feel Taptic Engine right away!
+    haptics.play("dash", { force: true, skipFirstOnIOS: true });
+    showBanner(haptics.isIOS ? "已开启 iPhone Taptic 触感震动反馈" : "已开启手机震动反馈", "wave");
+  } else {
+    showBanner("已关闭震动反馈", "wave");
+  }
+}
+btnTitleHaptics?.addEventListener("click", toggleHaptics);
+btnTouchHaptics?.addEventListener("click", toggleHaptics);
+btnPauseHaptics?.addEventListener("click", toggleHaptics);
 let currentChoices = [];
 let currentPickHandler = null;
 let bannerTimer = null;
@@ -185,6 +235,7 @@ syncQualityUI(qualityMode);
 function toggleQualityMode() {
   audio.unlock?.();
   audio.playUI();
+  haptics.play("ui");
   qualityMode = qualityMode === "high" ? "eco" : "high";
   try {
     window.localStorage?.setItem("starlight_quality_mode", qualityMode);
@@ -211,11 +262,15 @@ window.addEventListener(
 // Prevent long-press context menus on HUD / touch controls
 hud.addEventListener("contextmenu", (e) => e.preventDefault());
 
-// Virtual Joystick (Bottom-Left, independent pointerId for true multi-touch)
+// Virtual Joystick (Bottom-Left, independent pointerId for true multi-touch + 8-dir tactile compass notches!)
 let joyPointerId = null;
+let lastJoySector = -1;
+let joySprintLatched = false;
 
 function resetJoystick() {
   joyPointerId = null;
+  lastJoySector = -1;
+  joySprintLatched = false;
   joyZone.classList.remove("active");
   joyKnob.style.transform = "translate3d(0px, 0px, 0px)";
   game?.setVirtualMove(0, 0);
@@ -230,6 +285,7 @@ function updateJoystickFromPoint(clientX, clientY) {
   const rawDx = clientX - cx;
   const rawDy = clientY - cy;
   const dist = Math.hypot(rawDx, rawDy);
+  const ratio = dist / maxR;
   const clamped = Math.min(dist, maxR);
   const angle = Math.atan2(rawDy, rawDx);
   const kx = dist > 0.001 ? Math.cos(angle) * clamped : 0;
@@ -237,9 +293,23 @@ function updateJoystickFromPoint(clientX, clientY) {
 
   joyKnob.style.transform = `translate3d(${kx.toFixed(1)}px, ${ky.toFixed(1)}px, 0px)`;
 
-  if (dist / maxR < 0.14) {
+  if (ratio < 0.14) {
+    lastJoySector = -1;
+    joySprintLatched = false;
     game?.setVirtualMove(0, 0);
   } else {
+    // 8-direction tactile compass detent (subtle Nintendo-Switch-style notch when changing direction!)
+    const sector = ((Math.round(angle / (Math.PI / 4)) % 8) + 8) % 8;
+    if (lastJoySector !== -1 && sector !== lastJoySector && ratio >= 0.35) {
+      haptics.play("joyNotch");
+    }
+    lastJoySector = sector;
+    if (!joySprintLatched && ratio >= 0.88) {
+      joySprintLatched = true;
+      haptics.play("joySprint");
+    } else if (joySprintLatched && ratio < 0.65) {
+      joySprintLatched = false;
+    }
     // Camera-relative right (+X) and forward (+Y = screen up = -rawDy)
     game?.setVirtualMove(rawDx / dist, -rawDy / dist);
   }
@@ -252,6 +322,7 @@ joyZone.addEventListener("pointerdown", (e) => {
   if (joyPointerId !== null) return;
   joyPointerId = e.pointerId;
   joyZone.classList.add("active");
+  haptics.play("joyEngage");
   try {
     joyZone.setPointerCapture(e.pointerId);
   } catch {}
@@ -275,23 +346,26 @@ joyZone.addEventListener("pointerup", onJoystickRelease);
 joyZone.addEventListener("pointercancel", onJoystickRelease);
 joyZone.addEventListener("lostpointercapture", onJoystickRelease);
 
-// Multi-Touch Action Buttons (Right Thumb — instant trigger on pointerdown)
+// Multi-Touch Action Buttons (Right Thumb — 0ms trigger + native iOS <label switch> Taptic Engine tap!)
 function bindTouchActionButton(btnEl, actionFn) {
   btnEl.addEventListener("pointerdown", (e) => {
-    e.preventDefault();
+    // On iOS Safari, preserve native <label for="switch"> tap (CSS touch-action: manipulation prevents zoom!)
+    if (!haptics.isIOS) e.preventDefault();
     e.stopPropagation();
     audio.unlock?.();
     btnEl.classList.add("pressed");
-    actionFn();
+    actionFn({ fromDirectTouch: haptics.isIOS });
   });
+  // Suppress synthetic duplicate click bubbling into viewport
+  btnEl.addEventListener("click", (e) => e.stopPropagation());
   const clearPressed = () => btnEl.classList.remove("pressed");
   btnEl.addEventListener("pointerup", clearPressed);
   btnEl.addEventListener("pointercancel", clearPressed);
   btnEl.addEventListener("pointerleave", clearPressed);
 }
 
-bindTouchActionButton(btnTouchDash, () => game?.triggerDash());
-bindTouchActionButton(btnTouchNova, () => game?.triggerNova());
+bindTouchActionButton(btnTouchDash, (opts) => game?.triggerDash(opts));
+bindTouchActionButton(btnTouchNova, (opts) => game?.triggerNova(opts));
 
 function showBanner(text, kind = "wave") {
   bannerEl.textContent = text;
@@ -437,6 +511,7 @@ function openLevelUp(choices, title, onPick) {
 
 function pickCard(idx) {
   if (overlayLevelUp.hidden || !currentChoices[idx] || !currentPickHandler) return;
+  haptics.play("ui");
   const choice = currentChoices[idx];
   const fn = currentPickHandler;
   overlayLevelUp.hidden = true;
@@ -492,6 +567,7 @@ function applySelectedHero(heroId, playClick = false) {
   if (playClick) {
     audio.unlock?.();
     audio.playUI();
+    haptics.play("ui");
   }
 
   rosterGrid.querySelectorAll(".hero-card").forEach((el) => {
@@ -768,6 +844,7 @@ async function boot() {
     initialQuality: qualityMode,
     assets,
     audio,
+    haptics,
     callbacks: {
       onHudUpdate: updateHud,
       onBanner: showBanner,
@@ -797,6 +874,7 @@ async function boot() {
 
   btnStart.onclick = () => {
     audio.unlock?.();
+    haptics.play("dash");
     stopRosterPreviewLoop();
     resetJoystick();
     overlayTitle.hidden = true;
@@ -806,6 +884,7 @@ async function boot() {
   };
   document.getElementById("btn-restart").onclick = () => {
     audio.unlock?.();
+    haptics.play("dash");
     resetJoystick();
     overlayEnd.hidden = true;
     overlayPause.hidden = true;

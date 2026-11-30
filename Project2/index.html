@@ -526,7 +526,7 @@
       pointer-events: auto; touch-action: none;
     }
     .touch-btn {
-      position: relative; overflow: hidden;
+      position: relative; overflow: hidden; box-sizing: border-box;
       background: rgba(29, 21, 54, 0.86);
       border: 3px solid var(--ink);
       box-shadow:
@@ -536,9 +536,20 @@
         0 0 0 4px var(--ink),
         0 5px 0 2px rgba(7, 4, 16, 0.72);
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
-      padding: 6px; cursor: pointer; touch-action: none;
+      padding: 6px; cursor: pointer; touch-action: manipulation;
+      -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
       color: var(--text); font-family: "Zpix", monospace;
     }
+    .touch-haptic-btn {
+      position: fixed;
+      right: calc(14px + var(--safe-right));
+      bottom: calc(154px + var(--safe-bottom));
+      z-index: 16;
+      padding: 4px 8px; font-size: 11px; gap: 4px;
+      pointer-events: auto; touch-action: manipulation;
+      opacity: 0.9;
+    }
+    .px-btn.is-off { opacity: 0.62; filter: grayscale(0.35); }
     .touch-btn-dash { width: 74px; height: 74px; }
     .touch-btn-nova { width: 88px; height: 88px; background: rgba(58, 26, 108, 0.88); }
     .touch-btn.ready {
@@ -1060,6 +1071,11 @@
       .touch-btn-dash { width: 64px; height: 64px; }
       .touch-btn-nova { width: 76px; height: 76px; }
       .touch-btn-label { font-size: 11px; }
+      .touch-haptic-btn {
+        right: calc(10px + var(--safe-right));
+        bottom: calc(96px + var(--safe-bottom));
+        padding: 3px 6px; font-size: 10px; border-width: 2px;
+      }
 
       /* Landscape First-Screen Character Select */
       .overlay {
@@ -1215,19 +1231,23 @@
           <div class="joy-knob" id="joy-knob"></div>
         </div>
       </div>
+      <label for="ios-haptic-toggle" role="button" tabindex="0" class="px-btn touch-haptic-btn" id="btn-touch-haptics" title="切换震动反馈">
+        <img id="ico-touch-haptics" class="px-img" width="14" height="14" alt="" />
+        <span id="txt-touch-haptics">震动</span>
+      </label>
       <div class="touch-actions" id="touch-actions">
-        <button type="button" class="touch-btn touch-btn-dash ready" id="btn-touch-dash" aria-label="闪避">
+        <label for="ios-haptic-dash" role="button" tabindex="0" class="touch-btn touch-btn-dash ready" id="btn-touch-dash" aria-label="闪避">
           <div class="slot-cd-overlay" id="cd-touch-dash"></div>
           <img id="ico-touch-dash" class="px-img touch-btn-icon" width="26" height="26" alt="" />
           <span class="touch-btn-label">闪避</span>
           <span class="touch-btn-cd" id="txt-touch-dash">就绪</span>
-        </button>
-        <button type="button" class="touch-btn touch-btn-nova ready" id="btn-touch-nova" aria-label="爆发">
+        </label>
+        <label for="ios-haptic-nova" role="button" tabindex="0" class="touch-btn touch-btn-nova ready" id="btn-touch-nova" aria-label="爆发">
           <div class="slot-cd-overlay" id="cd-touch-nova"></div>
           <img id="ico-touch-nova" class="px-img touch-btn-icon" width="32" height="32" alt="" />
           <span class="touch-btn-label">爆发</span>
           <span class="touch-btn-cd" id="txt-touch-nova">就绪</span>
-        </button>
+        </label>
       </div>
     </div>
 
@@ -1266,6 +1286,10 @@
   <div class="overlay" id="overlay-title">
     <div class="title-card px-panel-gold px-studs">
       <div class="title-corner-tools">
+        <label for="ios-haptic-toggle" role="button" tabindex="0" class="px-btn" id="btn-title-haptics" title="切换手机震动 / Taptic 触感反馈">
+          <img id="ico-title-haptics" class="px-img" width="16" height="16" alt="" />
+          <span id="txt-title-haptics">震动开</span>
+        </label>
         <button type="button" class="px-btn" id="btn-title-quality" title="切换画质：高 / 省电">
           <img id="ico-title-quality" class="px-img" width="16" height="16" alt="" />
           <span id="txt-title-quality">高画质</span>
@@ -1323,6 +1347,10 @@
       <p>切出后台或锁屏期间已自动保护你的战斗进度，点击下方按钮继续冒险。</p>
       <div class="cta-row">
         <button type="button" class="px-btn px-btn-primary" id="btn-resume">继续战斗</button>
+        <label for="ios-haptic-toggle" role="button" tabindex="0" class="px-btn" id="btn-pause-haptics">
+          <img id="ico-pause-haptics" class="px-img" width="16" height="16" alt="" />
+          <span id="txt-pause-haptics">震动开</span>
+        </label>
         <button type="button" class="px-btn" id="btn-pause-roster">更换角色</button>
       </div>
     </div>
