@@ -1,10 +1,21 @@
 import { DIRS_8, DIR_LABELS_ZH, ANIM_LABELS_ZH, REQUIRED_ACTIONS } from "./spritesheet.js";
 
 export function createInspector2D(root, initialSheet) {
+  const DEFAULT_FPS_BY_ANIM = {
+    idle: 6,
+    walking: 10,
+    running: 10,
+    star_cast: 8,
+    idle_emote: 4,
+    hurt: 6,
+    death: 5,
+    rotations: 4,
+  };
+
   let sheet = initialSheet;
   let activeAnim = "idle";
   let activeDir = "south";
-  let fps = 8;
+  let fps = DEFAULT_FPS_BY_ANIM.idle;
   let zoom = 3;
   let playing = true;
   let bgMode = "twilight";
@@ -44,6 +55,10 @@ export function createInspector2D(root, initialSheet) {
       btn.onclick = () => {
         activeAnim = name;
         currentFrame = 0;
+        const recFps = DEFAULT_FPS_BY_ANIM[name] || 8;
+        fps = recFps;
+        fpsInput.value = String(recFps);
+        fpsVal.textContent = `${recFps} fps`;
         renderAnimButtons();
         renderCompass();
         renderStrip();
@@ -233,6 +248,11 @@ export function createInspector2D(root, initialSheet) {
     sheetToggle.textContent = showFullSheet ? "隐藏完整精灵表" : "展开完整精灵表";
     if (showFullSheet) drawFullSheet();
   };
+
+  fpsInput.value = String(fps);
+  fpsVal.textContent = `${fps} fps`;
+  zoomInput.value = String(zoom);
+  zoomVal.textContent = `${zoom}×`;
 
   renderAnimButtons();
   renderCompass();

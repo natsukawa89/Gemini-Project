@@ -684,7 +684,7 @@ export function createRoguelikeGame({
     if (oldTex) oldTex.dispose();
     playerAuraLight.color.set(activeHero.auraHex || "#c4b5fd");
     player.frame = 0;
-    player.idleTimer = 0;
+    resetPlayerIdleEmote(4.0);
     applyPlayerUV(player.casting ? "star_cast" : player.anim, player.dir, 0);
   }
 
@@ -743,6 +743,9 @@ export function createRoguelikeGame({
     frame: 0,
     frameTimer: 0,
     idleTimer: 0,
+    emotePlaying: false,
+    emoteElapsed: 0,
+    nextEmoteAt: 4.0,
     moveRunTimer: 0,
     hurtInvuln: 0,
     hurtFlash: 0,
@@ -1383,12 +1386,19 @@ export function createRoguelikeGame({
     }
   }
 
+  function resetPlayerIdleEmote(firstDelay = 4.0) {
+    player.idleTimer = 0;
+    player.emotePlaying = false;
+    player.emoteElapsed = 0;
+    player.nextEmoteAt = firstDelay;
+  }
+
   function damagePlayer(amount) {
     if (player.hurtInvuln > 0 || player.dashTime > 0 || mode !== "playing") return;
     player.hp = Math.max(0, player.hp - amount);
     player.hurtInvuln = 0.65;
     player.hurtFlash = 0.28;
-    player.idleTimer = 0;
+    resetPlayerIdleEmote(4.0);
     audio.playHurt();
     addShake(0.32, 0.22);
     spawnDamageNumber(player.x, 1.8, player.z, `-${amount}`, "hurt");
@@ -1488,7 +1498,7 @@ export function createRoguelikeGame({
 
   function triggerDash() {
     if (player.dashCd > 0 || player.dashTime > 0 || mode !== "playing") return;
-    player.idleTimer = 0;
+    resetPlayerIdleEmote(4.0);
     const fwdX = -Math.sin(camYaw);
     const fwdZ = -Math.cos(camYaw);
     const rightX = Math.cos(camYaw);
@@ -1593,7 +1603,7 @@ export function createRoguelikeGame({
 
   function triggerNova() {
     if (player.novaCd > 0 || mode !== "playing") return;
-    player.idleTimer = 0;
+    resetPlayerIdleEmote(4.0);
     player.novaCd = stats.novaCooldown;
     player.casting = true;
     player.castTime = 0;
@@ -2086,6 +2096,9 @@ export function createRoguelikeGame({
       frame: 0,
       frameTimer: 0,
       idleTimer: 0,
+      emotePlaying: false,
+      emoteElapsed: 0,
+      nextEmoteAt: 4.0,
       moveRunTimer: 0,
       hurtInvuln: 0,
       hurtFlash: 0,
@@ -2135,6 +2148,9 @@ export function createRoguelikeGame({
       anim: "idle",
       frame: 0,
       idleTimer: 0,
+      emotePlaying: false,
+      emoteElapsed: 0,
+      nextEmoteAt: 6.0,
       casting: false,
       hurtFlash: 0,
       hurtAnimTime: 0,
@@ -2236,19 +2252,31 @@ export function createRoguelikeGame({
       camYaw = Math.sin(t * 0.22) * 0.45;
       player.dir = angleToDir8(player.facingAngle - camYaw);
       player.idleTimer += rawDt;
-      // Showcase adorable idle_emote (paw-licking / tail-play / book-reading) on title screen every few seconds!
-      const showEmote = player.idleTimer >= 3.2 && (player.idleTimer % 7.2) >= 3.2;
-      const titleAnim = showEmote && sheet.animations.idle_emote ? "idle_emote" : "idle";
+      // Showcase adorable idle_emote ONCE calmly (~1.9s) every ~8s instead of rapid repetitive looping!
+      const hasEmote = Boolean(sheet.animations.idle_emote);
+      const emoteInfo = hasEmote ? sheet.resolveAnim("idle_emote", player.dir) : null;
+      const emoteFps = 4.2;
+      const emoteDur = emoteInfo ? Math.max(1, emoteInfo.frameCount) / emoteFps : 0;
+      const idleRestDur = 6.0;
+      const cycleDur = idleRestDur + emoteDur;
+      const phaseT = hasEmote && cycleDur > 0 ? player.idleTimer % cycleDur : 0;
+      const showEmote = hasEmote && phaseT >= idleRestDur;
+      const titleAnim = showEmote ? "idle_emote" : "idle";
       if (player.anim !== titleAnim) {
         player.anim = titleAnim;
         player.frame = 0;
         player.frameTimer = 0;
       }
-      const titleFps = titleAnim === "idle_emote" ? 5 : 7;
-      player.frameTimer += rawDt;
-      if (player.frameTimer >= 1 / titleFps) {
-        player.frameTimer = 0;
-        player.frame++;
+      if (showEmote && emoteInfo) {
+        const localT = phaseT - idleRestDur;
+        player.frame = Math.min(emoteInfo.frameCount - 1, Math.floor(localT * emoteFps));
+      } else {
+        const titleFps = 5.5;
+        player.frameTimer += rawDt;
+        if (player.frameTimer >= 1 / titleFps) {
+          player.frameTimer -= 1 / titleFps;
+          player.frame++;
+        }
       }
       applyPlayerUV(titleAnim, player.dir, player.frame);
       playerStandee.root.position.set(0, 0, 0);
@@ -2383,7 +2411,7 @@ export function createRoguelikeGame({
 
     if (player.dashTime > 0) {
       player.dashTime -= dt;
-      player.idleTimer = 0;
+      resetPlayerIdleEmote(4.0);
       const moved = resolveArenaCollisions(
         player.x + player.dashVx * dt,
         player.z + player.dashVz * dt,
@@ -2397,7 +2425,7 @@ export function createRoguelikeGame({
         spawnAfterimage();
       }
     } else if (moving) {
-      player.idleTimer = 0;
+      resetPlayerIdleEmote(4.0);
       player.moveRunTimer += dt;
       const len = Math.hypot(mx, mz);
       mx /= len;
@@ -2446,29 +2474,50 @@ export function createRoguelikeGame({
       } else if (moving) {
         // Play energetic running when dashing, speed boosted, or steadily sprinting > 0.55s!
         nextAnim = (stats.moveSpeed > 5.7 || player.moveRunTimer > 0.55) ? "running" : "walking";
-      } else if (player.idleTimer >= 3.5 && sheet.animations.idle_emote) {
-        nextAnim = "idle_emote";
+      } else if (sheet.animations.idle_emote) {
+        // Natural non-repetitive emote cadence: wait 4s -> play ONE smooth emote (~1.9s) -> rest 7.5s in calm idle!
+        const emoteInfo = sheet.resolveAnim("idle_emote", player.dir);
+        const emoteFps = 4.2;
+        const emoteDur = Math.max(1, emoteInfo.frameCount) / emoteFps;
+        if (!player.emotePlaying && player.idleTimer >= player.nextEmoteAt) {
+          player.emotePlaying = true;
+          player.emoteElapsed = 0;
+        }
+        if (player.emotePlaying) {
+          player.emoteElapsed += dt;
+          if (player.emoteElapsed >= emoteDur) {
+            player.emotePlaying = false;
+            player.emoteElapsed = 0;
+            player.nextEmoteAt = player.idleTimer + 7.5;
+            nextAnim = "idle";
+          } else {
+            nextAnim = "idle_emote";
+            player.anim = "idle_emote";
+            player.frame = Math.min(emoteInfo.frameCount - 1, Math.floor(player.emoteElapsed * emoteFps));
+          }
+        }
       }
-      if (player.anim !== nextAnim) {
-        player.anim = nextAnim;
-        player.frame = 0;
-        player.frameTimer = 0;
-      }
-      const resolvedNext = sheet.resolveAnim(nextAnim, player.dir);
-      const fps =
-        nextAnim === "running"
-          ? resolvedNext.frameCount <= 4
-            ? 9
-            : 13
-          : nextAnim === "walking"
-            ? 11
-            : nextAnim === "idle_emote"
-              ? 5
-              : 7;
-      player.frameTimer += dt;
-      if (player.frameTimer >= 1 / fps) {
-        player.frameTimer -= 1 / fps;
-        player.frame++;
+
+      if (nextAnim !== "idle_emote") {
+        if (player.anim !== nextAnim) {
+          player.anim = nextAnim;
+          player.frame = 0;
+          player.frameTimer = 0;
+        }
+        const resolvedNext = sheet.resolveAnim(nextAnim, player.dir);
+        const fps =
+          nextAnim === "running"
+            ? resolvedNext.frameCount <= 4
+              ? 9
+              : 13
+            : nextAnim === "walking"
+              ? 11
+              : 5.5;
+        player.frameTimer += dt;
+        if (player.frameTimer >= 1 / fps) {
+          player.frameTimer -= 1 / fps;
+          player.frame++;
+        }
       }
     }
 

@@ -476,6 +476,8 @@ function applySelectedHero(heroId, playClick = false) {
 
   if (game) game.setCharacter(heroId);
   syncInspectorHero(heroId);
+  rosterSelectedSince = performance.now();
+  drawRosterPreviewFrame(rosterSelectedSince);
 }
 
 function syncInspectorHero(heroId) {
@@ -492,22 +494,38 @@ function syncInspectorHero(heroId) {
 
 // Managed Roster Preview Loop (properly cancelled when leaving title screen / opening inspector / hidden!)
 let rosterPreviewRaf = 0;
-let rosterPreviewFrame = 0;
 let lastRosterPreviewTick = 0;
+let rosterSelectedSince = performance.now();
 
-function drawRosterPreviewFrame() {
+function drawRosterPreviewFrame(now = performance.now()) {
+  const globalSec = now * 0.001;
+  const selSec = Math.max(0, (now - rosterSelectedSince) * 0.001);
   for (const item of heroPreviewCanvases) {
     const s = sheetsById[item.heroId];
     if (!s) continue;
-    // Periodically showcase the new idle_emote (paw-lick / whale-tail / sunburst book) on the selected hero card!
+    // Calm idle breathing (5.5 fps); on the selected hero card, perform ONE unhurried idle_emote (~1.9s)
+    // after 4.5s, then rest 6.5s in calm idle before repeating (never rapid or jarring!)
     const isSel = item.heroId === selectedHeroId;
-    const cycle = rosterPreviewFrame % 28;
-    const useEmote = isSel && cycle >= 12 && cycle < 24 && Boolean(s.animations.idle_emote);
-    const animName = useEmote ? "idle_emote" : "idle";
+    const hasEmote = Boolean(s.animations.idle_emote);
+    let animName = "idle";
+    let f = Math.floor(globalSec * 5.5);
+    if (isSel && hasEmote) {
+      const emoteInfo = s.resolveAnim("idle_emote", "south");
+      const emoteFps = 4.2;
+      const emoteDur = Math.max(1, emoteInfo.frameCount) / emoteFps;
+      const firstWait = 4.5;
+      const restDur = 6.5;
+      if (selSec >= firstWait) {
+        const sinceFirst = (selSec - firstWait) % (emoteDur + restDur);
+        if (sinceFirst < emoteDur) {
+          animName = "idle_emote";
+          f = Math.min(emoteInfo.frameCount - 1, Math.floor(sinceFirst * emoteFps));
+        }
+      }
+    }
     const resolved = s.resolveAnim(animName, "south");
-    const step = useEmote ? Math.floor((cycle - 12) / 3) : rosterPreviewFrame;
-    const f = step % Math.max(1, resolved.frameCount);
-    const rect = s.getCellRect(resolved.row, resolved.startCol + f);
+    const frameIdx = animName === "idle_emote" ? f : f % Math.max(1, resolved.frameCount);
+    const rect = s.getCellRect(resolved.row, resolved.startCol + frameIdx);
     const ctx = item.ctx;
     ctx.clearRect(0, 0, 108, 108);
     ctx.imageSmoothingEnabled = false;
@@ -529,17 +547,17 @@ function animateRosterPreviews(now) {
     return;
   }
   rosterPreviewRaf = requestAnimationFrame(animateRosterPreviews);
-  if (now - lastRosterPreviewTick < 145) return;
+  if (now - lastRosterPreviewTick < 60) return;
   lastRosterPreviewTick = now;
-  rosterPreviewFrame++;
-  drawRosterPreviewFrame();
+  drawRosterPreviewFrame(now);
 }
 
 function startRosterPreviewLoop() {
   if (overlayTitle.hidden || !inspectorModal.hidden || document.hidden) return;
-  drawRosterPreviewFrame();
+  const now = performance.now();
+  drawRosterPreviewFrame(now);
   if (!rosterPreviewRaf) {
-    lastRosterPreviewTick = performance.now();
+    lastRosterPreviewTick = now;
     rosterPreviewRaf = requestAnimationFrame(animateRosterPreviews);
   }
 }
