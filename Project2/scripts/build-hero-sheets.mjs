@@ -42,20 +42,35 @@ const HERO_CONFIGS = [
     outPng: path.join(PROJECT_ROOT, "assets/character/spritesheet/starlight_catgirl.png"),
     outJson: path.join(PROJECT_ROOT, "assets/character/spritesheet/starlight_catgirl.json"),
     outPathName: "starlight_catgirl.png",
-    kitNewActions: path.join(PROJECT_ROOT, "references/update_kit/new_actions/jiqimao_new_actions_sheet.jpg"),
-    kitFilled: path.join(PROJECT_ROOT, "references/update_kit/filled_missing/jiqimao_cast_south_east_8f.jpg"),
     nativeBodyH: 58,
     nativeFootY: 70,
     theme: "starlight",
-    inkRgb: [28, 17, 43],
-    accentPalette: [
-      [244, 114, 182], [251, 113, 133], [253, 164, 175], [219, 39, 119],
-      [147, 51, 234], [192, 132, 252], [245, 158, 11], [251, 191, 36], [234, 88, 12],
-      [168, 85, 247], [216, 180, 254], [232, 121, 249], [240, 171, 252],
-      [253, 224, 71], [254, 249, 195], [255, 251, 235], [255, 255, 255],
-    ],
+    pal: {
+      ink: "#1c112b",
+      skin: "#fce2d0",
+      skinMid: "#f0c2a2",
+      blush: "#f472b6",
+      tongue: "#fb7185",
+      sleeveDark: "#2b2449",
+      sleeveMid: "#473b78",
+      cuff: "#f8f4ff",
+      vfxOuter: "#a855f7",
+      vfxMid: "#e879f9",
+      vfxGoldOuter: "#f59e0b",
+      vfxGoldMid: "#fde047",
+      vfxCore: "#fffbeb",
+      flashRgb: [232, 121, 249],
+    },
+    // Exact native 112x112 face/body landmarks verified from coord_jiqimao.png
+    face: {
+      south: { lEye: [50, 52, 4, 5], rEye: [59, 52, 4, 5], mouth: [55, 57], lCheek: [49, 56], rCheek: [62, 56], shoulderY: 64, chestY: 67, lArmX: 46, rArmX: 66 },
+      "south-east": { lEye: [56, 53, 3, 5], rEye: [63, 53, 3, 5], mouth: [60, 58], lCheek: [55, 57], rCheek: [65, 57], shoulderY: 65, chestY: 68, lArmX: 50, rArmX: 67 },
+      east: { eye: [61, 51, 3, 5], mouth: [63, 56], cheek: [60, 55], shoulderY: 64, chestY: 67, armX: 59 },
+      waistY: 74,
+      headTopY: 36,
+    },
     previewOut: "/Users/natsukawa/.gemini/antigravity-cli/brain/b83642b4-1675-4a9c-8113-8bc1b053173d/scratch/preview_jiqimao_sheet.png",
-    zoomQaOut: "/Users/natsukawa/.gemini/antigravity-cli/brain/b83642b4-1675-4a9c-8113-8bc1b053173d/scratch/zoom_qa_jiqimao.png",
+    qaCastOut: "/Users/natsukawa/.gemini/antigravity-cli/brain/b83642b4-1675-4a9c-8113-8bc1b053173d/scratch/qa_v5_jiqimao.png",
   },
   {
     id: "dafeiyu",
@@ -65,20 +80,36 @@ const HERO_CONFIGS = [
     outPng: path.join(PROJECT_ROOT, "assets/characters/dafeiyu/spritesheet/dafeiyu.png"),
     outJson: path.join(PROJECT_ROOT, "assets/characters/dafeiyu/spritesheet/dafeiyu.json"),
     outPathName: "dafeiyu.png",
-    kitNewActions: path.join(PROJECT_ROOT, "references/update_kit/new_actions/dafeiyu_new_actions_sheet.jpg"),
-    kitFilled: path.join(PROJECT_ROOT, "references/update_kit/filled_missing/dafeiyu_run_cast_directions.jpg"),
     nativeBodyH: 61,
     nativeFootY: 73,
     theme: "ocean",
-    inkRgb: [15, 21, 41],
-    accentPalette: [
-      [3, 105, 161], [2, 132, 199], [14, 165, 233], [56, 189, 248],
-      [6, 182, 212], [34, 211, 238], [103, 232, 249], [165, 243, 252],
-      [207, 250, 254], [224, 242, 254], [255, 255, 255],
-      [244, 114, 182], [251, 146, 160],
-    ],
+    pal: {
+      ink: "#0f1529",
+      skin: "#ffe6d4",
+      skinMid: "#f2c5a7",
+      blush: "#fb7185",
+      sleeveDark: "#1c2648",
+      sleeveMid: "#304478",
+      cuff: "#f4f8ff",
+      tailDark: "#1a2444",
+      tailMid: "#364d7e",
+      tailHi: "#5b7bb0",
+      vfxOuter: "#0284c7",
+      vfxMid: "#38bdf8",
+      vfxHi: "#bae6fd",
+      vfxCore: "#ffffff",
+      flashRgb: [125, 211, 252],
+    },
+    // Exact native 112x112 face/body landmarks verified from coord_dafeiyu.png
+    face: {
+      south: { lEye: [51, 45, 4, 4], rEye: [58, 45, 4, 4], mouth: [55, 50], lCheek: [50, 49], rCheek: [61, 49], shoulderY: 59, chestY: 63, lArmX: 45, rArmX: 67 },
+      "south-east": { lEye: [54, 46, 3, 4], rEye: [60, 46, 3, 4], mouth: [58, 51], lCheek: [53, 50], rCheek: [62, 50], shoulderY: 60, chestY: 64, lArmX: 49, rArmX: 66 },
+      east: { eye: [61, 46, 3, 4], mouth: [63, 51], cheek: [60, 50], shoulderY: 59, chestY: 63, armX: 60 },
+      waistY: 72,
+      headTopY: 32,
+    },
     previewOut: "/Users/natsukawa/.gemini/antigravity-cli/brain/b83642b4-1675-4a9c-8113-8bc1b053173d/scratch/preview_dafeiyu_sheet.png",
-    zoomQaOut: "/Users/natsukawa/.gemini/antigravity-cli/brain/b83642b4-1675-4a9c-8113-8bc1b053173d/scratch/zoom_qa_dafeiyu.png",
+    qaCastOut: "/Users/natsukawa/.gemini/antigravity-cli/brain/b83642b4-1675-4a9c-8113-8bc1b053173d/scratch/qa_v5_dafeiyu.png",
   },
   {
     id: "claude",
@@ -88,27 +119,41 @@ const HERO_CONFIGS = [
     outPng: path.join(PROJECT_ROOT, "assets/characters/claude/spritesheet/claude.png"),
     outJson: path.join(PROJECT_ROOT, "assets/characters/claude/spritesheet/claude.json"),
     outPathName: "claude.png",
-    kitNewActions: path.join(PROJECT_ROOT, "references/update_kit/new_actions/claude_new_actions_sheet.jpg"),
-    kitFilled: path.join(PROJECT_ROOT, "references/update_kit/filled_missing/claude_run_cast_directions.jpg"),
     nativeBodyH: 53,
     nativeFootY: 63,
     theme: "sunburst",
-    inkRgb: [30, 16, 10],
-    accentPalette: [
-      [59, 31, 22], [88, 48, 34], [120, 68, 46], [154, 92, 66],
-      [254, 243, 199], [253, 230, 138], [255, 251, 235],
-      [234, 88, 12], [249, 115, 22], [251, 146, 60], [245, 158, 11],
-      [250, 204, 21], [253, 224, 71], [254, 249, 195], [255, 255, 255],
-    ],
+    pal: {
+      ink: "#1e100a",
+      skin: "#fce5d2",
+      skinMid: "#e9bc9f",
+      blush: "#f59e8b",
+      sleeveDark: "#c4a786",
+      sleeveMid: "#efe0c6",
+      cuff: "#fff7ea",
+      bookCover: "#5c3323",
+      bookSpine: "#3d2015",
+      bookPage: "#fffbeb",
+      vfxOuter: "#ea580c",
+      vfxMid: "#fb923c",
+      vfxGold: "#fde047",
+      vfxCore: "#fffbeb",
+      flashRgb: [253, 224, 71],
+    },
+    // Exact native 112x112 face/body landmarks verified from coord_claude.png
+    face: {
+      south: { lEye: [51, 52, 4, 3], rEye: [58, 52, 4, 3], mouth: [55, 57], lCheek: [50, 56], rCheek: [61, 56], shoulderY: 63, chestY: 67, lArmX: 46, rArmX: 66 },
+      "south-east": { lEye: [56, 53, 3, 3], rEye: [62, 53, 3, 3], mouth: [60, 57], lCheek: [55, 56], rCheek: [64, 56], shoulderY: 64, chestY: 68, lArmX: 50, rArmX: 66 },
+      east: { eye: [60, 52, 3, 3], mouth: [62, 56], cheek: [59, 55], shoulderY: 63, chestY: 67, armX: 59 },
+      waistY: 74,
+      headTopY: 40,
+    },
     previewOut: "/Users/natsukawa/.gemini/antigravity-cli/brain/b83642b4-1675-4a9c-8113-8bc1b053173d/scratch/preview_claude_sheet.png",
-    zoomQaOut: "/Users/natsukawa/.gemini/antigravity-cli/brain/b83642b4-1675-4a9c-8113-8bc1b053173d/scratch/zoom_qa_claude.png",
+    qaCastOut: "/Users/natsukawa/.gemini/antigravity-cli/brain/b83642b4-1675-4a9c-8113-8bc1b053173d/scratch/qa_v5_claude.png",
   },
 ];
 
 function fileToDataUrl(absPath) {
-  const ext = path.extname(absPath).toLowerCase();
-  const mime = ext === ".png" ? "image/png" : "image/jpeg";
-  return `data:${mime};base64,${fs.readFileSync(absPath).toString("base64")}`;
+  return `data:image/png;base64,${fs.readFileSync(absPath).toString("base64")}`;
 }
 
 async function main() {
@@ -123,7 +168,7 @@ async function main() {
   const summary = [];
 
   for (const cfg of HERO_CONFIGS) {
-    console.log(`\n=== Building ALIGNED ZERO-FLICKER 168-ready sheet for [${cfg.id}] (${cfg.name}) ===`);
+    console.log(`\n=== Building 100% NATIVE-PIXELLAB CONSISTENT 168-dir sheet for [${cfg.id}] (${cfg.name}) ===`);
     const origMeta = JSON.parse(fs.readFileSync(cfg.srcJson, "utf8"));
     const payload = {
       cfg: {
@@ -133,22 +178,22 @@ async function main() {
         nativeBodyH: cfg.nativeBodyH,
         nativeFootY: cfg.nativeFootY,
         theme: cfg.theme,
-        inkRgb: cfg.inkRgb,
-        accentPalette: cfg.accentPalette,
+        pal: cfg.pal,
+        face: cfg.face,
       },
       origMeta,
       srcPngUrl: fileToDataUrl(cfg.srcPng),
-      kitNewUrl: fileToDataUrl(cfg.kitNewActions),
-      kitFilledUrl: fileToDataUrl(cfg.kitFilled),
       DIRS_8,
       REQUIRED_ACTIONS,
     };
 
     const result = await page.evaluate(async (input) => {
-      const { cfg, origMeta, srcPngUrl, kitNewUrl, kitFilledUrl, DIRS_8, REQUIRED_ACTIONS } = input;
+      const { cfg, origMeta, srcPngUrl, DIRS_8, REQUIRED_ACTIONS } = input;
       const CELL = 112;
       const TARGET_FOOT_Y = 92;
       const COLS = 8;
+      const P = cfg.pal;
+      const F = cfg.face;
 
       function loadImg(url) {
         return new Promise((res, rej) => {
@@ -159,13 +204,9 @@ async function main() {
         });
       }
 
-      const [srcImg, kitNewImg, kitFilledImg] = await Promise.all([
-        loadImg(srcPngUrl),
-        loadImg(kitNewUrl),
-        loadImg(kitFilledUrl),
-      ]);
+      const srcImg = await loadImg(srcPngUrl);
 
-      function makeCanvas(w, h) {
+      function makeCanvas(w = CELL, h = CELL) {
         const c = document.createElement("canvas");
         c.width = w;
         c.height = h;
@@ -188,14 +229,13 @@ async function main() {
         return c;
       }
 
-      // PURE INTEGER PIXEL SHIFT (NEVER fractional ctx.rotate!)
-      function shiftInt(canvas, dx, dy) {
+      function shiftInt(src, dx, dy) {
         const { c, ctx } = makeCanvas(CELL, CELL);
-        ctx.drawImage(canvas, Math.round(dx), Math.round(dy));
+        ctx.drawImage(src, Math.round(dx), Math.round(dy));
         return c;
       }
 
-      function measureBBox(canvas, alphaMin = 30) {
+      function measureBBox(canvas, alphaMin = 40) {
         const ctx = canvas.getContext("2d", { willReadFrequently: true });
         const { width: w, height: h } = canvas;
         const d = ctx.getImageData(0, 0, w, h).data;
@@ -211,132 +251,18 @@ async function main() {
             }
           }
         }
-        if (count === 0) return null;
-        return { minX, maxX, minY, maxY, w: maxX - minX + 1, h: maxY - minY + 1, count };
+        return count === 0 ? null : { minX, maxX, minY, maxY, w: maxX - minX + 1, h: maxY - minY + 1 };
       }
 
-      // EXACT Crown-to-Sole & Torso-Center Metrics (identical metric for BOTH native PixelLab & kit cells!)
-      // Skips thin 1-2px ahoge antenna AND ignores detached floating sparkles/side rings/tails when finding torsoCx!
-      function measureFigureMetrics(canvas) {
-        const ctx = canvas.getContext("2d", { willReadFrequently: true });
-        const { width: w, height: h } = canvas;
-        const d = ctx.getImageData(0, 0, w, h).data;
-        const rowCounts = new Int32Array(h);
-        const rowMinX = new Int32Array(h).fill(w);
-        const rowMaxX = new Int32Array(h).fill(-1);
-        let minY = h, maxY = -1;
-
-        for (let y = 0; y < h; y++) {
-          for (let x = 0; x < w; x++) {
-            if (d[(y * w + x) * 4 + 3] >= 128) {
-              rowCounts[y]++;
-              if (x < rowMinX[y]) rowMinX[y] = x;
-              if (x > rowMaxX[y]) rowMaxX[y] = x;
-              if (y < minY) minY = y;
-              if (y > maxY) maxY = y;
-            }
-          }
-        }
-        if (maxY < 0) return null;
-
-        let maxCount = 0;
-        for (let y = minY; y <= maxY; y++) if (rowCounts[y] > maxCount) maxCount = rowCounts[y];
-
-        // CrownY = first row where contiguous horizontal body width >= 25% of max row width (skips thin ahoge!)
-        let maxRowSpan = 0;
-        for (let y = minY; y <= maxY; y++) {
-          if (rowMaxX[y] >= rowMinX[y]) {
-            const sp = rowMaxX[y] - rowMinX[y] + 1;
-            if (sp > maxRowSpan) maxRowSpan = sp;
-          }
-        }
-        let crownY = minY;
-        for (let y = minY; y <= maxY; y++) {
-          const sp = rowMaxX[y] >= rowMinX[y] ? rowMaxX[y] - rowMinX[y] + 1 : 0;
-          if (sp >= maxRowSpan * 0.25 && rowCounts[y] >= Math.max(4, maxCount * 0.18)) {
-            crownY = y;
-            break;
-          }
-        }
-
-        // Robust soleY (bottom of boots/legs, ignoring tiny stray detached dots far below!)
-        let soleY = maxY;
-        for (let y = maxY; y >= crownY; y--) {
-          if (rowCounts[y] >= Math.max(2, Math.floor(maxCount * 0.04))) {
-            soleY = y;
-            break;
-          }
-        }
-
-        const bodyH = Math.max(1, soleY - crownY + 1);
-
-        // Compute stable HEAD/FACE center X strictly inside the upper head band [10%..38%] of body height!
-        // Priority: visible face skin pixels (100% immune to giant side water rings, halos, streaming hair, or tails!)
-        const bandY0 = Math.max(0, Math.round(crownY + bodyH * 0.10));
-        const bandY1 = Math.min(h - 1, Math.round(crownY + bodyH * 0.38));
-        const colW = new Float64Array(w);
-        const skinColW = new Float64Array(w);
-        let colSum = 0;
-        let skinSum = 0;
-        for (let y = bandY0; y <= bandY1; y++) {
-          for (let x = 0; x < w; x++) {
-            const i = (y * w + x) * 4;
-            if (d[i + 3] >= 128) {
-              const r = d[i], g = d[i + 1], b = d[i + 2];
-              const lum = 0.299 * r + 0.587 * g + 0.114 * b;
-              const sat = Math.max(r, g, b) - Math.min(r, g, b);
-              // Detect warm anime face skin tone (peach/ivory)
-              if (r >= 195 && g >= 145 && b >= 115 && r > b + 12 && r - g <= 65 && g >= b) {
-                skinColW[x] += 1;
-                skinSum += 1;
-              }
-              const isFx =
-                lum > 230 ||
-                (cfg.theme === "ocean" && b > r + 35 && g > r + 25 && lum > 110) ||
-                (cfg.theme === "sunburst" && r > 225 && g > 165 && lum > 175) ||
-                (cfg.theme === "starlight" && ((r > 230 && g > 195 && b < 140) || (r > 195 && b > 195 && sat > 45 && lum > 160)));
-              const wt = isFx ? 0.02 : 1.0;
-              colW[x] += wt;
-              colSum += wt;
-            }
-          }
-        }
-        let torsoCx = w * 0.5;
-        const useArr = skinSum >= Math.max(12, bodyH * 0.35) ? skinColW : colW;
-        const useSum = skinSum >= Math.max(12, bodyH * 0.35) ? skinSum : colSum;
-        if (useSum > 0) {
-          let acc = 0;
-          const half = useSum * 0.5;
-          for (let x = 0; x < w; x++) {
-            acc += useArr[x];
-            if (acc >= half) {
-              torsoCx = x;
-              break;
-            }
-          }
-        }
-
-        return { minY, crownY, soleY, bodyH, totalH: soleY - minY + 1, torsoCx };
-      }
-
-      // Perceptual redmean color distance squared
-      function colorDistSq(r1, g1, b1, r2, g2, b2) {
-        const rMean = (r1 + r2) * 0.5;
-        const dr = r1 - r2;
-        const dg = g1 - g2;
-        const db = b1 - b2;
-        return (2 + rMean / 256) * dr * dr + 4 * dg * dg + (2 + (255 - rMean) / 256) * db * db;
-      }
-
-      // Extract native PixelLab cells first (1:1 crisp, zero scaling!)
+      // === 1. EXTRACT 100% NATIVE PIXELLAB FRAMES (1:1 CRISP, ZERO SCALING!) ===
       const srcCw = origMeta.spritesheet.cell_size.width;
       const srcCh = origMeta.spritesheet.cell_size.height;
       const padX = Math.round((CELL - srcCw) / 2);
       const padY = TARGET_FOOT_Y - cfg.nativeFootY;
 
-      function getNativeCell(row, col, extraDy = 0, extraDx = 0) {
+      function getNativeCell(row, col) {
         const { c, ctx } = makeCanvas(CELL, CELL);
-        ctx.drawImage(srcImg, col * srcCw, row * srcCh, srcCw, srcCh, padX + extraDx, padY + extraDy, srcCw, srcCh);
+        ctx.drawImage(srcImg, col * srcCw, row * srcCh, srcCw, srcCh, padX, padY, srcCw, srcCh);
         return c;
       }
 
@@ -350,648 +276,13 @@ async function main() {
         } else if (r.type === "animation") {
           if (!nativeAnims[r.animation]) nativeAnims[r.animation] = {};
           const frames = [];
-          for (let f = 0; f < r.frame_count; f++) {
-            frames.push(getNativeCell(r.row, f));
-          }
+          for (let f = 0; f < r.frame_count; f++) frames.push(getNativeCell(r.row, f));
           nativeAnims[r.animation][r.direction] = frames;
         }
       }
 
-      // Exact native reference body metrics (crown-to-sole height & exact torso X center!)
-      const nativeRef = measureFigureMetrics(nativeAnims.idle.south[0]);
-      const TARGET_TORSO_CX = Math.round(nativeRef.torsoCx); // exact ~56
-
-      // Harvest the hero's EXACT crisp PixelLab color palette
-      function extractNativePalette() {
-        const counts = new Map();
-        const sampleFrames = [
-          ...Object.values(nativeRotations),
-          ...(nativeAnims.idle?.south || []).slice(0, 2),
-          ...(nativeAnims.idle?.east || []).slice(0, 2),
-          ...(nativeAnims.walking?.south || []).slice(0, 2),
-        ];
-        for (const fr of sampleFrames) {
-          const d = fr.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, CELL, CELL).data;
-          for (let i = 0; i < d.length; i += 4) {
-            if (d[i + 3] < 200) continue;
-            const key = (d[i] << 16) | (d[i + 1] << 8) | d[i + 2];
-            counts.set(key, (counts.get(key) || 0) + 1);
-          }
-        }
-        const sorted = [...counts.entries()].sort((a, b) => b[1] - a[1]);
-        const pal = [cfg.inkRgb];
-        for (const [key, cnt] of sorted) {
-          if (cnt < 2) continue;
-          const r = (key >> 16) & 255;
-          const g = (key >> 8) & 255;
-          const b = key & 255;
-          let dup = false;
-          for (const p of pal) {
-            if (colorDistSq(r, g, b, p[0], p[1], p[2]) < 140) {
-              dup = true;
-              break;
-            }
-          }
-          if (!dup) pal.push([r, g, b]);
-          if (pal.length >= 68) break;
-        }
-        for (const ac of cfg.accentPalette) {
-          let dup = false;
-          for (const p of pal) {
-            if (colorDistSq(ac[0], ac[1], ac[2], p[0], p[1], p[2]) < 100) {
-              dup = true;
-              break;
-            }
-          }
-          if (!dup) pal.push(ac);
-        }
-        return pal;
-      }
-
-      const heroPalette = extractNativePalette();
-      const [inkR, inkG, inkB] = cfg.inkRgb;
-
-      function snapToHeroPalette(r, g, b) {
-        let best = heroPalette[0];
-        let bestD = Infinity;
-        for (let i = 0; i < heroPalette.length; i++) {
-          const p = heroPalette[i];
-          const dist = colorDistSq(r, g, b, p[0], p[1], p[2]);
-          if (dist < bestD) {
-            bestD = dist;
-            best = p;
-          }
-        }
-        return best;
-      }
-
-      // 1. Clean Background Extraction + Opaque-only Unsharp Mask (removes JPEG softness)
-      function extractCleanCell(img, rows, cols, r, c) {
-        const cw = Math.floor(img.width / cols);
-        const ch = Math.floor(img.height / rows);
-        const sx = Math.round((c * img.width) / cols);
-        const sy = Math.round((r * img.height) / rows);
-        const { c: cellCanvas, ctx } = makeCanvas(cw, ch);
-        ctx.drawImage(img, sx, sy, cw, ch, 0, 0, cw, ch);
-
-        const imgData = ctx.getImageData(0, 0, cw, ch);
-        const d = imgData.data;
-
-        const samples = [];
-        for (const [px, py] of [
-          [2, 2], [cw - 3, 2], [2, ch - 3], [cw - 3, ch - 3],
-          [Math.floor(cw / 2), 2], [2, Math.floor(ch / 2)], [cw - 3, Math.floor(ch / 2)],
-        ]) {
-          const i = (py * cw + px) * 4;
-          samples.push([d[i], d[i + 1], d[i + 2]]);
-        }
-        samples.sort((a, b) => a[0] + a[1] + a[2] - (b[0] + b[1] + b[2]));
-        const [bgR, bgG, bgB] = samples[Math.floor(samples.length / 2)];
-
-        const total = cw * ch;
-        const isBg = new Uint8Array(total);
-
-        function bgDist(idx) {
-          const i = idx * 4;
-          return Math.hypot(d[i] - bgR, d[i + 1] - bgG, d[i + 2] - bgB);
-        }
-        function bgMaxDiff(idx) {
-          const i = idx * 4;
-          return Math.max(Math.abs(d[i] - bgR), Math.abs(d[i + 1] - bgG), Math.abs(d[i + 2] - bgB));
-        }
-
-        const queue = new Int32Array(total);
-        let qHead = 0, qTail = 0;
-        function trySeed(x, y) {
-          const idx = y * cw + x;
-          if (!isBg[idx] && bgDist(idx) <= 26 && bgMaxDiff(idx) <= 19) {
-            isBg[idx] = 1;
-            queue[qTail++] = idx;
-          }
-        }
-        for (let x = 0; x < cw; x++) {
-          trySeed(x, 0);
-          trySeed(x, ch - 1);
-        }
-        for (let y = 0; y < ch; y++) {
-          trySeed(0, y);
-          trySeed(cw - 1, y);
-        }
-        while (qHead < qTail) {
-          const cur = queue[qHead++];
-          const x = cur % cw;
-          const y = (cur - x) / cw;
-          if (x > 0 && !isBg[cur - 1] && bgDist(cur - 1) <= 24 && bgMaxDiff(cur - 1) <= 17) {
-            isBg[cur - 1] = 1; queue[qTail++] = cur - 1;
-          }
-          if (x < cw - 1 && !isBg[cur + 1] && bgDist(cur + 1) <= 24 && bgMaxDiff(cur + 1) <= 17) {
-            isBg[cur + 1] = 1; queue[qTail++] = cur + 1;
-          }
-          if (y > 0 && !isBg[cur - cw] && bgDist(cur - cw) <= 24 && bgMaxDiff(cur - cw) <= 17) {
-            isBg[cur - cw] = 1; queue[qTail++] = cur - cw;
-          }
-          if (y < ch - 1 && !isBg[cur + cw] && bgDist(cur + cw) <= 24 && bgMaxDiff(cur + cw) <= 17) {
-            isBg[cur + cw] = 1; queue[qTail++] = cur + cw;
-          }
-        }
-
-        // Enclosed interior background holes (inside water rings, sun halos, between legs)
-        const holeVisited = new Uint8Array(total);
-        for (let i = 0; i < total; i++) {
-          if (isBg[i] || holeVisited[i]) continue;
-          if (bgDist(i) > 17 || bgMaxDiff(i) > 13) continue;
-          const comp = [];
-          let cHead = 0;
-          holeVisited[i] = 1;
-          comp.push(i);
-          let sumDist = 0;
-          while (cHead < comp.length) {
-            const cur = comp[cHead++];
-            sumDist += bgDist(cur);
-            const x = cur % cw;
-            const y = (cur - x) / cw;
-            const nbrs = [];
-            if (x > 0) nbrs.push(cur - 1);
-            if (x < cw - 1) nbrs.push(cur + 1);
-            if (y > 0) nbrs.push(cur - cw);
-            if (y < ch - 1) nbrs.push(cur + cw);
-            for (const n of nbrs) {
-              if (!isBg[n] && !holeVisited[n] && bgDist(n) <= 18 && bgMaxDiff(n) <= 14) {
-                holeVisited[n] = 1;
-                comp.push(n);
-              }
-            }
-          }
-          if (comp.length >= 6 && sumDist / comp.length <= 11.5) {
-            for (const p of comp) isBg[p] = 1;
-          }
-        }
-
-        for (let i = 0; i < total; i++) {
-          if (isBg[i]) d[i * 4 + 3] = 0;
-        }
-
-        // Clean 2px dark-navy JPEG compression fringe around edges
-        for (let pass = 0; pass < 2; pass++) {
-          const toClear = [];
-          for (let y = 1; y < ch - 1; y++) {
-            for (let x = 1; x < cw - 1; x++) {
-              const idx = y * cw + x;
-              if (d[idx * 4 + 3] === 0) continue;
-              const adjBg =
-                d[(idx - 1) * 4 + 3] === 0 ||
-                d[(idx + 1) * 4 + 3] === 0 ||
-                d[(idx - cw) * 4 + 3] === 0 ||
-                d[(idx + cw) * 4 + 3] === 0;
-              if (!adjBg) continue;
-              const r0 = d[idx * 4], g0 = d[idx * 4 + 1], b0 = d[idx * 4 + 2];
-              const dist = bgDist(idx);
-              const sat = Math.max(r0, g0, b0) - Math.min(r0, g0, b0);
-              const lum = 0.299 * r0 + 0.587 * g0 + 0.114 * b0;
-              if (dist < 34 && sat < 26 && lum < 68 && lum > 18) {
-                toClear.push(idx);
-              }
-            }
-          }
-          for (const idx of toClear) d[idx * 4 + 3] = 0;
-        }
-
-        // Opaque-only gentle Unsharp Mask + saturation restore (removes JPEG softness cleanly without amplifying noise!)
-        const copy = new Uint8ClampedArray(d);
-        for (let y = 1; y < ch - 1; y++) {
-          for (let x = 1; x < cw - 1; x++) {
-            const idx = (y * cw + x) * 4;
-            if (copy[idx + 3] < 200) continue;
-            let sr = 0, sg = 0, sb = 0, wSum = 0;
-            for (let ky = -1; ky <= 1; ky++) {
-              for (let kx = -1; kx <= 1; kx++) {
-                const ni = ((y + ky) * cw + (x + kx)) * 4;
-                if (copy[ni + 3] < 200) continue;
-                const w = kx === 0 && ky === 0 ? 4 : kx === 0 || ky === 0 ? 2 : 1;
-                sr += copy[ni] * w;
-                sg += copy[ni + 1] * w;
-                sb += copy[ni + 2] * w;
-                wSum += w;
-              }
-            }
-            if (wSum > 0) {
-              const mr = sr / wSum, mg = sg / wSum, mb = sb / wSum;
-              const sharpAmt = 0.72;
-              let r1 = copy[idx] + (copy[idx] - mr) * sharpAmt;
-              let g1 = copy[idx + 1] + (copy[idx + 1] - mg) * sharpAmt;
-              let b1 = copy[idx + 2] + (copy[idx + 2] - mb) * sharpAmt;
-              const gray = 0.299 * r1 + 0.587 * g1 + 0.114 * b1;
-              r1 = gray + (r1 - gray) * 1.12;
-              g1 = gray + (g1 - gray) * 1.12;
-              b1 = gray + (b1 - gray) * 1.12;
-              d[idx] = Math.max(0, Math.min(255, Math.round(r1)));
-              d[idx + 1] = Math.max(0, Math.min(255, Math.round(g1)));
-              d[idx + 2] = Math.max(0, Math.min(255, Math.round(b1)));
-            }
-          }
-        }
-
-        ctx.putImageData(imgData, 0, 0);
-        return cellCanvas;
-      }
-
-      // 2. ANTI-FLICKER CRISP PIXEL-ART SAMPLER (Continuous Ink-Preserving Weights, Exact Row-Locked Scale & Baseline!)
-      function fitAlignedCrispCell(srcCanvas, scale, lockedFootY, lockedTorsoCx = null, opts = {}) {
-        const { c: out, ctx: outCtx } = makeCanvas(CELL, CELL);
-        const sCtx = srcCanvas.getContext("2d", { willReadFrequently: true });
-        const sw = srcCanvas.width;
-        const sh = srcCanvas.height;
-        const sData = sCtx.getImageData(0, 0, sw, sh).data;
-
-        const fm = measureFigureMetrics(srcCanvas);
-        if (!fm) return out;
-
-        const useCx = lockedTorsoCx !== null ? lockedTorsoCx : fm.torsoCx;
-        const useFootY = lockedFootY !== null ? lockedFootY : fm.soleY;
-
-        const offsetX = Math.round((TARGET_TORSO_CX + 0.5) - (useCx + 0.5) * scale) + (opts.dx || 0);
-        const offsetY = Math.round((TARGET_FOOT_Y + 0.5) - (useFootY + 0.5) * scale) + (opts.dy || 0);
-
-        const outImg = outCtx.createImageData(CELL, CELL);
-        const od = outImg.data;
-        const invScale = 1 / scale;
-
-        const isDissolveFrame = Boolean(opts.isDissolve);
-        const preserveVfxEdges = Boolean(opts.hasVfx);
-
-        function weightedMedoid(arr) {
-          if (arr.length === 1) return arr[0];
-          let wTot = 0, avgR = 0, avgG = 0, avgB = 0;
-          for (let i = 0; i < arr.length; i++) {
-            const s = arr[i];
-            wTot += s.w;
-            avgR += s.r * s.w;
-            avgG += s.g * s.w;
-            avgB += s.b * s.w;
-          }
-          avgR /= wTot;
-          avgG /= wTot;
-          avgB /= wTot;
-          let best = arr[0];
-          let bestScore = Infinity;
-          for (let i = 0; i < arr.length; i++) {
-            const s = arr[i];
-            const dist = colorDistSq(s.r, s.g, s.b, avgR, avgG, avgB);
-            if (dist < bestScore) {
-              bestScore = dist;
-              best = s;
-            }
-          }
-          return best;
-        }
-
-        for (let dy = 0; dy < CELL; dy++) {
-          const sy0 = (dy - offsetY) * invScale;
-          const sy1 = (dy + 1 - offsetY) * invScale;
-          if (sy1 <= 0 || sy0 >= sh) continue;
-          const iy0 = Math.max(0, Math.floor(sy0));
-          const iy1 = Math.min(sh - 1, Math.floor(sy1));
-          const syMid = (sy0 + sy1) * 0.5;
-          const halfH = Math.max(0.5, (sy1 - sy0) * 0.5);
-
-          for (let dx = 0; dx < CELL; dx++) {
-            const sx0 = (dx - offsetX) * invScale;
-            const sx1 = (dx + 1 - offsetX) * invScale;
-            if (sx1 <= 0 || sx0 >= sw) continue;
-            const ix0 = Math.max(0, Math.floor(sx0));
-            const ix1 = Math.min(sw - 1, Math.floor(sx1));
-            const sxMid = (sx0 + sx1) * 0.5;
-            const halfW = Math.max(0.5, (sx1 - sx0) * 0.5);
-
-            const samples = [];
-            let opaqueArea = 0;
-            let totalArea = 0;
-            let brightSparkArea = 0;
-
-            for (let y = iy0; y <= iy1; y++) {
-              const wy = Math.min(sy1, y + 1) - Math.max(sy0, y);
-              if (wy <= 0) continue;
-              const ny = (y + 0.5 - syMid) / halfH;
-              for (let x = ix0; x <= ix1; x++) {
-                const wx = Math.min(sx1, x + 1) - Math.max(sx0, x);
-                if (wx <= 0) continue;
-                const area = wx * wy;
-                totalArea += area;
-                const si = (y * sw + x) * 4;
-                if (sData[si + 3] >= 128) {
-                  opaqueArea += area;
-                  const r = sData[si], g = sData[si + 1], b = sData[si + 2];
-                  const lum = 0.299 * r + 0.587 * g + 0.114 * b;
-                  const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
-                  const sat = mx - mn;
-                  if (lum > 145 && (sat > 40 || lum > 225)) brightSparkArea += area;
-                  const nx = (x + 0.5 - sxMid) / halfW;
-                  // Smooth Gaussian focus + continuous ink/vividness boost (ZERO hard threshold flickering!)
-                  const gauss = Math.exp(-(nx * nx + ny * ny) * 1.05);
-                  const inkFactor = lum < 72 ? 1 + 1.45 * Math.pow((72 - lum) / 72, 2) : 1;
-                  const vividFactor = sat > 75 && lum > 50 ? 1 + 0.45 * Math.min(1, (sat - 75) / 110) : 1;
-                  samples.push({ r, g, b, lum, sat, w: area * gauss * inkFactor * vividFactor, baseW: area * gauss });
-                }
-              }
-            }
-
-            if (totalArea <= 0 || samples.length === 0) continue;
-            const cov = opaqueArea / totalArea;
-            const sparkCov = brightSparkArea / totalArea;
-            const minCov = isDissolveFrame ? 0.18 : sparkCov >= 0.24 ? 0.25 : 0.49;
-            if (cov < minCov) continue;
-
-            // Smooth bimodal dominant cluster selection (sharp edges WITHOUT binary cliff jitter!)
-            let minLum = 255, maxLum = 0;
-            for (let i = 0; i < samples.length; i++) {
-              if (samples[i].lum < minLum) minLum = samples[i].lum;
-              if (samples[i].lum > maxLum) maxLum = samples[i].lum;
-            }
-            const spread = maxLum - minLum;
-            let chosen;
-            if (spread >= 44) {
-              const mid = (minLum + maxLum) * 0.5;
-              const lo = [], hi = [];
-              let loW = 0, hiW = 0;
-              for (let i = 0; i < samples.length; i++) {
-                const s = samples[i];
-                if (s.lum <= mid) {
-                  lo.push(s);
-                  loW += s.w;
-                } else {
-                  hi.push(s);
-                  hiW += s.w;
-                }
-              }
-              chosen = weightedMedoid(loW >= hiW ? lo : hi);
-            } else {
-              chosen = weightedMedoid(samples);
-            }
-
-            const [pr, pg, pb] = snapToHeroPalette(chosen.r, chosen.g, chosen.b);
-            const oi = (dy * CELL + dx) * 4;
-            od[oi] = pr;
-            od[oi + 1] = pg;
-            od[oi + 2] = pb;
-            od[oi + 3] = 255;
-          }
-        }
-
-        function isLuminousVfx(r, g, b) {
-          const lum = 0.299 * r + 0.587 * g + 0.114 * b;
-          const sat = Math.max(r, g, b) - Math.min(r, g, b);
-          if (cfg.theme === "ocean") return (b > r + 40 && g > r + 25 && lum > 115) || lum > 235;
-          if (cfg.theme === "sunburst") return (r > 215 && g > 130 && b < 165 && lum > 155) || (r > 240 && g > 225 && b > 170);
-          return (r > 180 && b > 180 && sat > 45 && lum > 145) || (r > 235 && g > 200 && b < 130) || lum > 235;
-        }
-
-        // Remove tiny detached dark specks (size <= 4, non-VFX)
-        if (!isDissolveFrame) {
-          const vis = new Uint8Array(CELL * CELL);
-          for (let y = 1; y < CELL - 1; y++) {
-            for (let x = 1; x < CELL - 1; x++) {
-              const p0 = y * CELL + x;
-              if (vis[p0] || od[p0 * 4 + 3] === 0) continue;
-              const comp = [p0];
-              vis[p0] = 1;
-              let head = 0;
-              let hasVfxPx = false;
-              while (head < comp.length) {
-                const cur = comp[head++];
-                const ci = cur * 4;
-                if (isLuminousVfx(od[ci], od[ci + 1], od[ci + 2])) hasVfxPx = true;
-                const cx0 = cur % CELL;
-                const cy0 = (cur - cx0) / CELL;
-                for (let ky = -1; ky <= 1; ky++) {
-                  for (let kx = -1; kx <= 1; kx++) {
-                    if (kx === 0 && ky === 0) continue;
-                    const nx = cx0 + kx, ny = cy0 + ky;
-                    if (nx < 0 || nx >= CELL || ny < 0 || ny >= CELL) continue;
-                    const np = ny * CELL + nx;
-                    if (!vis[np] && od[np * 4 + 3] > 0) {
-                      vis[np] = 1;
-                      comp.push(np);
-                    }
-                  }
-                }
-              }
-              if (comp.length <= 4 && !hasVfxPx) {
-                for (const p of comp) od[p * 4 + 3] = 0;
-              }
-            }
-          }
-        }
-
-        // Clean 1px Hero Ink Silhouette Pass (protects VFX halos & never extends past TARGET_FOOT_Y!)
-        if (!isDissolveFrame) {
-          const toInk = [];
-          const snapEdgeDark = [];
-          for (let y = 1; y < CELL - 1; y++) {
-            for (let x = 1; x < CELL - 1; x++) {
-              const i = (y * CELL + x) * 4;
-              if (od[i + 3] === 0) continue;
-              const r = od[i], g = od[i + 1], b = od[i + 2];
-              const lum = 0.299 * r + 0.587 * g + 0.114 * b;
-              const nL = od[(y * CELL + x - 1) * 4 + 3] === 0;
-              const nR = od[(y * CELL + x + 1) * 4 + 3] === 0;
-              const nU = od[((y - 1) * CELL + x) * 4 + 3] === 0;
-              const nD = od[((y + 1) * CELL + x) * 4 + 3] === 0;
-              if (!nL && !nR && !nU && !nD) continue;
-              if (lum < 72) {
-                snapEdgeDark.push(i);
-                continue;
-              }
-              if (preserveVfxEdges && isLuminousVfx(r, g, b)) continue;
-              for (const [empty, nIdx] of [
-                [nL, y * CELL + (x - 1)],
-                [nR, y * CELL + (x + 1)],
-                [nU, (y - 1) * CELL + x],
-                [nD, (y + 1) * CELL + x],
-              ]) {
-                if (empty) toInk.push(nIdx * 4);
-              }
-            }
-          }
-          for (const i of snapEdgeDark) {
-            od[i] = inkR;
-            od[i + 1] = inkG;
-            od[i + 2] = inkB;
-          }
-          const seenInk = new Set();
-          for (const i of toInk) {
-            if (seenInk.has(i)) continue;
-            seenInk.add(i);
-            const pIdx = i / 4;
-            const px = pIdx % CELL;
-            const py = (pIdx - px) / CELL;
-            if (py > TARGET_FOOT_Y) continue;
-            let bodyTouch = 0;
-            let vfxTouch = false;
-            for (const [ox, oy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
-              const nx = px + ox, ny = py + oy;
-              if (nx < 0 || nx >= CELL || ny < 0 || ny >= CELL) continue;
-              const ni = (ny * CELL + nx) * 4;
-              if (od[ni + 3] > 0) {
-                if (preserveVfxEdges && isLuminousVfx(od[ni], od[ni + 1], od[ni + 2])) vfxTouch = true;
-                else bodyTouch++;
-              }
-            }
-            if (!vfxTouch && bodyTouch >= 1) {
-              od[i] = inkR;
-              od[i + 1] = inkG;
-              od[i + 2] = inkB;
-              od[i + 3] = 255;
-            }
-          }
-        }
-
-        outCtx.putImageData(outImg, 0, 0);
-        return out;
-      }
-
-      // 3. TEMPORAL DE-FLICKER PASS: eliminates pixel boiling/shimmering on static body parts between frames!
-      function stabilizeSequence(frames, maxJitterDistSq = 2800) {
-        if (frames.length <= 1) return frames;
-        const out = frames.map((f) => cloneCanvas(f));
-        const datas = out.map((c) => c.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, CELL, CELL));
-
-        // Pass A: Stabilize subtle color boiling between adjacent shades on unmoving pixels
-        for (let t = 1; t < datas.length; t++) {
-          const prev = datas[t - 1].data;
-          const cur = datas[t].data;
-          for (let i = 0; i < cur.length; i += 4) {
-            if (prev[i + 3] >= 200 && cur[i + 3] >= 200) {
-              const d2 = colorDistSq(cur[i], cur[i + 1], cur[i + 2], prev[i], prev[i + 1], prev[i + 2]);
-              if (d2 > 0 && d2 <= maxJitterDistSq) {
-                cur[i] = prev[i];
-                cur[i + 1] = prev[i + 1];
-                cur[i + 2] = prev[i + 2];
-              }
-            }
-          }
-        }
-        // Pass B: Eliminate 1-frame isolated alpha blink (pixel present in t-1 and t+1, missing only in t)
-        for (let t = 1; t < datas.length - 1; t++) {
-          const prev = datas[t - 1].data;
-          const cur = datas[t].data;
-          const next = datas[t + 1].data;
-          for (let i = 0; i < cur.length; i += 4) {
-            if (prev[i + 3] >= 200 && next[i + 3] >= 200 && cur[i + 3] === 0) {
-              const d2 = colorDistSq(prev[i], prev[i + 1], prev[i + 2], next[i], next[i + 1], next[i + 2]);
-              if (d2 <= 1800) {
-                cur[i] = prev[i];
-                cur[i + 1] = prev[i + 1];
-                cur[i + 2] = prev[i + 2];
-                cur[i + 3] = 255;
-              }
-            }
-          }
-        }
-
-        for (let t = 0; t < out.length; t++) {
-          out[t].getContext("2d").putImageData(datas[t], 0, 0);
-        }
-        return out;
-      }
-
-      // Crisp pixel-art drawing utilities
-      function drawPixelStar(ctx, cx, cy, r, outer, mid, core) {
-        const px = Math.round(cx), py = Math.round(cy), ri = Math.round(r);
-        if (ri <= 0) return;
-        ctx.fillStyle = outer;
-        for (let i = -ri; i <= ri; i++) {
-          ctx.fillRect(px + i, py, 1, 1);
-          ctx.fillRect(px, py + i, 1, 1);
-        }
-        const diag = Math.max(1, Math.floor(ri * 0.45));
-        for (let dy = -diag; dy <= diag; dy++) {
-          for (let dx = -diag; dx <= diag; dx++) {
-            if (Math.abs(dx) + Math.abs(dy) <= diag + 1) ctx.fillRect(px + dx, py + dy, 1, 1);
-          }
-        }
-        const mr = Math.max(1, ri - 2);
-        ctx.fillStyle = mid;
-        for (let i = -mr; i <= mr; i++) {
-          ctx.fillRect(px + i, py, 1, 1);
-          ctx.fillRect(px, py + i, 1, 1);
-        }
-        ctx.fillStyle = core;
-        ctx.fillRect(px, py, 1, 1);
-        if (ri >= 4) {
-          ctx.fillRect(px - 1, py, 1, 1);
-          ctx.fillRect(px + 1, py, 1, 1);
-          ctx.fillRect(px, py - 1, 1, 1);
-          ctx.fillRect(px, py + 1, 1, 1);
-        }
-      }
-
-      function drawPixelRing(ctx, cx, cy, rx, ry, outer, core) {
-        const steps = 48;
-        for (let i = 0; i < steps; i++) {
-          const a = (i / steps) * Math.PI * 2;
-          const x = Math.round(cx + Math.cos(a) * rx);
-          const y = Math.round(cy + Math.sin(a) * ry);
-          ctx.fillStyle = outer;
-          ctx.fillRect(x - 1, y, 3, 1);
-          ctx.fillRect(x, y - 1, 1, 3);
-        }
-        for (let i = 0; i < steps; i++) {
-          const a = (i / steps) * Math.PI * 2;
-          const x = Math.round(cx + Math.cos(a) * rx);
-          const y = Math.round(cy + Math.sin(a) * ry);
-          ctx.fillStyle = core;
-          ctx.fillRect(x, y, 1, 1);
-        }
-      }
-
-      function drawPixelSunHalo(ctx, cx, cy, r, outer, mid, core) {
-        drawPixelRing(ctx, cx, cy, r, r, outer, core);
-        const spikes = 12;
-        for (let i = 0; i < spikes; i++) {
-          const a = (i / spikes) * Math.PI * 2;
-          const len = i % 2 === 0 ? 7 : 4;
-          for (let s = 1; s <= len; s++) {
-            const x = Math.round(cx + Math.cos(a) * (r + s));
-            const y = Math.round(cy + Math.sin(a) * (r + s));
-            ctx.fillStyle = s <= 2 ? core : s <= len - 1 ? mid : outer;
-            ctx.fillRect(x, y, 1, 1);
-          }
-        }
-      }
-
-      function drawPixelBubble(ctx, cx, cy, r, outer, hi) {
-        const ri = Math.max(1, Math.round(r));
-        const px = Math.round(cx), py = Math.round(cy);
-        ctx.fillStyle = outer;
-        for (let dy = -ri; dy <= ri; dy++) {
-          for (let dx = -ri; dx <= ri; dx++) {
-            const d2 = dx * dx + dy * dy;
-            if (d2 <= ri * ri && d2 >= (ri - 1.2) * (ri - 1.2)) ctx.fillRect(px + dx, py + dy, 1, 1);
-          }
-        }
-        ctx.fillStyle = hi;
-        ctx.fillRect(px - Math.max(0, ri - 1), py - Math.max(0, ri - 1), 1, 1);
-      }
-
-      function tintFlashCrisp(canvas, flashRgb, amount) {
-        const out = cloneCanvas(canvas);
-        const ctx = out.getContext("2d", { willReadFrequently: true });
-        const img = ctx.getImageData(0, 0, CELL, CELL);
-        const d = img.data;
-        for (let i = 0; i < d.length; i += 4) {
-          if (d[i + 3] < 128) continue;
-          const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-          const effAmt = lum < 48 ? amount * 0.18 : amount;
-          d[i] = Math.round(d[i] + (flashRgb[0] - d[i]) * effAmt);
-          d[i + 1] = Math.round(d[i + 1] + (flashRgb[1] - d[i + 1]) * effAmt);
-          d[i + 2] = Math.round(d[i + 2] + (flashRgb[2] - d[i + 2]) * effAmt);
-        }
-        ctx.putImageData(img, 0, 0);
-        return out;
-      }
-
-      // Claude asymmetric sunflower head graft (uses native PixelLab head so flower NEVER teleports sides!)
-      function graftClaudeHead(bodyCanvas, targetDir, preserveTrailingHair = false) {
+      // Claude asymmetric sunflower head graft: replaces mirrored head with REAL native PixelLab west/NW/SW head!
+      function graftClaudeHead(bodyCanvas, targetDir) {
         const refHead = nativeRotations[targetDir];
         if (!refHead) return bodyCanvas;
         const out = cloneCanvas(bodyCanvas);
@@ -1003,201 +294,807 @@ async function main() {
         const dy = bodyBox.minY - refBox.minY;
         const headStartY = Math.max(0, refBox.minY - 2);
         const headEndY = Math.min(CELL, refBox.minY + headH);
-        // When preserveTrailingHair is true for west-facing Claude, clear everything on the front/left side up to head back edge
-        // so zero floating hair tips remain in front of her face while her trailing ponytail stays attached behind!
-        const clearX0 = 0;
-        const clearW = preserveTrailingHair ? Math.min(CELL, refBox.maxX + 2) : CELL;
-        ctx.clearRect(clearX0, Math.max(0, bodyBox.minY - 4), clearW, headH + 4);
-        ctx.drawImage(
-          refHead,
-          clearX0,
-          headStartY,
-          clearW,
-          headEndY - headStartY,
-          clearX0,
-          headStartY + dy,
-          clearW,
-          headEndY - headStartY
-        );
+        ctx.clearRect(0, Math.max(0, bodyBox.minY - 4), CELL, headH + 4);
+        ctx.drawImage(refHead, 0, headStartY, CELL, headEndY - headStartY, 0, headStartY + dy, CELL, headEndY - headStartY);
         return out;
       }
 
-      // TRUE 8-FRAME RUNNING CYCLE FROM ALL 8 REAL ALTERNATING-FOOT WALK FRAMES!
-      // Preserves 100% genuine left-right foot stride motion with ZERO waist-cut seam, ZERO blinking dots,
-      // ZERO head/body morphing when switching walking <-> running or turning across all 8 directions!
-      function buildTrue8FrameRun(walkFrames) {
-        return walkFrames.map((base, idx) => {
-          // Pure integer whole-body 1px stride drop on push-off contact beats (1 & 5) — zero seam, 100% crisp PixelLab legs!
-          const dy = idx === 1 || idx === 5 ? 1 : 0;
-          return shiftInt(base, 0, dy);
-        });
+      // Build complete 8-dir base idle & walking (100% crisp PixelLab!)
+      const baseIdle = {};
+      const baseWalk = {};
+      if (cfg.id === "jiqimao") {
+        for (const dir of DIRS_8) {
+          baseIdle[dir] = nativeAnims.idle[dir];
+          baseWalk[dir] = nativeAnims.walking[dir];
+        }
+      } else if (cfg.id === "dafeiyu") {
+        for (const dir of ["south", "south-east", "east", "north-east", "north"]) {
+          baseIdle[dir] = nativeAnims.idle[dir];
+          baseWalk[dir] = nativeAnims.walking[dir];
+        }
+        baseIdle.west = nativeAnims.idle.east.map((f) => flipH(f));
+        baseIdle["north-west"] = nativeAnims.idle["north-east"].map((f) => flipH(f));
+        baseIdle["south-west"] = nativeAnims.idle["south-east"].map((f) => flipH(f));
+        baseWalk.west = nativeAnims.walking.east.map((f) => flipH(f));
+        baseWalk["north-west"] = nativeAnims.walking["north-east"].map((f) => flipH(f));
+        baseWalk["south-west"] = nativeAnims.walking["south-east"].map((f) => flipH(f));
+      } else {
+        for (const dir of ["south", "south-east", "east", "north-east", "north"]) {
+          baseIdle[dir] = nativeAnims.idle[dir];
+          baseWalk[dir] = nativeAnims.walking[dir];
+        }
+        baseIdle.west = nativeAnims.idle.east.map((f) => graftClaudeHead(flipH(f), "west"));
+        baseIdle["north-west"] = nativeAnims.idle["north-east"].map((f) => graftClaudeHead(flipH(f), "north-west"));
+        baseIdle["south-west"] = nativeAnims.idle["south-east"].map((f) => graftClaudeHead(flipH(f), "south-west"));
+        baseWalk.west = nativeAnims.walking.east.map((f) => graftClaudeHead(flipH(f), "west"));
+        baseWalk["north-west"] = nativeAnims.walking["north-east"].map((f) => graftClaudeHead(flipH(f), "north-west"));
+        baseWalk["south-west"] = nativeAnims.walking["south-east"].map((f) => graftClaudeHead(flipH(f), "south-west"));
       }
 
-      // Build directional hurt (4f) — pure integer recoil + crisp outline-preserving flash
-      function buildDirectionalHurt(baseFrame, dir, flashRgb, sparkCols) {
-        const pushX = dir.includes("east") ? -3 : dir.includes("west") ? 3 : 0;
-        const pushY = dir.includes("north") ? 1 : -1;
-        const f0 = tintFlashCrisp(shiftInt(baseFrame, Math.round(pushX * 0.5), pushY), flashRgb, 0.32);
-        const f1 = tintFlashCrisp(shiftInt(baseFrame, pushX, pushY), [255, 255, 255], 0.62);
-        const f2 = tintFlashCrisp(shiftInt(baseFrame, Math.round(pushX * 0.7), 0), flashRgb, 0.38);
-        const f3 = shiftInt(baseFrame, 0, 0);
-        [f1, f2].forEach((fc, idx) => {
-          const ctx = fc.getContext("2d");
-          const sx = Math.round(TARGET_TORSO_CX - pushX * 3 + (idx === 0 ? 11 : -10));
-          const sy = Math.round(TARGET_FOOT_Y - nativeRef.bodyH * 0.55);
-          drawPixelStar(ctx, sx, sy, idx === 0 ? 5 : 4, sparkCols[0], sparkCols[1], "#ffffff");
-        });
-        return [f0, f1, f2, f3];
+      // === 2. CRISP 1PX PIXEL-ART DRAWING PRIMITIVES (ZERO BLUR, PIXELLAB STYLE!) ===
+      function px(ctx, x, y, col, w = 1, h = 1) {
+        ctx.fillStyle = col;
+        ctx.fillRect(Math.round(x), Math.round(y), w, h);
       }
 
-      // Build directional death (4f)
-      function buildDirectionalDeath(baseFrame, dir, realDissolveFrame, realKneelFrame, realCollapseFrame, theme) {
+      // Paint crisp 1px pixel-art facial expression DIRECTLY on native PixelLab face pixels!
+      // Works seamlessly for south, south-east, south-west, east, west!
+      function applyFaceExpression(canvas, dir, expr, dyOffset = 0) {
+        if (dir === "north" || dir === "north-east" || dir === "north-west") return;
+        const ctx = canvas.getContext("2d");
+        const isWest = dir === "west" || dir === "south-west";
+        const baseDir = dir === "south-west" ? "south-east" : dir === "west" ? "east" : dir;
+        const lm = F[baseDir];
+        if (!lm) return;
+
+        const mx = (x, w = 1) => (isWest ? CELL - x - w : x);
+
+        function paintEye(ex, ey, ew, eh, side) {
+          const rx = mx(ex, ew);
+          const ry = ey + dyOffset;
+          // Fill eye socket cleanly with hero's exact native skin color
+          px(ctx, rx, ry, P.skin, ew, eh);
+          if (expr === "happy") {
+            // Adorable ^ ^ smiling closed eyes!
+            px(ctx, rx, ry + eh - 2, P.ink, 1, 1);
+            px(ctx, rx + 1, ry + eh - 3, P.ink, Math.max(1, ew - 2), 1);
+            px(ctx, rx + ew - 1, ry + eh - 2, P.ink, 1, 1);
+          } else if (expr === "calm") {
+            // Peaceful lowered reading eyelids _ _
+            px(ctx, rx, ry + eh - 2, P.ink, ew, 1);
+            px(ctx, rx + 1, ry + eh - 1, P.skinMid, Math.max(1, ew - 2), 1);
+          } else if (expr === "sleep") {
+            // Gentle closed sleeping eyes - -
+            px(ctx, rx, ry + eh - 2, P.ink, ew, 1);
+          } else if (expr === "wince") {
+            // Cute > < hurt wincing eyes!
+            const pointRight = side === "left";
+            if (pointRight) {
+              px(ctx, rx, ry + 1, P.ink, 1, 1);
+              px(ctx, rx + 1, ry + 2, P.ink, Math.max(1, ew - 2), 1);
+              px(ctx, rx, ry + 3, P.ink, 1, 1);
+            } else {
+              px(ctx, rx + ew - 1, ry + 1, P.ink, 1, 1);
+              px(ctx, rx + 1, ry + 2, P.ink, Math.max(1, ew - 2), 1);
+              px(ctx, rx + ew - 1, ry + 3, P.ink, 1, 1);
+            }
+          }
+        }
+
+        if (baseDir === "east") {
+          paintEye(lm.eye[0], lm.eye[1], lm.eye[2], lm.eye[3], isWest ? "left" : "right");
+          if (expr === "happy") px(ctx, mx(lm.cheek[0]), lm.cheek[1] + dyOffset, P.blush, 2, 1);
+          if (expr === "wince") px(ctx, mx(lm.mouth[0]), lm.mouth[1] + dyOffset, P.ink, 1, 2);
+        } else {
+          paintEye(lm.lEye[0], lm.lEye[1], lm.lEye[2], lm.lEye[3], isWest ? "right" : "left");
+          paintEye(lm.rEye[0], lm.rEye[1], lm.rEye[2], lm.rEye[3], isWest ? "left" : "right");
+          if (expr === "happy") {
+            px(ctx, mx(lm.lCheek[0], 2), lm.lCheek[1] + dyOffset, P.blush, 2, 1);
+            px(ctx, mx(lm.rCheek[0], 2), lm.rCheek[1] + dyOffset, P.blush, 2, 1);
+            px(ctx, mx(lm.mouth[0], 2), lm.mouth[1] + dyOffset, P.blush, 2, 1);
+          } else if (expr === "wince") {
+            px(ctx, mx(lm.mouth[0], 2), lm.mouth[1] + dyOffset, P.ink, 2, 1);
+            px(ctx, mx(lm.mouth[0], 2), lm.mouth[1] + 1 + dyOffset, P.blush, 2, 1);
+          }
+        }
+      }
+
+      // Draw a natural bent pixel-art arm/sleeve + open peach hand (via quadratic bezier elbow!)
+      function drawRaisedArm(ctx, sx, sy, ex, ey, elbowX = null, elbowY = null) {
+        const cx0 = elbowX !== null ? elbowX : Math.round((sx + ex) * 0.5 + (ex < sx ? -2 : 2));
+        const cy0 = elbowY !== null ? elbowY : Math.round(Math.max(sy, ey) + 2);
+        const steps = Math.max(Math.abs(ex - sx) + Math.abs(ey - sy), 8);
+        const pts = [];
+        for (let i = 0; i <= steps; i++) {
+          const t = i / steps;
+          const omt = 1 - t;
+          const x = Math.round(omt * omt * sx + 2 * omt * t * cx0 + t * t * ex);
+          const y = Math.round(omt * omt * sy + 2 * omt * t * cy0 + t * t * ey);
+          pts.push([x, y, t]);
+        }
+        // Dark 1px outline pass
+        for (const [x, y] of pts) {
+          px(ctx, x - 2, y - 1, P.ink, 5, 3);
+          px(ctx, x - 1, y - 2, P.ink, 3, 5);
+        }
+        // Sleeve body fill (sleek 2-3px wide sleeve + crisp 1-2px cuff near wrist)
+        for (const [x, y, t] of pts) {
+          const col = t > 0.78 ? P.cuff : t > 0.42 ? P.sleeveMid : P.sleeveDark;
+          px(ctx, x - 1, y - 1, col, 2, 2);
+        }
+        // Crisp peach hand/paw at end
+        px(ctx, ex - 2, ey - 2, P.ink, 4, 4);
+        px(ctx, ex - 1, ey - 1, P.skin, 2, 2);
+        px(ctx, ex, ey, P.skinMid, 1, 1);
+      }
+
+      // Crisp PixelLab-style 4-point star (matches native_jiqimao_cast.png exact style!)
+      function drawPixelStar(ctx, cx, cy, r, outer, mid, core, withOutline = false) {
+        const px0 = Math.round(cx), py0 = Math.round(cy), ri = Math.round(r);
+        if (ri <= 0) return;
+        if (withOutline && ri >= 3) {
+          ctx.fillStyle = P.ink;
+          for (let i = -ri - 1; i <= ri + 1; i++) {
+            ctx.fillRect(px0 + i, py0 - 1, 1, 3);
+            ctx.fillRect(px0 - 1, py0 + i, 3, 1);
+          }
+        }
+        ctx.fillStyle = outer;
+        for (let i = -ri; i <= ri; i++) {
+          ctx.fillRect(px0 + i, py0, 1, 1);
+          ctx.fillRect(px0, py0 + i, 1, 1);
+        }
+        const diag = Math.max(1, Math.floor(ri * 0.45));
+        for (let dy = -diag; dy <= diag; dy++) {
+          for (let dx = -diag; dx <= diag; dx++) {
+            if (Math.abs(dx) + Math.abs(dy) <= diag + 1) ctx.fillRect(px0 + dx, py0 + dy, 1, 1);
+          }
+        }
+        const mr = Math.max(1, ri - 2);
+        ctx.fillStyle = mid;
+        for (let i = -mr; i <= mr; i++) {
+          ctx.fillRect(px0 + i, py0, 1, 1);
+          ctx.fillRect(px0, py0 + i, 1, 1);
+        }
+        ctx.fillStyle = core;
+        ctx.fillRect(px0, py0, 1, 1);
+        if (ri >= 4) {
+          ctx.fillRect(px0 - 1, py0, 1, 1);
+          ctx.fillRect(px0 + 1, py0, 1, 1);
+          ctx.fillRect(px0, py0 - 1, 1, 1);
+          ctx.fillRect(px0, py0 + 1, 1, 1);
+        }
+      }
+
+      // Crisp pixel-art elliptical ring (for 大肥鱼 cyan ocean rings & Claude solar rings!)
+      function drawPixelEllipseRing(ctx, cx, cy, rx, ry, outer, mid, core, tilt = 0, inkBorder = false) {
+        const steps = 64;
+        const cosT = Math.cos(tilt), sinT = Math.sin(tilt);
+        const pts = [];
+        for (let i = 0; i < steps; i++) {
+          const a = (i / steps) * Math.PI * 2;
+          const lx = Math.cos(a) * rx;
+          const ly = Math.sin(a) * ry;
+          pts.push([Math.round(cx + lx * cosT - ly * sinT), Math.round(cy + lx * sinT + ly * cosT)]);
+        }
+        if (inkBorder) {
+          ctx.fillStyle = P.ink;
+          for (const [x, y] of pts) {
+            ctx.fillRect(x - 2, y - 1, 5, 3);
+            ctx.fillRect(x - 1, y - 2, 3, 5);
+          }
+        }
+        ctx.fillStyle = outer;
+        for (const [x, y] of pts) {
+          ctx.fillRect(x - 1, y, 3, 1);
+          ctx.fillRect(x, y - 1, 1, 3);
+        }
+        ctx.fillStyle = mid;
+        for (const [x, y] of pts) ctx.fillRect(x, y, 2, 1);
+        ctx.fillStyle = core;
+        for (const [x, y] of pts) ctx.fillRect(x, y, 1, 1);
+      }
+
+      // Crisp pixel-art bubble
+      function drawPixelBubble(ctx, cx, cy, r, outer, hi) {
+        const ri = Math.max(1, Math.round(r));
+        const px0 = Math.round(cx), py0 = Math.round(cy);
+        ctx.fillStyle = outer;
+        for (let dy = -ri; dy <= ri; dy++) {
+          for (let dx = -ri; dx <= ri; dx++) {
+            const d2 = dx * dx + dy * dy;
+            if (d2 <= ri * ri && d2 >= (ri - 1.25) * (ri - 1.25)) ctx.fillRect(px0 + dx, py0 + dy, 1, 1);
+          }
+        }
+        ctx.fillStyle = hi;
+        ctx.fillRect(px0 - Math.max(0, ri - 1), py0 - Math.max(0, ri - 1), 1, 1);
+      }
+
+      // Crisp 12-Ray Radiant Golden Sun Halo (for Claude酱 破晓日轮!)
+      function drawPixelSunHalo(ctx, cx, cy, r, spikeLen, rotOffset = 0) {
+        const spikes = 12;
+        // 1px dark outline behind sun rays so it pops like authentic 16-bit JRPG pixel art!
+        for (let i = 0; i < spikes; i++) {
+          const a = (i / spikes) * Math.PI * 2 + rotOffset;
+          const len = i % 2 === 0 ? spikeLen : Math.max(3, Math.round(spikeLen * 0.58));
+          for (let s = 1; s <= len + 1; s++) {
+            const x = Math.round(cx + Math.cos(a) * (r + s));
+            const y = Math.round(cy + Math.sin(a) * (r + s));
+            px(ctx, x - 1, y, P.ink, 3, 1);
+            px(ctx, x, y - 1, P.ink, 1, 3);
+          }
+        }
+        drawPixelEllipseRing(ctx, cx, cy, r, r, P.vfxOuter, P.vfxGold, P.vfxCore, 0, true);
+        for (let i = 0; i < spikes; i++) {
+          const a = (i / spikes) * Math.PI * 2 + rotOffset;
+          const len = i % 2 === 0 ? spikeLen : Math.max(3, Math.round(spikeLen * 0.58));
+          for (let s = 1; s <= len; s++) {
+            const x = Math.round(cx + Math.cos(a) * (r + s));
+            const y = Math.round(cy + Math.sin(a) * (r + s));
+            const col = s <= 2 ? P.vfxCore : s <= len - 1 ? P.vfxGold : P.vfxOuter;
+            px(ctx, x, y, col, 1, 1);
+            if (s <= 2 && i % 2 === 0) {
+              px(ctx, x + Math.round(-Math.sin(a)), y + Math.round(Math.cos(a)), P.vfxGold, 1, 1);
+            }
+          }
+        }
+      }
+
+      // Outline-preserving pixel hit-flash (keeps 1px ink outline crisp!)
+      function tintFlashCrisp(canvas, flashRgb, amount) {
+        const out = cloneCanvas(canvas);
+        const ctx = out.getContext("2d", { willReadFrequently: true });
+        const img = ctx.getImageData(0, 0, CELL, CELL);
+        const d = img.data;
+        for (let i = 0; i < d.length; i += 4) {
+          if (d[i + 3] < 128) continue;
+          const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+          const eff = lum < 45 ? amount * 0.15 : amount;
+          d[i] = Math.round(d[i] + (flashRgb[0] - d[i]) * eff);
+          d[i + 1] = Math.round(d[i + 1] + (flashRgb[1] - d[i + 1]) * eff);
+          d[i + 2] = Math.round(d[i + 2] + (flashRgb[2] - d[i + 2]) * eff);
+        }
+        ctx.putImageData(img, 0, 0);
+        return out;
+      }
+
+      // === 3. TRUE 100% NATIVE PIXELLAB 8-DIRECTIONAL ENERGETIC RUNNING (INVERSE-MAPPED, ZERO TEARS/GAPS!) ===
+      // Smooth forward sprint lean + wind-streaming back hair/tail + wide athletic kicking stride + bounce!
+      // Inverse sampling guarantees ZERO vertical slits/holes, ZERO head size jump, ZERO blue-flashing tail!
+      function buildNativePixelRun8(walkFrames, dir) {
+        const isEast = dir.includes("east");
         const isWest = dir.includes("west");
-        const flipSign = isWest ? -1 : 1;
-        const flashRgb = theme === "ocean" ? [125, 211, 252] : theme === "sunburst" ? [253, 224, 71] : [216, 180, 254];
-        const f0 = tintFlashCrisp(shiftInt(baseFrame, -flipSign * 2, 0), flashRgb, 0.34);
-        const f1 = isWest && cfg.id !== "claude" ? flipH(realKneelFrame) : cloneCanvas(realKneelFrame);
-        const f2 = isWest && cfg.id !== "claude" ? flipH(realCollapseFrame) : cloneCanvas(realCollapseFrame);
-        const f3 = isWest ? flipH(realDissolveFrame) : cloneCanvas(realDissolveFrame);
-        return [f0, f1, f2, f3];
+        const isDiag = (isEast || isWest) && (dir.includes("south") || dir.includes("north"));
+        const leanSign = isEast ? 1 : isWest ? -1 : 0;
+        const maxLean = isDiag ? 2.0 : 2.8;
+        const bodyH = cfg.nativeBodyH;
+        const headTop = F.headTopY;
+        const waistY = F.waistY;
+        const bounce = [0, -2, -3, -1, 0, -2, -3, -1];
+
+        return walkFrames.map((base, fIdx) => {
+          const sData = base.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, CELL, CELL).data;
+          const { c: out, ctx: outCtx } = makeCanvas(CELL, CELL);
+          const outImg = outCtx.createImageData(CELL, CELL);
+          const od = outImg.data;
+
+          const by = bounce[fIdx];
+          const wavePhase = (fIdx / 8) * Math.PI * 2;
+          const legExtend = fIdx === 1 || fIdx === 2 || fIdx === 5 || fIdx === 6;
+
+          // Pure inverse mapping (dest -> src): 100% gap-free, tear-free crisp native pixels!
+          for (let dy = 0; dy < CELL; dy++) {
+            let sy0 = dy - by;
+            if (sy0 < 0 || sy0 >= CELL) continue;
+            const hNorm = Math.max(0, Math.min(1, (TARGET_FOOT_Y - sy0) / bodyH));
+            const leanDx = leanSign !== 0 ? leanSign * Math.pow(hNorm, 1.15) * maxLean : 0;
+
+            for (let dx = 0; dx < CELL; dx++) {
+              let sx = dx - leanDx;
+              let sy = sy0;
+
+              if (leanSign !== 0) {
+                // Smooth wind-blown hair, skirt & whale tail stretching backward behind spine (zero tear!)
+                const behind = leanSign > 0 ? Math.max(0, 54 - sx) : Math.max(0, sx - 58);
+                if (behind > 0 && sy >= headTop + 12 && sy <= TARGET_FOOT_Y - 5) {
+                  const stretch = Math.min(4.2, behind * 0.21) + (legExtend ? Math.min(1.0, behind * 0.08) : 0);
+                  sx += leanSign * stretch;
+                  sy -= Math.sin(wavePhase + behind * 0.32) * Math.min(1.3, behind * 0.11);
+                }
+                // Wide energetic leg stride stretch in lowest 11px
+                if (sy >= TARGET_FOOT_Y - 11 && legExtend) {
+                  const relX = sx - 56;
+                  sx = 56 + relX / 1.16;
+                  const isBackFoot = leanSign > 0 ? relX < -2 : relX > 2;
+                  if (isBackFoot) sy += 1.6;
+                }
+              } else {
+                // Front/back running (south/north): subtle wind-flared outer hair + alternating boot knee-lift!
+                const sideDist = Math.abs(sx - 56);
+                if (sy >= headTop + 14 && sy <= waistY + 6 && sideDist > 9) {
+                  const flare = fIdx === 2 || fIdx === 6 ? 1.6 : fIdx === 1 || fIdx === 5 ? 0.9 : 0;
+                  const extra = Math.min(flare, (sideDist - 9) * 0.35);
+                  sx += sx < 56 ? extra : -extra;
+                }
+                if (sy >= TARGET_FOOT_Y - 11) {
+                  const liftLeft = (fIdx === 1 || fIdx === 2) && sx < 56;
+                  const liftRight = (fIdx === 5 || fIdx === 6) && sx >= 56;
+                  if (liftLeft || liftRight) sy += 2.0;
+                }
+              }
+
+              const ix = Math.round(sx);
+              const iy = Math.round(sy);
+              if (ix >= 0 && ix < CELL && iy >= 0 && iy < CELL) {
+                const si = (iy * CELL + ix) * 4;
+                if (sData[si + 3] >= 128) {
+                  const di = (dy * CELL + dx) * 4;
+                  od[di] = sData[si];
+                  od[di + 1] = sData[si + 1];
+                  od[di + 2] = sData[si + 2];
+                  od[di + 3] = 255;
+                }
+              }
+            }
+          }
+
+          outCtx.putImageData(outImg, 0, 0);
+
+          // Crisp subtle anime sprint dust puff on push-off contact beats (f=0, 4 -> drifting back on f=1, 5)
+          if (fIdx === 0 || fIdx === 1 || fIdx === 4 || fIdx === 5) {
+            const puffAge = fIdx % 4;
+            const dustCol = cfg.theme === "ocean" ? "#bae6fd" : cfg.theme === "sunburst" ? "#fde68a" : "#e9d5ff";
+            const dxBase = leanSign !== 0 ? 56 - leanSign * (12 + puffAge * 4) : (fIdx < 4 ? 47 : 64);
+            const dyBase = TARGET_FOOT_Y - 2 - puffAge;
+            if (puffAge === 0) {
+              px(outCtx, dxBase - 1, dyBase - 1, P.ink, 4, 3);
+              px(outCtx, dxBase, dyBase, dustCol, 2, 1);
+              px(outCtx, dxBase, dyBase - 1, "#ffffff", 1, 1);
+            } else {
+              px(outCtx, dxBase, dyBase, dustCol, 2, 1);
+              px(outCtx, dxBase - leanSign * 2, dyBase - 2, "#ffffff", 1, 1);
+            }
+          }
+
+          return out;
+        });
       }
 
-      // Build directional cast overlay (4f or 8f) on crisp native pose (rock-solid centered, ZERO jitter!)
-      function buildDirectionalCast(baseFrames, dir, theme, frameCount = 4) {
-        const behind = dir.includes("north");
-        const out = [];
-        for (let f = 0; f < frameCount; f++) {
-          const base = baseFrames[0]; // lock static body pose during cast so no body boiling!
-          const phase = f / Math.max(1, frameCount - 1);
-          const swell = Math.sin(phase * Math.PI);
-          const liftY = -Math.round(swell * 2);
-          const { c, ctx } = makeCanvas(CELL, CELL);
+      // === 4. TRUE 8-DIRECTIONAL 100% NATIVE PIXELLAB star_cast (8 FRAMES EVERY DIRECTION!) ===
+      function buildNativeCast8(dir) {
+        // For jiqimao: keep her 100% razor-sharp native PixelLab star_cast on E, N, W AND enhanced crisp native S!
+        if (cfg.id === "jiqimao") {
+          if (dir === "east" || dir === "north" || dir === "west") {
+            return nativeAnims.star_cast[dir].map((f) => cloneCanvas(f));
+          }
+          if (dir === "south") {
+            // Keep her RAZOR-SHARP native PixelLab star_cast/south (ZERO blurry JPG!), adding smooth levitation + peak starburst aura!
+            const lifts = [0, 0, -1, -2, -2, -1, 0, 0];
+            return nativeAnims.star_cast.south.map((fr, f) => {
+              const c = shiftInt(fr, 0, lifts[f]);
+              const ctx = c.getContext("2d");
+              if (f >= 2 && f <= 5) {
+                const r = f === 3 || f === 4 ? 7 : 5;
+                // Crisp outer starlight corona rings framing her native dual-hand stars
+                drawPixelStar(ctx, 35, 58 + lifts[f], r, P.vfxGoldOuter, P.vfxGoldMid, P.vfxCore);
+                drawPixelStar(ctx, 77, 58 + lifts[f], r, P.vfxOuter, P.vfxMid, P.vfxCore);
+                if (f === 3 || f === 4) {
+                  drawPixelStar(ctx, 56, 31 + lifts[f], 4, P.vfxGoldOuter, P.vfxGoldMid, P.vfxCore);
+                }
+              }
+              return c;
+            });
+          }
+        }
 
-          const drawFx = () => {
-            const cx = TARGET_TORSO_CX;
-            const cy = Math.round(TARGET_FOOT_Y - nativeRef.bodyH * 0.56 + liftY);
-            const dirOffX = dir.includes("east") ? 14 : dir.includes("west") ? -14 : 0;
-            if (theme === "starlight") {
-              if (f >= 1) {
-                const r = Math.round(3 + swell * 7);
-                drawPixelStar(ctx, cx + dirOffX + 12, cy - 2, r, "#f59e0b", "#fde047", "#fffbeb");
-                drawPixelStar(ctx, cx - dirOffX - 12, cy - 4, Math.max(2, r - 1), "#a855f7", "#e879f9", "#ffffff");
-                if (swell > 0.65) {
-                  drawPixelRing(ctx, cx, cy - 2, 21, 15, "#c084fc", "#fde047");
+        // True 8-directional native casting for ALL remaining directions of ALL 3 heroes!
+        const isNorth = dir.includes("north");
+        const isSouth = dir.includes("south");
+        const isEast = dir.includes("east");
+        const isWest = dir.includes("west");
+        const dirX = isEast ? 1 : isWest ? -1 : 0;
+        const dirY = isSouth ? 1 : isNorth ? -1 : 0;
+        const baseFrames = baseIdle[dir];
+        const lifts = [1, 0, -1, -2, -3, -2, -1, 0];
+
+        return Array.from({ length: 8 }, (_, f) => {
+          const ly = lifts[f];
+          const base = shiftInt(baseFrames[f % baseFrames.length], 0, ly);
+          const { c, ctx } = makeCanvas(CELL, CELL);
+          const phase = f / 7;
+          const swell = Math.sin(phase * Math.PI);
+          const cx = 56;
+          const headCy = F.headTopY + 14 + ly;
+          const chestCy = F.face ? F.chestY + ly : (TARGET_FOOT_Y - cfg.nativeBodyH * 0.45 + ly);
+          const shoulderY = (F.south?.shoulderY || 63) + ly;
+
+          // Compute exact hand casting positions in this direction's true 3D perspective!
+          const raised = f >= 1 && f <= 6;
+          const liftAmt = f >= 2 && f <= 5 ? 9 : 5;
+          let hand1, hand2;
+          if (dir === "south" || dir === "north") {
+            hand1 = [40, shoulderY - liftAmt + 3];
+            hand2 = [72, shoulderY - liftAmt + 3];
+          } else if (dir === "east" || dir === "west") {
+            hand1 = [cx + dirX * 15, shoulderY - Math.round(liftAmt * 0.65) + 4];
+            hand2 = [cx + dirX * 12, shoulderY - Math.round(liftAmt * 0.25) + 6];
+          } else {
+            // True 3/4 diagonals (SE, SW, NE, NW)!
+            hand1 = [cx + dirX * 15, shoulderY - liftAmt + 4];
+            hand2 = [cx - dirX * 12, shoulderY - Math.round(liftAmt * 0.7) + 5];
+          }
+
+          // Background layer VFX (behind character when casting sun halo or facing north!)
+          const drawBackVfx = () => {
+            if (cfg.theme === "sunburst" && f >= 2 && f <= 6) {
+              if (!isEast && !isWest) {
+                const rad = f === 3 || f === 4 ? 14 : f === 2 || f === 5 ? 11 : 8;
+                const spk = f === 4 ? 9 : f === 3 ? 7 : 4;
+                drawPixelSunHalo(ctx, cx, headCy - 1, rad, spk, f * 0.14);
+              } else if (isSouth || isNorth) {
+                // 3/4 diagonal sun halo angled cleanly behind Claude's head!
+                const rad = f === 3 || f === 4 ? 13 : 10;
+                const spk = f === 4 ? 8 : 5;
+                drawPixelSunHalo(ctx, cx - dirX * 2, headCy - 1, rad, spk, f * 0.14);
+              }
+            }
+            if (cfg.theme === "ocean" && isNorth && f >= 2 && f <= 6) {
+              const rad = Math.round(10 + swell * 12);
+              drawPixelEllipseRing(ctx, cx + dirX * 4, headCy - 4, rad, Math.round(rad * 0.42), P.vfxOuter, P.vfxMid, P.vfxCore, dirX * 0.2);
+            }
+            if (cfg.theme === "starlight" && isNorth && f >= 2 && f <= 5) {
+              const r = f === 3 || f === 4 ? 8 : 6;
+              drawPixelStar(ctx, cx + dirX * 16 - 16, headCy + 2, r, P.vfxGoldOuter, P.vfxGoldMid, P.vfxCore, true);
+              drawPixelStar(ctx, cx + dirX * 16 + 16, headCy + 2, r, P.vfxOuter, P.vfxMid, P.vfxCore, true);
+            }
+          };
+
+          // Foreground layer VFX (hands, orbs, rings, bursts in true facing perspective!)
+          const drawFrontVfx = () => {
+            if (cfg.theme === "starlight") {
+              // 极其猫 SE / SW / NE / NW true 3/4 PixelLab starbursts!
+              if (f >= 1 && f <= 6) {
+                const rMain = f === 3 || f === 4 ? 9 : f === 2 || f === 5 ? 7 : 4;
+                const rSub = Math.max(3, rMain - 2);
+                if (!isNorth) {
+                  drawPixelStar(ctx, hand1[0] + dirX * 2, hand1[1], rMain, P.vfxGoldOuter, P.vfxGoldMid, P.vfxCore, true);
+                  drawPixelStar(ctx, hand2[0] - dirX * 1, hand2[1], rSub, P.vfxOuter, P.vfxMid, P.vfxCore, true);
+                } else {
+                  drawPixelStar(ctx, cx + dirX * 17, headCy + 4, rMain, P.vfxGoldOuter, P.vfxGoldMid, P.vfxCore, true);
+                  drawPixelStar(ctx, cx - dirX * 15, headCy + 6, rSub, P.vfxOuter, P.vfxMid, P.vfxCore, true);
+                }
+                if (f >= 3 && f <= 5) {
+                  const spPts = [
+                    [cx + dirX * 22, headCy - 8],
+                    [cx - dirX * 16, headCy - 10],
+                    [cx + dirX * 18, chestCy + 12],
+                    [cx, headCy - 14],
+                  ];
+                  for (const [sx, sy] of spPts) {
+                    drawPixelStar(ctx, sx, sy, f === 4 ? 3 : 2, P.vfxMid, P.vfxGoldMid, P.vfxCore);
+                  }
                 }
               }
-            } else if (theme === "ocean") {
-              if (f >= 1) {
-                const rad = Math.round(8 + swell * 14);
-                drawPixelRing(ctx, cx + Math.round(dirOffX * 0.9), cy - Math.round(11 * swell), rad, Math.max(5, Math.round(rad * 0.55)), "#0284c7", "#e0f2fe");
-                if (f >= 2) {
-                  drawPixelRing(ctx, cx - Math.round(dirOffX * 0.8), cy + 2, Math.round(rad * 0.72), Math.round(rad * 0.45), "#38bdf8", "#ffffff");
+            } else if (cfg.theme === "ocean") {
+              // 大肥鱼 鲸歌潮涌 — overhead cyan water halo + directional tidal vortex rings + bubbles!
+              if (f >= 1 && f <= 6) {
+                if (!isNorth) {
+                  // Overhead water crown halo above maid headdress (f2..f5)
+                  if (f >= 2 && f <= 5) {
+                    const hr = f === 3 || f === 4 ? 14 : 10;
+                    drawPixelEllipseRing(ctx, cx + dirX * 2, F.headTopY - 4 + ly, hr, 4, P.vfxOuter, P.vfxMid, P.vfxCore, 0, true);
+                  }
+                  if (dir === "east" || dir === "west") {
+                    // Side projection: vertical ocean ring launching straight forward!
+                    const rY = f === 4 ? 16 : f === 3 || f === 5 ? 12 : 6;
+                    const rX = Math.max(3, Math.round(rY * 0.42));
+                    drawPixelEllipseRing(ctx, cx + dirX * (16 + f * 2), chestCy - 2, rX, rY, P.vfxOuter, P.vfxMid, P.vfxCore, 0, true);
+                    if (f >= 3 && f <= 5) {
+                      drawPixelEllipseRing(ctx, cx + dirX * (23 + f), chestCy - 2, Math.max(2, rX - 2), Math.round(rY * 0.65), P.vfxMid, P.vfxHi, P.vfxCore);
+                    }
+                  } else {
+                    // South / SE / SW: twin angled tidal vortex rings from both raised hands!
+                    const rBig = f === 4 ? 13 : f === 3 || f === 5 ? 10 : 5;
+                    const rSmall = Math.max(4, rBig - 3);
+                    const tilt = dirX !== 0 ? dirX * 0.32 : 0.25;
+                    drawPixelEllipseRing(ctx, hand1[0] + dirX * 5, hand1[1] - 1, Math.round(rBig * 0.65), rBig, P.vfxOuter, P.vfxMid, P.vfxCore, tilt, true);
+                    drawPixelEllipseRing(ctx, hand2[0] - dirX * 4, hand2[1] + 2, Math.round(rSmall * 0.65), rSmall, P.vfxOuter, P.vfxMid, P.vfxCore, -tilt, true);
+                  }
+                } else {
+                  // North / NE / NW: swirling ocean ripples & bubbles bursting past shoulders!
+                  const rN = f === 4 ? 11 : f === 3 || f === 5 ? 8 : 5;
+                  drawPixelEllipseRing(ctx, cx + dirX * 14 + 14, chestCy - 4, Math.round(rN * 0.6), rN, P.vfxOuter, P.vfxMid, P.vfxCore, 0.25, true);
+                  drawPixelEllipseRing(ctx, cx + dirX * 14 - 14, chestCy - 4, Math.round(rN * 0.6), rN, P.vfxOuter, P.vfxMid, P.vfxCore, -0.25, true);
+                }
+                // Crisp rising seafoam bubbles & water stars
+                for (let b = 0; b < 4; b++) {
+                  const ba = (b / 4) * Math.PI * 2 + f * 0.45;
+                  drawPixelBubble(ctx, cx + Math.cos(ba) * (17 + f * 2), chestCy - 4 + Math.sin(ba) * 14 - f * 2, b % 2 === 0 ? 2 : 1, P.vfxMid, P.vfxCore);
                 }
               }
-            } else if (theme === "sunburst") {
-              if (f >= 1) {
-                const rad = Math.round(10 + swell * 13);
-                drawPixelSunHalo(ctx, cx + Math.round(dirOffX * 0.7), cy - 6, rad, "#ea580c", "#fb923c", "#fffbeb");
+            } else if (cfg.theme === "sunburst") {
+              // Claude酱 破晓日轮 — palm flames + forward solar portal ring on E/W + golden sparkles!
+              if (f >= 1 && f <= 6) {
+                if (dir === "east" || dir === "west") {
+                  // Side projection: blazing vertical Sun Ring projected right in front of outstretched hands!
+                  const rY = f === 4 ? 15 : f === 3 || f === 5 ? 12 : 6;
+                  const rX = Math.max(3, Math.round(rY * 0.45));
+                  const rxPos = cx + dirX * (18 + (f >= 4 ? 3 : 0));
+                  drawPixelEllipseRing(ctx, rxPos, chestCy - 2, rX, rY, P.vfxOuter, P.vfxGold, P.vfxCore, 0, true);
+                  if (f >= 3 && f <= 5) {
+                    drawPixelStar(ctx, rxPos + dirX * 3, chestCy - 2, f === 4 ? 8 : 6, P.vfxOuter, P.vfxGold, P.vfxCore);
+                  }
+                } else {
+                  const rOrb = f === 4 ? 7 : f === 2 || f === 3 || f === 5 ? 5 : 3;
+                  if (!isNorth) {
+                    drawPixelStar(ctx, hand1[0] + dirX * 2, hand1[1], rOrb, P.vfxOuter, P.vfxGold, P.vfxCore, true);
+                    drawPixelStar(ctx, hand2[0] - dirX * 1, hand2[1], Math.max(3, rOrb - 1), P.vfxOuter, P.vfxGold, P.vfxCore, true);
+                  } else {
+                    drawPixelStar(ctx, cx - 18, chestCy - 6, rOrb, P.vfxOuter, P.vfxGold, P.vfxCore, true);
+                    drawPixelStar(ctx, cx + 18, chestCy - 6, rOrb, P.vfxOuter, P.vfxGold, P.vfxCore, true);
+                  }
+                }
+                if (f >= 3 && f <= 6) {
+                  const spSide = dirX !== 0 ? dirX : 1;
+                  drawPixelStar(ctx, cx + spSide * 22, headCy - 10, 3, P.vfxOuter, P.vfxGold, P.vfxCore);
+                  drawPixelStar(ctx, cx - spSide * 21, headCy - 6, 2, P.vfxMid, P.vfxGold, P.vfxCore);
+                }
               }
             }
           };
 
-          if (behind) {
-            drawFx();
-            ctx.drawImage(base, 0, liftY);
-          } else {
-            ctx.drawImage(base, 0, liftY);
-            drawFx();
-          }
-          out.push(c);
-        }
-        return out;
-      }
+          drawBackVfx();
+          ctx.drawImage(base, 0, 0);
 
-      // Build calm, ZERO-FLICKER 8-frame directional idle_emote for back/side views
-      function buildDirectionalEmote8(baseFrames, dir, theme) {
-        const out = [];
-        for (let f = 0; f < 8; f++) {
-          const base = baseFrames[f % baseFrames.length];
-          const c = cloneCanvas(base); // ZERO vertical jitter!
-          const ctx = c.getContext("2d");
-          const cx = TARGET_TORSO_CX;
-          const headY = Math.round(TARGET_FOOT_Y - nativeRef.bodyH * 0.92);
-          const side = dir.includes("east") ? 1 : dir.includes("west") ? -1 : 0;
-
-          if (theme === "starlight") {
-            // Smooth gentle star glint beside ear during peak frames 2..5 (steady position, zero flickering!)
-            if (f >= 2 && f <= 5) {
-              const r = (f === 3 || f === 4) ? 3 : 2;
-              drawPixelStar(ctx, cx + side * 14 + 4, headY - 2, r, "#c084fc", "#f0abfc", "#fffbeb");
-            }
-          } else if (theme === "ocean") {
-            // One clean bubble drifting smoothly upward across frames 1..6 (steady smooth path!)
-            if (f >= 1 && f <= 6) {
-              const rise = (f - 1) * 3;
-              drawPixelBubble(ctx, cx + side * 15, TARGET_FOOT_Y - 24 - rise, f >= 3 && f <= 5 ? 2 : 1, "#38bdf8", "#ffffff");
-            }
-          } else if (theme === "sunburst") {
-            // Steady open Claude sunburst book held cleanly across frames 1..6!
-            if (f >= 1 && f <= 6 && !dir.includes("north")) {
-              const bx = Math.round(cx + side * 11 - 5);
-              const by = Math.round(TARGET_FOOT_Y - nativeRef.bodyH * 0.44);
-              ctx.fillStyle = "#1e100a";
-              ctx.fillRect(bx - 1, by - 1, 12, 10);
-              ctx.fillStyle = "#5c3323";
-              ctx.fillRect(bx, by, 10, 8);
-              ctx.fillStyle = "#fffbeb";
-              ctx.fillRect(bx + 1, by, 8, 2);
-              ctx.fillStyle = "#f97316";
-              ctx.fillRect(bx + 4, by + 3, 2, 4);
-              ctx.fillRect(bx + 3, by + 4, 4, 2);
-              ctx.fillStyle = "#fde047";
-              ctx.fillRect(bx + 4, by + 4, 2, 2);
-            }
-            if (f === 3 || f === 4) {
-              drawPixelStar(ctx, cx + side * 13, headY - 2, 2, "#ea580c", "#fde047", "#fffbeb");
+          // Draw raised casting arms directly onto character in hero's exact native sleeve & skin palette!
+          if (raised) {
+            if (dir === "south") {
+              drawRaisedArm(ctx, F.south.lArmX, shoulderY, hand1[0], hand1[1]);
+              drawRaisedArm(ctx, F.south.rArmX, shoulderY, hand2[0], hand2[1]);
+            } else if (dir === "north") {
+              drawRaisedArm(ctx, 46, shoulderY, hand1[0], hand1[1]);
+              drawRaisedArm(ctx, 66, shoulderY, hand2[0], hand2[1]);
+            } else if (dir === "east" || dir === "west") {
+              const armStart = dir === "east" ? F.east.armX : CELL - F.east.armX;
+              drawRaisedArm(ctx, armStart, shoulderY, hand1[0], hand1[1]);
+            } else {
+              // 3/4 diagonals (SE, SW, NE, NW)
+              drawRaisedArm(ctx, cx + dirX * 6, shoulderY, hand1[0], hand1[1]);
+              drawRaisedArm(ctx, cx - dirX * 7, shoulderY, hand2[0], hand2[1]);
             }
           }
-          out.push(c);
-        }
-        return out;
-      }
+          // Focused closed/determined eyes on charge beat f=2
+          if (f === 2) applyFaceExpression(c, dir, "calm", ly);
 
-      // Helper: Extract a complete kit row with ONE locked scale (harmonized to match native head+body volume!)
-      // & ONE locked ground baseline + per-cell nose/face center X (ZERO size jump, ZERO horizontal jump!)
-      function extractKitRow(img, rows, cols, rowIdx, refColIdx, opts = {}) {
-        const raw = [];
-        for (let c = 0; c < cols; c++) raw.push(extractCleanCell(img, rows, cols, rowIdx, c));
-        const refMetrics = measureFigureMetrics(raw[refColIdx]);
-        // Harmonize slightly chibier AI kit head proportions (0.95x) so head volume matches native PixelLab 1:1!
-        const volumeFactor = opts.volumeFactor !== undefined ? opts.volumeFactor : 0.95;
-        const scale = opts.forcedScale || ((nativeRef.bodyH * volumeFactor) / Math.max(10, refMetrics.bodyH));
-        const rowFootY = opts.forcedFootY !== undefined ? opts.forcedFootY : refMetrics.soleY;
-        const lockCx = opts.lockTorsoCx ? refMetrics.torsoCx : null;
-        const frames = raw.map((rc, ci) => {
-          const isDissolve = opts.dissolveCol === ci;
-          const cellM = measureFigureMetrics(rc);
-          const useFoot = isDissolve ? rowFootY : (opts.perCellFoot ? cellM.soleY : rowFootY);
-          const useCx = lockCx !== null ? lockCx : cellM.torsoCx;
-          return fitAlignedCrispCell(rc, scale, useFoot, useCx, {
-            hasVfx: Boolean(opts.hasVfx),
-            isDissolve,
-          });
+          drawFrontVfx();
+          return c;
         });
-        return { frames, scale, rowFootY, refMetrics };
       }
 
-      // === ASSEMBLE ALL 7 ACTIONS × 8 DIRECTIONS FOR THIS HERO ===
+      // === 5. 100% NATIVE PIXELLAB 8-DIRECTIONAL idle_emote (8 SMOOTH CHOREOGRAPHED FRAMES!) ===
+      function buildNativeEmote8(dir) {
+        const isNorth = dir.includes("north");
+        const isEast = dir.includes("east");
+        const isWest = dir.includes("west");
+        const dirX = isEast ? 1 : isWest ? -1 : 0;
+        const baseFrames = baseIdle[dir];
+        const shoulderY = F.south.shoulderY;
+
+        return Array.from({ length: 8 }, (_, f) => {
+          const c = cloneCanvas(baseFrames[f === 0 || f === 7 ? 0 : (f % 4)]);
+          const ctx = c.getContext("2d");
+
+          if (cfg.id === "jiqimao") {
+            // 极其猫: 舔爪子 (f1..f3) -> 开心眯眼蹭猫耳 (f4..f5) -> 优雅放下 (f6..f7)!
+            if (f === 1 || f === 6) {
+              // Raise paw gracefully toward chin
+              if (!isNorth) {
+                const sx = isWest ? 51 : isEast ? 61 : F.south.rArmX;
+                const ex = isWest ? 53 : isEast ? 63 : 60;
+                drawRaisedArm(ctx, sx, shoulderY, ex, 61);
+              }
+            } else if (f === 2 || f === 3) {
+              // Lick paw peak + adorable pink pixel tongue!
+              if (!isNorth) {
+                const sx = isWest ? 51 : isEast ? 61 : F.south.rArmX;
+                const ex = isWest ? 52 : isEast ? 62 : 58;
+                drawRaisedArm(ctx, sx, shoulderY, ex, 59);
+                const lm = dir === "south" ? F.south : dir === "east" || dir === "west" ? F.east : F["south-east"];
+                const mx = isWest ? CELL - lm.mouth[0] - 2 : lm.mouth[0];
+                px(ctx, mx, lm.mouth[1], P.tongue, 2, 2);
+                px(ctx, mx, lm.mouth[1], "#fda4af", 1, 1);
+              } else {
+                // Back view: playful ear sparkle & tail perk
+                drawPixelStar(ctx, 68, 41, 2, P.vfxOuter, P.vfxMid, P.vfxCore);
+              }
+            } else if (f === 4 || f === 5) {
+              // Happy closed-eye ^ ^ cat ear rub with natural curved elbow!
+              applyFaceExpression(c, dir, "happy", 0);
+              if (!isNorth) {
+                const sx = isWest ? 50 : isEast ? 62 : F.south.lArmX;
+                const ex = isWest ? 48 : isEast ? 64 : 46;
+                const elx = isWest ? 45 : isEast ? 67 : 41;
+                drawRaisedArm(ctx, sx, shoulderY, ex, 51, elx, 59);
+              }
+              drawPixelStar(ctx, isWest ? 39 : 73, 41, f === 4 ? 3 : 2, P.vfxOuter, P.vfxGoldMid, P.vfxCore);
+            }
+          } else if (cfg.id === "dafeiyu") {
+            // 大肥鱼: 开心摆单鲸尾 + 眯眼笑 + 漂浮像素水泡 (严格单尾!)
+            if (f >= 1 && f <= 6) {
+              // Draw cute playful curling whale-tail wave motion beside/in front on f1..f6 (single tail!)
+              const tailSide = isWest ? -1 : 1;
+              if (f === 2 || f === 3 || f === 4 || f === 5) {
+                const wagY = f === 3 || f === 5 ? 70 : 66;
+                const tipX = 56 + tailSide * (f === 4 ? 22 : 20);
+                // Crisp ocean splash arc accent at her tail tip (never draws a second tail!)
+                drawPixelBubble(ctx, tipX, wagY - 4, 2, P.vfxMid, P.vfxCore);
+              }
+              if (f >= 3 && f <= 5) {
+                applyFaceExpression(c, dir, "happy", 0);
+                // Cute clasped hands happily near maid apron bow
+                if (!isNorth) {
+                  const cxHand = 56 + dirX * 5;
+                  px(ctx, cxHand - 3, 62, P.ink, 6, 4);
+                  px(ctx, cxHand - 2, 63, P.skin, 4, 2);
+                }
+                const rise = (f - 3) * 4;
+                drawPixelBubble(ctx, 56 + tailSide * 18, 46 - rise, 2, P.vfxMid, P.vfxCore);
+                drawPixelBubble(ctx, 56 + tailSide * 22, 52 - rise, 1, P.vfxHi, P.vfxCore);
+              }
+            }
+          } else if (cfg.id === "claude") {
+            // Claude酱: 捧起印有橘色星芒 Claude 图标的魔法书看书翻页!
+            if (f >= 1 && f <= 6) {
+              if (!isNorth) {
+                const bx = Math.round(56 + dirX * 9 - 6);
+                const by = 64 + (f === 1 || f === 6 ? 2 : 0);
+                // Crisp 1px-outlined open leather Victorian magic book (13x10px)
+                px(ctx, bx - 1, by - 1, P.ink, 15, 11);
+                // Left & right brown leather covers
+                px(ctx, bx, by + 1, P.bookCover, 13, 8);
+                px(ctx, bx + 6, by + 1, P.bookSpine, 1, 8);
+                // Crisp cream open pages at top
+                px(ctx, bx + 1, by, P.bookPage, 5, 2);
+                px(ctx, bx + 7, by, P.bookPage, 5, 2);
+                px(ctx, bx + 6, by + 1, P.sleeveDark, 1, 1);
+                // Iconic Claude Orange Sunburst Emblem on the book cover!
+                px(ctx, bx + 5, by + 3, P.vfxOuter, 3, 5);
+                px(ctx, bx + 4, by + 4, P.vfxOuter, 5, 3);
+                px(ctx, bx + 5, by + 4, P.vfxGold, 3, 3);
+                px(ctx, bx + 6, by + 5, P.vfxCore, 1, 1);
+                // Tiny peach hands holding the book sides!
+                px(ctx, bx - 2, by + 4, P.ink, 3, 4);
+                px(ctx, bx - 1, by + 5, P.skin, 2, 2);
+                px(ctx, bx + 12, by + 4, P.ink, 3, 4);
+                px(ctx, bx + 12, by + 5, P.skin, 2, 2);
+
+                // Page-turn white arc on f4..f5!
+                if (f === 4 || f === 5) {
+                  const pxFlip = f === 4 ? bx + 8 : bx + 4;
+                  px(ctx, pxFlip, by - 2, P.ink, 3, 2);
+                  px(ctx, pxFlip + 1, by - 1, P.bookPage, 1, 2);
+                }
+              }
+              if (f >= 2 && f <= 5) {
+                applyFaceExpression(c, dir, "calm", 0);
+                if (f === 3 || f === 4) {
+                  drawPixelStar(ctx, 56 + dirX * 14 + (dirX === 0 ? 13 : 4), 48, 2, P.vfxOuter, P.vfxGold, P.vfxCore);
+                }
+              }
+            }
+          }
+
+          return c;
+        });
+      }
+
+      // === 6. 100% NATIVE PIXELLAB 8-DIRECTIONAL hurt (4 FRAMES!) ===
+      function buildNativeHurt4(dir) {
+        const base = baseIdle[dir][0];
+        const pushX = dir.includes("east") ? -3 : dir.includes("west") ? 3 : 0;
+        const pushY = dir.includes("north") ? 1 : -1;
+
+        const f0 = tintFlashCrisp(shiftInt(base, Math.round(pushX * 0.5), pushY), P.flashRgb, 0.30);
+        const f1 = tintFlashCrisp(shiftInt(base, pushX, pushY), [255, 255, 255], 0.55);
+        applyFaceExpression(f1, dir, "wince", pushY);
+        const f2 = tintFlashCrisp(shiftInt(base, Math.round(pushX * 0.6), 0), P.flashRgb, 0.32);
+        applyFaceExpression(f2, dir, "wince", 0);
+        const f3 = cloneCanvas(base);
+
+        // Crisp impact burst star beside hit side on f1 & f2
+        const sx = 56 - pushX * 3 + (pushX === 0 ? 12 : 0);
+        const sy = TARGET_FOOT_Y - Math.round(cfg.nativeBodyH * 0.54);
+        drawPixelStar(f1.getContext("2d"), sx, sy, 6, P.vfxOuter, P.vfxMid, "#ffffff", true);
+        drawPixelStar(f2.getContext("2d"), sx + (pushX === 0 ? -24 : -pushX * 2), sy - 6, 4, P.vfxMid, "#ffffff", "#ffffff");
+        return [f0, f1, f2, f3];
+      }
+
+      // === 7. 100% NATIVE PIXELLAB 8-DIRECTIONAL death (6 FRAMES: STAGGER -> KNEEL -> COLLAPSE -> THEME DISSOLVE!) ===
+      function buildNativeDeath6(dir) {
+        const base = baseIdle[dir][0];
+        const pushX = dir.includes("east") ? -2 : dir.includes("west") ? 2 : 0;
+        const waistY = F.waistY;
+
+        // f0: Shocked hit recoil
+        const f0 = tintFlashCrisp(shiftInt(base, pushX, -1), P.flashRgb, 0.38);
+        applyFaceExpression(f0, dir, "wince", -1);
+
+        // f1: Kneeling (exact native upper body + head lowered 10px onto tucked knees!)
+        const { c: f1, ctx: ctx1 } = makeCanvas(CELL, CELL);
+        // Compressed lower skirt/knees anchored cleanly at TARGET_FOOT_Y
+        ctx1.drawImage(base, 0, waistY, CELL, TARGET_FOOT_Y - waistY + 1, 0, waistY + 7, CELL, Math.max(4, TARGET_FOOT_Y - waistY - 6));
+        // Exact native crisp upper body & head lowered onto knees
+        ctx1.drawImage(base, 0, 0, CELL, waistY + 2, 0, 10, CELL, waistY + 2);
+        applyFaceExpression(f1, dir, "sleep", 10);
+
+        // f2: Sinking / collapsing softly to the floor (lowered 18px + peaceful closed eyes!)
+        const { c: f2, ctx: ctx2 } = makeCanvas(CELL, CELL);
+        ctx2.drawImage(base, 0, waistY, CELL, TARGET_FOOT_Y - waistY + 1, 0, waistY + 13, CELL, Math.max(3, TARGET_FOOT_Y - waistY - 12));
+        ctx2.drawImage(base, 0, 0, CELL, waistY + 2, 0, 18, CELL, waistY + 2);
+        applyFaceExpression(f2, dir, "sleep", 18);
+
+        // Deterministic pixel-dissolve generator turning exact collapsed body pixels into rising theme particles!
+        function makeDissolveFrame(srcCanvas, keepRatio, risePx, sparkleCount) {
+          const out = cloneCanvas(srcCanvas);
+          const ctx = out.getContext("2d", { willReadFrequently: true });
+          const img = ctx.getImageData(0, 0, CELL, CELL);
+          const d = img.data;
+          const lifted = [];
+          for (let y = 0; y < CELL; y++) {
+            for (let x = 0; x < CELL; x++) {
+              const i = (y * CELL + x) * 4;
+              if (d[i + 3] < 128) continue;
+              // Deterministic Bayer-like hash so pixel dissolve looks artisanal & crisp
+              const h = ((x * 73 + y * 151) % 97) / 97;
+              const topBias = Math.max(0, (TARGET_FOOT_Y - y) / 48) * 0.35;
+              if (h + topBias > keepRatio) {
+                d[i + 3] = 0;
+                if ((x * 31 + y * 17) % 19 === 0) lifted.push([x, y]);
+              } else {
+                // Softly tint surviving pixels toward theme glow
+                d[i] = Math.round(d[i] + (P.flashRgb[0] - d[i]) * (1 - keepRatio) * 0.65);
+                d[i + 1] = Math.round(d[i + 1] + (P.flashRgb[1] - d[i + 1]) * (1 - keepRatio) * 0.65);
+                d[i + 2] = Math.round(d[i + 2] + (P.flashRgb[2] - d[i + 2]) * (1 - keepRatio) * 0.65);
+              }
+            }
+          }
+          ctx.putImageData(img, 0, 0);
+          // Rising theme pixel particles (stars / bubbles / golden embers)
+          const step = Math.max(1, Math.floor(lifted.length / Math.max(1, sparkleCount)));
+          for (let k = 0; k < lifted.length; k += step) {
+            const [lx, ly] = lifted[k];
+            const ry = Math.max(14, ly - risePx - (k % 10));
+            const rx = lx + ((k % 3) - 1) * 2;
+            if (cfg.theme === "ocean") {
+              drawPixelBubble(ctx, rx, ry, k % 2 === 0 ? 2 : 1, P.vfxMid, P.vfxCore);
+            } else if (cfg.theme === "sunburst") {
+              if (k % 3 === 0) drawPixelStar(ctx, rx, ry, 2, P.vfxOuter, P.vfxGold, P.vfxCore);
+              else px(ctx, rx, ry, k % 2 === 0 ? P.vfxGold : P.vfxMid, 2, 2);
+            } else {
+              if (k % 3 === 0) drawPixelStar(ctx, rx, ry, 2, P.vfxOuter, P.vfxGoldMid, P.vfxCore);
+              else px(ctx, rx, ry, k % 2 === 0 ? P.vfxMid : P.vfxGoldMid, 2, 2);
+            }
+          }
+          return out;
+        }
+
+        const f3 = makeDissolveFrame(f2, 0.58, 6, 16);
+        const f4 = makeDissolveFrame(f2, 0.22, 16, 22);
+        const f5 = makeDissolveFrame(f2, 0.0, 26, 14);
+        return [f0, f1, f2, f3, f4, f5];
+      }
+
+      // === ASSEMBLE ALL 7 ACTIONS × 8 DIRECTIONS (100% NATIVE PIXELLAB CONSISTENCY!) ===
       const finalAnims = {};
       for (const a of REQUIRED_ACTIONS) finalAnims[a] = {};
 
-      if (cfg.id === "jiqimao") {
-        // 1. idle & 2. walking (100% native 8x8 PixelLab!)
-        for (const dir of DIRS_8) finalAnims.idle[dir] = nativeAnims.idle[dir];
-        for (const dir of DIRS_8) finalAnims.walking[dir] = nativeAnims.walking[dir];
-
-        // 3. running (native 8x8 PixelLab + smooth integer foot baseline stabilization on south!)
-        for (const dir of DIRS_8) {
+      for (const dir of DIRS_8) {
+        // 1. idle (8f)
+        finalAnims.idle[dir] = baseIdle[dir];
+        // 2. walking (8f)
+        finalAnims.walking[dir] = baseWalk[dir];
+        // 3. running (8f)
+        if (cfg.id === "jiqimao") {
           if (dir === "south") {
             finalAnims.running[dir] = nativeAnims.running.south.map((fr, idx) => {
               const box = measureBBox(fr, 40);
@@ -1208,297 +1105,27 @@ async function main() {
           } else {
             finalAnims.running[dir] = nativeAnims.running[dir];
           }
+        } else {
+          finalAnims.running[dir] = buildNativePixelRun8(baseWalk[dir], dir);
         }
-
-        // 4. star_cast: kit jiqimao_cast_south_east_8f (1x8) scaled to EXACT nativeRef.bodyH (54px)!
-        const castSEPack = extractKitRow(kitFilledImg, 1, 8, 0, 0, { hasVfx: true, lockTorsoCx: false });
-        const seFrames = stabilizeSequence(castSEPack.frames, 2400);
-        finalAnims.star_cast.south = seFrames.map((sf) => cloneCanvas(sf));
-        finalAnims.star_cast["south-east"] = seFrames;
-        finalAnims.star_cast["south-west"] = seFrames.map((f) => flipH(f));
-        finalAnims.star_cast.east = nativeAnims.star_cast.east;
-        finalAnims.star_cast.north = nativeAnims.star_cast.north;
-        finalAnims.star_cast.west = nativeAnims.star_cast.west;
-        finalAnims.star_cast["north-east"] = buildDirectionalCast(nativeAnims.idle["north-east"], "north-east", "starlight", 8);
-        finalAnims.star_cast["north-west"] = buildDirectionalCast(nativeAnims.idle["north-west"], "north-west", "starlight", 8);
-
-        // 5. idle_emote (row 0 of jiqimao_new_actions_sheet — EXACT harmonized scale, per-cell nose centering, temporally stabilized!)
-        const emPack = extractKitRow(kitNewImg, 3, 4, 0, 0, { lockTorsoCx: false });
-        const emKeys = stabilizeSequence(emPack.frames, 2800);
-        // Smooth 8-frame choreographed emote with rock-solid peak holds (ZERO flicker, ZERO size pop!)
-        const emoteSouth8 = [
-          cloneCanvas(emKeys[0]),
-          cloneCanvas(emKeys[1]),
-          cloneCanvas(emKeys[2]),
-          cloneCanvas(emKeys[2]),
-          cloneCanvas(emKeys[3]),
-          cloneCanvas(emKeys[3]),
-          cloneCanvas(emKeys[1]),
-          cloneCanvas(emKeys[0]),
-        ];
-        finalAnims.idle_emote.south = emoteSouth8;
-        finalAnims.idle_emote["south-east"] = emoteSouth8.map((f) => cloneCanvas(f));
-        finalAnims.idle_emote["south-west"] = emoteSouth8.map((f) => flipH(f));
-        for (const dir of ["east", "north-east", "north", "north-west", "west"]) {
-          finalAnims.idle_emote[dir] = buildDirectionalEmote8(nativeAnims.idle[dir], dir, "starlight");
-        }
-
-        // 6. hurt (row 1 of jiqimao_new_actions_sheet — exact same scale!)
-        const hurtPack = extractKitRow(kitNewImg, 3, 4, 1, 0, {
-          forcedScale: emPack.scale,
-          hasVfx: true,
-          lockTorsoCx: false,
-        });
-        const hurtSouth = stabilizeSequence(hurtPack.frames, 2000);
-        finalAnims.hurt.south = hurtSouth;
-        finalAnims.hurt["south-east"] = hurtSouth.map((f) => shiftInt(f, -1, 0));
-        finalAnims.hurt["south-west"] = hurtSouth.map((f) => flipH(shiftInt(f, -1, 0)));
-        for (const dir of ["east", "north-east", "north", "north-west", "west"]) {
-          finalAnims.hurt[dir] = buildDirectionalHurt(nativeAnims.idle[dir][0], dir, [232, 121, 249], ["#a855f7", "#fde047"]);
-        }
-
-        // 7. death (row 2 of jiqimao_new_actions_sheet — exact same scale!)
-        const deathPack = extractKitRow(kitNewImg, 3, 4, 2, 0, {
-          forcedScale: emPack.scale,
-          hasVfx: true,
-          dissolveCol: 3,
-        });
-        const deathSouth = deathPack.frames;
-        finalAnims.death.south = deathSouth;
-        for (const dir of DIRS_8) {
-          if (dir === "south") continue;
-          finalAnims.death[dir] = buildDirectionalDeath(
-            nativeAnims.idle[dir][0],
-            dir,
-            deathSouth[3],
-            deathSouth[1],
-            deathSouth[2],
-            "starlight"
-          );
-        }
-      } else if (cfg.id === "dafeiyu") {
-        // 1. idle & 2. walking (100% crisp 8-frame native PixelLab + lossless flipH for west!)
-        for (const dir of ["south", "south-east", "east", "north-east", "north"]) {
-          finalAnims.idle[dir] = nativeAnims.idle[dir];
-          finalAnims.walking[dir] = nativeAnims.walking[dir];
-        }
-        finalAnims.idle.west = nativeAnims.idle.east.map((f) => flipH(f));
-        finalAnims.idle["north-west"] = nativeAnims.idle["north-east"].map((f) => flipH(f));
-        finalAnims.idle["south-west"] = nativeAnims.idle["south-east"].map((f) => flipH(f));
-        finalAnims.walking.west = nativeAnims.walking.east.map((f) => flipH(f));
-        finalAnims.walking["north-west"] = nativeAnims.walking["north-east"].map((f) => flipH(f));
-        finalAnims.walking["south-west"] = nativeAnims.walking["south-east"].map((f) => flipH(f));
-
-        // 3. running (ALL 8 DIRS — TRUE 8-frame real alternating-foot stride! Zero neon hair flash, zero blinking feet, exact 61px height!)
-        for (const dir of DIRS_8) {
-          finalAnims.running[dir] = buildTrue8FrameRun(finalAnims.walking[dir], dir);
-        }
-
-        // 4. star_cast (kit dafeiyu_new_actions row 1 & dafeiyu_run_cast rows 1-2 — EXACT 57px crown-to-sole scale, per-cell headCx!)
-        const castSouthPack = extractKitRow(kitNewImg, 4, 4, 1, 0, { hasVfx: true, lockTorsoCx: false });
-        const castEastPack = extractKitRow(kitFilledImg, 4, 4, 1, 0, { hasVfx: true, lockTorsoCx: false });
-        const castSEPack = extractKitRow(kitFilledImg, 4, 4, 2, 0, { hasVfx: true, lockTorsoCx: false });
-        const castSouth = stabilizeSequence(castSouthPack.frames, 2400);
-        const castEast = stabilizeSequence(castEastPack.frames, 2400);
-        const castSE = stabilizeSequence(castSEPack.frames, 2400);
-
-        finalAnims.star_cast.south = castSouth;
-        finalAnims.star_cast["south-east"] = castSE;
-        finalAnims.star_cast.east = castEast;
-        finalAnims.star_cast.west = castEast.map((f) => flipH(f));
-        finalAnims.star_cast["south-west"] = castSE.map((f) => flipH(f));
-        finalAnims.star_cast.north = buildDirectionalCast(finalAnims.idle.north, "north", "ocean", 4);
-        finalAnims.star_cast["north-east"] = buildDirectionalCast(finalAnims.idle["north-east"], "north-east", "ocean", 4);
-        finalAnims.star_cast["north-west"] = buildDirectionalCast(finalAnims.idle["north-west"], "north-west", "ocean", 4);
-
-        // 5. idle_emote (row 2 of dafeiyu_new_actions — EXACT 57px scale, per-cell headCx centered on spine, temporally stabilized!)
-        const emPack = extractKitRow(kitNewImg, 4, 4, 2, 0, { lockTorsoCx: false });
-        const emKeys = stabilizeSequence(emPack.frames, 2800);
-        const emoteSouth8 = [
-          cloneCanvas(emKeys[0]),
-          cloneCanvas(emKeys[1]),
-          cloneCanvas(emKeys[2]),
-          cloneCanvas(emKeys[3]),
-          cloneCanvas(emKeys[3]),
-          cloneCanvas(emKeys[3]),
-          cloneCanvas(emKeys[1]),
-          cloneCanvas(emKeys[0]),
-        ];
-        finalAnims.idle_emote.south = emoteSouth8;
-        finalAnims.idle_emote["south-east"] = emoteSouth8.map((f) => cloneCanvas(f));
-        finalAnims.idle_emote["south-west"] = emoteSouth8.map((f) => flipH(f));
-        for (const dir of ["east", "north-east", "north", "north-west", "west"]) {
-          finalAnims.idle_emote[dir] = buildDirectionalEmote8(finalAnims.idle[dir], dir, "ocean");
-        }
-
-        // 6. hurt & 7. death (row 3 of dafeiyu_new_actions — locked to exact emPack.scale!)
-        const hdRow = [];
-        for (let c = 0; c < 4; c++) hdRow.push(extractCleanCell(kitNewImg, 4, 4, 3, c));
-        const hurtM = measureFigureMetrics(hdRow[0]);
-        const kneelM = measureFigureMetrics(hdRow[1]);
-        const dis1M = measureFigureMetrics(hdRow[2]);
-        const hurtKey = fitAlignedCrispCell(hdRow[0], emPack.scale, hurtM.soleY, hurtM.torsoCx, { hasVfx: true });
-        const deathKneel = fitAlignedCrispCell(hdRow[1], emPack.scale, kneelM.soleY, kneelM.torsoCx);
-        const deathDissolve1 = fitAlignedCrispCell(hdRow[2], emPack.scale, dis1M.soleY, dis1M.torsoCx, { hasVfx: true });
-        const deathDissolve2 = fitAlignedCrispCell(hdRow[3], emPack.scale, kneelM.soleY, kneelM.torsoCx, { isDissolve: true, hasVfx: true });
-
-        const hurtSouth = [
-          tintFlashCrisp(shiftInt(finalAnims.idle.south[0], 0, -1), [186, 230, 253], 0.40),
-          hurtKey,
-          tintFlashCrisp(hurtKey, [125, 211, 252], 0.28),
-          cloneCanvas(finalAnims.idle.south[0]),
-        ];
-        finalAnims.hurt.south = hurtSouth;
-        finalAnims.hurt["south-east"] = hurtSouth.map((f) => shiftInt(f, -1, 0));
-        finalAnims.hurt["south-west"] = hurtSouth.map((f) => flipH(shiftInt(f, -1, 0)));
-        for (const dir of ["east", "north-east", "north", "north-west", "west"]) {
-          finalAnims.hurt[dir] = buildDirectionalHurt(finalAnims.idle[dir][0], dir, [125, 211, 252], ["#0284c7", "#7dd3fc"]);
-        }
-
-        const deathSouth = [
-          tintFlashCrisp(finalAnims.idle.south[0], [125, 211, 252], 0.34),
-          deathKneel,
-          deathDissolve1,
-          deathDissolve2,
-        ];
-        finalAnims.death.south = deathSouth;
-        for (const dir of DIRS_8) {
-          if (dir === "south") continue;
-          finalAnims.death[dir] = buildDirectionalDeath(
-            finalAnims.idle[dir][0],
-            dir,
-            deathDissolve2,
-            deathKneel,
-            deathDissolve1,
-            "ocean"
-          );
-        }
-      } else if (cfg.id === "claude") {
-        // 1. idle & 2. walking (100% crisp 8-frame native PixelLab + real native sunflower head-graft on W/NW/SW!)
-        for (const dir of ["south", "south-east", "east", "north-east", "north"]) {
-          finalAnims.idle[dir] = nativeAnims.idle[dir];
-          finalAnims.walking[dir] = nativeAnims.walking[dir];
-        }
-        finalAnims.idle.west = nativeAnims.idle.east.map((f) => graftClaudeHead(flipH(f), "west"));
-        finalAnims.idle["north-west"] = nativeAnims.idle["north-east"].map((f) => graftClaudeHead(flipH(f), "north-west"));
-        finalAnims.idle["south-west"] = nativeAnims.idle["south-east"].map((f) => graftClaudeHead(flipH(f), "south-west"));
-        finalAnims.walking.west = nativeAnims.walking.east.map((f) => graftClaudeHead(flipH(f), "west"));
-        finalAnims.walking["north-west"] = nativeAnims.walking["north-east"].map((f) => graftClaudeHead(flipH(f), "north-west"));
-        finalAnims.walking["south-west"] = nativeAnims.walking["south-east"].map((f) => graftClaudeHead(flipH(f), "south-west"));
-
-        // 3. running (ALL 8 DIRS — 100% consistent 8-frame real alternating-foot PixelLab stride! Zero head morphing across 8 directions!)
-        for (const dir of DIRS_8) {
-          finalAnims.running[dir] = buildTrue8FrameRun(finalAnims.walking[dir], dir);
-        }
-
-        // 4. star_cast (EXACT 52px scale, per-cell headCx!)
-        const castSouthPack = extractKitRow(kitNewImg, 4, 4, 1, 0, { hasVfx: true, lockTorsoCx: false });
-        const castEastPack = extractKitRow(kitFilledImg, 4, 4, 1, 0, { hasVfx: true, lockTorsoCx: false });
-        const castSEPack = extractKitRow(kitFilledImg, 4, 4, 2, 0, { hasVfx: true, lockTorsoCx: false });
-        const castSouth = stabilizeSequence(castSouthPack.frames, 2400);
-        const castEast = stabilizeSequence(castEastPack.frames, 2400);
-        const castSE = stabilizeSequence(castSEPack.frames, 2400);
-
-        finalAnims.star_cast.south = castSouth;
-        finalAnims.star_cast["south-east"] = castSE;
-        finalAnims.star_cast.east = castEast;
-        finalAnims.star_cast.west = castEast.map((f, idx) => {
-          const flipped = flipH(f);
-          const ctx = flipped.getContext("2d");
-          const cx = Math.round(TARGET_TORSO_CX + (idx === 0 ? -1 : idx === 1 ? 3 : idx === 2 ? 8 : 5));
-          const hy = Math.round(TARGET_FOOT_Y - nativeRef.bodyH + 8);
-          ctx.fillStyle = "#1e100a";
-          ctx.fillRect(cx - 1, hy - 2, 4, 1);
-          ctx.fillRect(cx - 2, hy - 1, 6, 4);
-          ctx.fillRect(cx - 1, hy + 3, 4, 1);
-          ctx.fillStyle = "#ea580c";
-          ctx.fillRect(cx - 1, hy - 1, 4, 4);
-          ctx.fillStyle = "#fde047";
-          ctx.fillRect(cx, hy, 2, 2);
-          ctx.fillStyle = "#5c3323";
-          ctx.fillRect(cx, hy + 1, 1, 1);
-          return flipped;
-        });
-        finalAnims.star_cast["south-west"] = castSE.map((f) => flipH(f));
-        finalAnims.star_cast.north = buildDirectionalCast(finalAnims.idle.north, "north", "sunburst", 4);
-        finalAnims.star_cast["north-east"] = buildDirectionalCast(finalAnims.idle["north-east"], "north-east", "sunburst", 4);
-        finalAnims.star_cast["north-west"] = buildDirectionalCast(finalAnims.idle["north-west"], "north-west", "sunburst", 4);
-
-        // 5. idle_emote (row 2 of claude_new_actions — EXACT harmonized scale + per-cell nose centering cx=56, rock-solid stabilized!)
-        const emPack = extractKitRow(kitNewImg, 4, 4, 2, 0, { lockTorsoCx: false });
-        const emBookKeys = stabilizeSequence([emPack.frames[1], emPack.frames[2], emPack.frames[3]], 2800);
-        const emoteSouth8 = [
-          cloneCanvas(finalAnims.idle.south[0]),
-          cloneCanvas(emBookKeys[0]),
-          cloneCanvas(emBookKeys[1]),
-          cloneCanvas(emBookKeys[1]),
-          cloneCanvas(emBookKeys[2]),
-          cloneCanvas(emBookKeys[2]),
-          cloneCanvas(emBookKeys[0]),
-          cloneCanvas(finalAnims.idle.south[0]),
-        ];
-        finalAnims.idle_emote.south = emoteSouth8;
-        finalAnims.idle_emote["south-east"] = emoteSouth8.map((f) => cloneCanvas(f));
-        for (const dir of ["east", "north-east", "north", "north-west", "west", "south-west"]) {
-          finalAnims.idle_emote[dir] = buildDirectionalEmote8(finalAnims.idle[dir], dir, "sunburst");
-        }
-
-        // 6. hurt & 7. death (row 3 of claude_new_actions — locked to exact emPack.scale!)
-        const hdRow = [];
-        for (let c = 0; c < 4; c++) hdRow.push(extractCleanCell(kitNewImg, 4, 4, 3, c));
-        const hurtM = measureFigureMetrics(hdRow[0]);
-        const kneelM = measureFigureMetrics(hdRow[1]);
-        const colM = measureFigureMetrics(hdRow[2]);
-        const hurtKey = fitAlignedCrispCell(hdRow[0], emPack.scale, hurtM.soleY, hurtM.torsoCx, { hasVfx: true });
-        const deathKneel = fitAlignedCrispCell(hdRow[1], emPack.scale, kneelM.soleY, kneelM.torsoCx);
-        const deathCollapse = fitAlignedCrispCell(hdRow[2], emPack.scale, colM.soleY, colM.torsoCx);
-        const deathDissolve = fitAlignedCrispCell(hdRow[3], emPack.scale, colM.soleY, colM.torsoCx, { isDissolve: true, hasVfx: true });
-
-        const hurtSouth = [
-          tintFlashCrisp(shiftInt(finalAnims.idle.south[0], 0, -1), [254, 240, 138], 0.40),
-          hurtKey,
-          tintFlashCrisp(hurtKey, [251, 146, 60], 0.28),
-          cloneCanvas(finalAnims.idle.south[0]),
-        ];
-        finalAnims.hurt.south = hurtSouth;
-        finalAnims.hurt["south-east"] = hurtSouth.map((f) => shiftInt(f, -1, 0));
-        for (const dir of ["east", "north-east", "north", "north-west", "west", "south-west"]) {
-          finalAnims.hurt[dir] = buildDirectionalHurt(finalAnims.idle[dir][0], dir, [253, 224, 71], ["#ea580c", "#fde047"]);
-        }
-
-        const deathSouth = [
-          tintFlashCrisp(finalAnims.idle.south[0], [253, 224, 71], 0.34),
-          deathKneel,
-          deathCollapse,
-          deathDissolve,
-        ];
-        finalAnims.death.south = deathSouth;
-        for (const dir of DIRS_8) {
-          if (dir === "south") continue;
-          finalAnims.death[dir] = buildDirectionalDeath(
-            finalAnims.idle[dir][0],
-            dir,
-            deathDissolve,
-            deathKneel,
-            deathCollapse,
-            "sunburst"
-          );
-        }
+        // 4. star_cast (8f, TRUE 8-directional perspective!)
+        finalAnims.star_cast[dir] = buildNativeCast8(dir);
+        // 5. idle_emote (8f, 100% native PixelLab character!)
+        finalAnims.idle_emote[dir] = buildNativeEmote8(dir);
+        // 6. hurt (4f, 100% native PixelLab character!)
+        finalAnims.hurt[dir] = buildNativeHurt4(dir);
+        // 7. death (6f, 100% native PixelLab character!)
+        finalAnims.death[dir] = buildNativeDeath6(dir);
       }
 
-      // === PACK INTO UNIFIED 112x112 × 8-COLUMN SPRITESHEET PNG + JSON ===
+      // === PACK INTO UNIFIED 112×112 × 8-COLUMN SPRITESHEET ===
       const totalRows = 1 + REQUIRED_ACTIONS.length * DIRS_8.length;
       const sheetW = COLS * CELL;
       const sheetH = totalRows * CELL;
       const { c: outSheet, ctx: outCtx } = makeCanvas(sheetW, sheetH);
 
       const rowsMeta = [
-        {
-          row: 0,
-          type: "rotations",
-          frame_count: 8,
-          directions: [...DIRS_8],
-        },
+        { row: 0, type: "rotations", frame_count: 8, directions: [...DIRS_8] },
       ];
       DIRS_8.forEach((dir, col) => {
         if (nativeRotations[dir]) outCtx.drawImage(nativeRotations[dir], col * CELL, 0);
@@ -1509,19 +1136,15 @@ async function main() {
       for (const animName of REQUIRED_ACTIONS) {
         for (const dir of DIRS_8) {
           const frames = finalAnims[animName]?.[dir];
-          if (!frames || frames.length === 0) {
-            throw new Error(`Missing animation sequence: ${cfg.id}/${animName}/${dir}`);
-          }
+          if (!frames || frames.length === 0) throw new Error(`Missing ${cfg.id}/${animName}/${dir}`);
           const fc = Math.min(COLS, frames.length);
-          for (let f = 0; f < fc; f++) {
-            outCtx.drawImage(frames[f], f * CELL, curRow * CELL);
-          }
+          for (let f = 0; f < fc; f++) outCtx.drawImage(frames[f], f * CELL, curRow * CELL);
           rowsMeta.push({
             row: curRow,
             type: "animation",
             frame_count: fc,
             animation: animName,
-            animation_group_id: `kit-v4-aligned-${cfg.id}-${animName}`,
+            animation_group_id: `native-v5-${cfg.id}-${animName}`,
             direction: dir,
           });
           curRow++;
@@ -1529,39 +1152,26 @@ async function main() {
         }
       }
 
-      // Measure alignment QA summary (confirm ALL animations match nativeRef.bodyH!)
-      const alignQA = {};
-      for (const [k, fr] of [
-        ["native_idle_S", finalAnims.idle.south[0]],
-        ["emote_S_f2", finalAnims.idle_emote.south[2]],
-        ["run_S_f0", finalAnims.running.south[0]],
-        ["run_E_f0", finalAnims.running.east[0]],
-        ["run_W_f0", finalAnims.running.west[0]],
-        ["cast_S_f0", finalAnims.star_cast.south[0]],
-        ["hurt_S_f1", finalAnims.hurt.south[1]],
-      ]) {
-        const m = measureFigureMetrics(fr);
-        alignQA[k] = m ? `bodyH=${m.bodyH} soleY=${m.soleY} cx=${Math.round(m.torsoCx)}` : "null";
-      }
-
-      // Build compact visual QA preview sheet
+      // Build comprehensive visual QA sheet showing ALL 8 DIRECTIONS of star_cast + running + idle_emote + hurt + death!
       const previewRows = [
-        { label: "rotations (8 dirs)", frames: DIRS_8.map((d) => nativeRotations[d]) },
-        { label: "walking / south", frames: finalAnims.walking.south },
-        { label: "walking / east", frames: finalAnims.walking.east },
+        { label: "idle / south", frames: finalAnims.idle.south },
         { label: "running / south", frames: finalAnims.running.south },
+        { label: "running / south-east", frames: finalAnims.running["south-east"] },
         { label: "running / east", frames: finalAnims.running.east },
         { label: "running / west", frames: finalAnims.running.west },
-        { label: "running / north", frames: finalAnims.running.north },
         { label: "star_cast / south", frames: finalAnims.star_cast.south },
+        { label: "star_cast / south-east", frames: finalAnims.star_cast["south-east"] },
         { label: "star_cast / east", frames: finalAnims.star_cast.east },
+        { label: "star_cast / north-east", frames: finalAnims.star_cast["north-east"] },
+        { label: "star_cast / north", frames: finalAnims.star_cast.north },
         { label: "star_cast / west", frames: finalAnims.star_cast.west },
-        { label: "idle_emote / south (8f)", frames: finalAnims.idle_emote.south },
-        { label: "idle_emote / east (8f)", frames: finalAnims.idle_emote.east },
+        { label: "star_cast / south-west", frames: finalAnims.star_cast["south-west"] },
+        { label: "idle_emote / south", frames: finalAnims.idle_emote.south },
+        { label: "idle_emote / south-east", frames: finalAnims.idle_emote["south-east"] },
         { label: "hurt / south", frames: finalAnims.hurt.south },
-        { label: "death / south", frames: finalAnims.death.south },
+        { label: "death / south (6f)", frames: finalAnims.death.south },
       ];
-      const labelW = 190;
+      const labelW = 195;
       const prevW = labelW + COLS * CELL;
       const prevH = 36 + previewRows.length * CELL;
       const { c: prevCanvas, ctx: prevCtx } = makeCanvas(prevW, prevH);
@@ -1569,75 +1179,59 @@ async function main() {
       prevCtx.fillRect(0, 0, prevW, prevH);
       prevCtx.fillStyle = "#fde047";
       prevCtx.font = "bold 16px monospace";
-      prevCtx.fillText(`${cfg.name} (${cfg.id}) — ALIGNED v4 | nativeCrownToSole=${nativeRef.bodyH}px | 56/56 dirs`, 12, 24);
+      prevCtx.fillText(`${cfg.name} (${cfg.id}) — 100% NATIVE PIXELLAB v5 | 56/56 dirs`, 12, 24);
       previewRows.forEach((pr, idx) => {
         const y0 = 36 + idx * CELL;
-        prevCtx.strokeStyle = "rgba(180,160,255,0.22)";
+        prevCtx.strokeStyle = "rgba(180,160,255,0.2)";
         prevCtx.strokeRect(0, y0, prevW, CELL);
-        prevCtx.strokeStyle = "rgba(74,222,128,0.34)";
+        prevCtx.strokeStyle = "rgba(74,222,128,0.3)";
         prevCtx.beginPath();
         prevCtx.moveTo(labelW, y0 + TARGET_FOOT_Y);
         prevCtx.lineTo(prevW, y0 + TARGET_FOOT_Y);
         prevCtx.stroke();
-        // Crown height guide line!
-        prevCtx.strokeStyle = "rgba(250,204,21,0.28)";
-        prevCtx.beginPath();
-        prevCtx.moveTo(labelW, y0 + TARGET_FOOT_Y - nativeRef.bodyH);
-        prevCtx.lineTo(prevW, y0 + TARGET_FOOT_Y - nativeRef.bodyH);
-        prevCtx.stroke();
         prevCtx.fillStyle = "#e9d5ff";
         prevCtx.font = "13px monospace";
         prevCtx.fillText(pr.label, 10, y0 + 60);
-        pr.frames.slice(0, COLS).forEach((fr, fi) => {
-          prevCtx.drawImage(fr, labelW + fi * CELL, y0);
-        });
+        pr.frames.slice(0, COLS).forEach((fr, fi) => prevCtx.drawImage(fr, labelW + fi * CELL, y0));
       });
 
-      // Build 4x ZOOMED scale-alignment QA sheet WITH green ground line & gold head-crown line!
-      const zScale = 4;
-      const cropSz = 78;
-      const cropX = Math.round((CELL - cropSz) / 2);
-      const cropY = TARGET_FOOT_Y - cropSz + 8;
+      // Build 3x ZOOMED QA showcase of ALL key poses side-by-side!
+      const z = 3, cropSz = 84, cropX = 14, cropY = 16;
       const qaItems = [
-        { lbl: "NATIVE idle", fr: finalAnims.idle.south[0] },
-        { lbl: "EMOTE f2", fr: finalAnims.idle_emote.south[2] },
-        { lbl: "EMOTE f4", fr: finalAnims.idle_emote.south[4] },
-        { lbl: "RUN east", fr: finalAnims.running.east[0] },
-        { lbl: "RUN west", fr: finalAnims.running.west[0] },
-        { lbl: "CAST south", fr: finalAnims.star_cast.south[Math.min(2, finalAnims.star_cast.south.length - 1)] },
-        { lbl: "HURT f1", fr: finalAnims.hurt.south[1] },
-        { lbl: "DEATH f1", fr: finalAnims.death.south[1] },
+        { lbl: "idle S", fr: finalAnims.idle.south[0] },
+        { lbl: "emote S f3", fr: finalAnims.idle_emote.south[3] },
+        { lbl: "emote S f4", fr: finalAnims.idle_emote.south[4] },
+        { lbl: "run E f2", fr: finalAnims.running.east[2] },
+        { lbl: "run W f2", fr: finalAnims.running.west[2] },
+        { lbl: "cast S f4", fr: finalAnims.star_cast.south[4] },
+        { lbl: "cast SE f4", fr: finalAnims.star_cast["south-east"][4] },
+        { lbl: "cast E f4", fr: finalAnims.star_cast.east[4] },
+        { lbl: "cast SW f4", fr: finalAnims.star_cast["south-west"][4] },
+        { lbl: "cast N f4", fr: finalAnims.star_cast.north[4] },
+        { lbl: "hurt S f1", fr: finalAnims.hurt.south[1] },
+        { lbl: "death S f1+f3", fr: finalAnims.death.south[1] },
       ];
-      const cellDraw = cropSz * zScale;
-      const qaCols = 4;
-      const qaRows = 2;
-      const { c: qaCanvas, ctx: qaCtx } = makeCanvas(qaCols * cellDraw, 36 + qaRows * (cellDraw + 24));
-      qaCtx.fillStyle = "#1c182f";
+      const cellD = cropSz * z;
+      const qaCols = 4, qaRows = 3;
+      const { c: qaCanvas, ctx: qaCtx } = makeCanvas(qaCols * cellD, 34 + qaRows * (cellD + 22));
+      qaCtx.fillStyle = "#1a162b";
       qaCtx.fillRect(0, 0, qaCanvas.width, qaCanvas.height);
       qaCtx.fillStyle = "#fde047";
-      qaCtx.font = "bold 18px monospace";
-      qaCtx.fillText(`${cfg.name} — 4x ALIGNMENT & SHARPNESS QA (Green=Foot, Gold=Crown)`, 14, 24);
-      const footGuideInCrop = (TARGET_FOOT_Y - cropY) * zScale;
-      const crownGuideInCrop = (TARGET_FOOT_Y - nativeRef.bodyH - cropY) * zScale;
-      const cxGuideInCrop = (TARGET_TORSO_CX - cropX) * zScale;
+      qaCtx.font = "bold 17px monospace";
+      qaCtx.fillText(`${cfg.name} — 100% NATIVE PIXELLAB CONSISTENCY QA (3x Zoom)`, 12, 23);
       qaItems.forEach((it, idx) => {
-        const col = idx % qaCols;
-        const row = Math.floor(idx / qaCols);
-        const x0 = col * cellDraw;
-        const y0 = 36 + row * (cellDraw + 24);
-        qaCtx.fillStyle = "#241f3b";
-        qaCtx.fillRect(x0 + 4, y0 + 22, cellDraw - 8, cellDraw - 4);
+        const col = idx % qaCols, row = Math.floor(idx / qaCols);
+        const x0 = col * cellD, y0 = 34 + row * (cellD + 22);
+        qaCtx.fillStyle = "#231e39";
+        qaCtx.fillRect(x0 + 3, y0 + 20, cellD - 6, cellD - 3);
         qaCtx.fillStyle = idx === 0 ? "#4ade80" : "#e9d5ff";
-        qaCtx.font = "bold 14px monospace";
-        qaCtx.fillText(it.lbl, x0 + 10, y0 + 16);
-        qaCtx.drawImage(it.fr, cropX, cropY, cropSz, cropSz, x0, y0 + 22, cellDraw, cellDraw);
-        // Alignment guides!
-        qaCtx.strokeStyle = "rgba(74,222,128,0.55)";
-        qaCtx.beginPath(); qaCtx.moveTo(x0 + 4, y0 + 22 + footGuideInCrop); qaCtx.lineTo(x0 + cellDraw - 4, y0 + 22 + footGuideInCrop); qaCtx.stroke();
-        qaCtx.strokeStyle = "rgba(250,204,21,0.55)";
-        qaCtx.beginPath(); qaCtx.moveTo(x0 + 4, y0 + 22 + crownGuideInCrop); qaCtx.lineTo(x0 + cellDraw - 4, y0 + 22 + crownGuideInCrop); qaCtx.stroke();
-        qaCtx.strokeStyle = "rgba(56,189,248,0.35)";
-        qaCtx.beginPath(); qaCtx.moveTo(x0 + cxGuideInCrop, y0 + 22); qaCtx.lineTo(x0 + cxGuideInCrop, y0 + 22 + cellDraw - 4); qaCtx.stroke();
+        qaCtx.font = "bold 13px monospace";
+        qaCtx.fillText(it.lbl, x0 + 8, y0 + 15);
+        qaCtx.drawImage(it.fr, cropX, cropY, cropSz, cropSz, x0, y0 + 20, cellD, cellD);
+        // Ground line guide
+        qaCtx.strokeStyle = "rgba(74,222,128,0.45)";
+        const fy = y0 + 20 + (TARGET_FOOT_Y - cropY) * z;
+        qaCtx.beginPath(); qaCtx.moveTo(x0 + 3, fy); qaCtx.lineTo(x0 + cellD - 3, fy); qaCtx.stroke();
       });
 
       const outMeta = {
@@ -1652,19 +1246,16 @@ async function main() {
           native_body_height: cfg.nativeBodyH,
           rows: rowsMeta,
         },
-        kit_integrated: true,
-        aligned_v4: true,
+        native_consistent_v5: true,
         verified_sequences: verifiedCount,
       };
 
       return {
         pngBase64: outSheet.toDataURL("image/png").split(",")[1],
         previewBase64: prevCanvas.toDataURL("image/png").split(",")[1],
-        zoomQaBase64: qaCanvas.toDataURL("image/png").split(",")[1],
+        qaBase64: qaCanvas.toDataURL("image/png").split(",")[1],
         meta: outMeta,
         verifiedCount,
-        alignQA,
-        paletteSize: heroPalette.length,
         sheetW,
         sheetH,
       };
@@ -1691,25 +1282,21 @@ async function main() {
         }
       } catch (e) {
         if (fs.existsSync(optTmp)) fs.unlinkSync(optTmp);
-        console.warn(`  [opt] skipped palette opt for ${cfg.id}: ${e.message}`);
       }
     }
     fs.writeFileSync(cfg.outJson, JSON.stringify(result.meta, null, 2));
     fs.writeFileSync(cfg.previewOut, Buffer.from(result.previewBase64, "base64"));
-    fs.writeFileSync(cfg.zoomQaOut, Buffer.from(result.zoomQaBase64, "base64"));
+    fs.writeFileSync(cfg.qaCastOut, Buffer.from(result.qaBase64, "base64"));
 
     const kb = (fs.statSync(cfg.outPng).size / 1024).toFixed(1);
     console.log(`  WROTE ${path.relative(PROJECT_ROOT, cfg.outPng)} (${result.sheetW}x${result.sheetH}, ${kb} KB) | ${result.verifiedCount}/56 verified!`);
-    console.log("  ALIGN QA:", result.alignQA);
     summary.push({ id: cfg.id, sequences: result.verifiedCount, kb });
   }
 
   await browser.close();
   const totalSeq = summary.reduce((s, x) => s + x.sequences, 0);
   console.log(`\n=== ALL 3 HEROES COMPLETE: ${totalSeq}/168 directional sequences verified ===`);
-  if (totalSeq !== 168) {
-    throw new Error(`Expected 168 sequences, got ${totalSeq}`);
-  }
+  if (totalSeq !== 168) throw new Error(`Expected 168 sequences, got ${totalSeq}`);
 }
 
 main().catch((err) => {

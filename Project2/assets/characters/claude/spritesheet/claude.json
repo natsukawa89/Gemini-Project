@@ -45,7 +45,7 @@
         "type": "animation",
         "frame_count": 8,
         "animation": "idle",
-        "animation_group_id": "kit-v4-aligned-claude-idle",
+        "animation_group_id": "native-v5-claude-idle",
         "direction": "south"
       },
       {
@@ -53,7 +53,7 @@
         "type": "animation",
         "frame_count": 8,
         "animation": "idle",
-        "animation_group_id": "kit-v4-aligned-claude-idle",
+        "animation_group_id": "native-v5-claude-idle",
         "direction": "south-east"
       },
       {
@@ -61,7 +61,7 @@
         "type": "animation",
         "frame_count": 8,
         "animation": "idle",
-        "animation_group_id": "kit-v4-aligned-claude-idle",
+        "animation_group_id": "native-v5-claude-idle",
         "direction": "east"
       },
       {
@@ -69,7 +69,7 @@
         "type": "animation",
         "frame_count": 8,
         "animation": "idle",
-        "animation_group_id": "kit-v4-aligned-claude-idle",
+        "animation_group_id": "native-v5-claude-idle",
         "direction": "north-east"
       },
       {
@@ -77,7 +77,7 @@
         "type": "animation",
         "frame_count": 8,
         "animation": "idle",
-        "animation_group_id": "kit-v4-aligned-claude-idle",
+        "animation_group_id": "native-v5-claude-idle",
         "direction": "north"
       },
       {
@@ -85,7 +85,7 @@
         "type": "animation",
         "frame_count": 8,
         "animation": "idle",
-        "animation_group_id": "kit-v4-aligned-claude-idle",
+        "animation_group_id": "native-v5-claude-idle",
         "direction": "north-west"
       },
       {
@@ -93,7 +93,7 @@
         "type": "animation",
         "frame_count": 8,
         "animation": "idle",
-        "animation_group_id": "kit-v4-aligned-claude-idle",
+        "animation_group_id": "native-v5-claude-idle",
         "direction": "west"
       },
       {
@@ -101,7 +101,7 @@
         "type": "animation",
         "frame_count": 8,
         "animation": "idle",
-        "animation_group_id": "kit-v4-aligned-claude-idle",
+        "animation_group_id": "native-v5-claude-idle",
         "direction": "south-west"
       },
       {
@@ -109,7 +109,7 @@
         "type": "animation",
         "frame_count": 8,
         "animation": "walking",
-        "animation_group_id": "kit-v4-aligned-claude-walking",
+        "animation_group_id": "native-v5-claude-walking",
         "direction": "south"
       },
       {
@@ -117,7 +117,7 @@
         "type": "animation",
         "frame_count": 8,
         "animation": "walking",
-        "animation_group_id": "kit-v4-aligned-claude-walking",
+        "animation_group_id": "native-v5-claude-walking",
         "direction": "south-east"
       },
       {
@@ -125,7 +125,7 @@
         "type": "animation",
         "frame_count": 8,
         "animation": "walking",
-        "animation_group_id": "kit-v4-aligned-claude-walking",
+        "animation_group_id": "native-v5-claude-walking",
         "direction": "east"
       },
       {
@@ -133,7 +133,7 @@
         "type": "animation",
         "frame_count": 8,
         "animation": "walking",
-        "animation_group_id": "kit-v4-aligned-claude-walking",
+        "animation_group_id": "native-v5-claude-walking",
         "direction": "north-east"
       },
       {
@@ -141,7 +141,7 @@
         "type": "animation",
         "frame_count": 8,
         "animation": "walking",
-        "animation_group_id": "kit-v4-aligned-claude-walking",
+        "animation_group_id": "native-v5-claude-walking",
         "direction": "north"
       },
       {
@@ -149,7 +149,7 @@
         "type": "animation",
         "frame_count": 8,
         "animation": "walking",
-        "animation_group_id": "kit-v4-aligned-claude-walking",
+        "animation_group_id": "native-v5-claude-walking",
         "direction": "north-west"
       },
       {
@@ -157,7 +157,7 @@
         "type": "animation",
         "frame_count": 8,
         "animation": "walking",
-        "animation_group_id": "kit-v4-aligned-claude-walking",
+        "animation_group_id": "native-v5-claude-walking",
         "direction": "west"
       },
       {
@@ -165,7 +165,7 @@
         "type": "animation",
         "frame_count": 8,
         "animation": "walking",
-        "animation_group_id": "kit-v4-aligned-claude-walking",
+        "animation_group_id": "native-v5-claude-walking",
         "direction": "south-west"
       },
       {
@@ -173,7 +173,7 @@
         "type": "animation",
         "frame_count": 8,
         "animation": "running",
-        "animation_group_id": "kit-v4-aligned-claude-running",
+        "animation_group_id": "native-v5-claude-running",
         "direction": "south"
       },
       {
@@ -181,7 +181,7 @@
         "type": "animation",
         "frame_count": 8,
         "animation": "running",
-        "animation_group_id": "kit-v4-aligned-claude-running",
+        "animation_group_id": "native-v5-claude-running",
         "direction": "south-east"
       },
       {
@@ -189,7 +189,7 @@
         "type": "animation",
         "frame_count": 8,
         "animation": "running",
-        "animation_group_id": "kit-v4-aligned-claude-running",
+        "animation_group_id": "native-v5-claude-running",
         "direction": "east"
       },
       {
@@ -197,7 +197,7 @@
         "type": "animation",
         "frame_count": 8,
         "animation": "running",
-        "animation_group_id": "kit-v4-aligned-claude-running",
+        "animation_group_id": "native-v5-claude-running",
         "direction": "north-east"
       },
       {
@@ -205,7 +205,7 @@
         "type": "animation",
         "frame_count": 8,
         "animation": "running",
-        "animation_group_id": "kit-v4-aligned-claude-running",
+        "animation_group_id": "native-v5-claude-running",
         "direction": "north"
       },
       {
@@ -213,7 +213,7 @@
         "type": "animation",
         "frame_count": 8,
         "animation": "running",
-        "animation_group_id": "kit-v4-aligned-claude-running",
+        "animation_group_id": "native-v5-claude-running",
         "direction": "north-west"
       },
       {
@@ -221,7 +221,7 @@
         "type": "animation",
         "frame_count": 8,
         "animation": "running",
-        "animation_group_id": "kit-v4-aligned-claude-running",
+        "animation_group_id": "native-v5-claude-running",
         "direction": "west"
       },
       {
@@ -229,71 +229,71 @@
         "type": "animation",
         "frame_count": 8,
         "animation": "running",
-        "animation_group_id": "kit-v4-aligned-claude-running",
+        "animation_group_id": "native-v5-claude-running",
         "direction": "south-west"
       },
       {
         "row": 25,
         "type": "animation",
-        "frame_count": 4,
+        "frame_count": 8,
         "animation": "star_cast",
-        "animation_group_id": "kit-v4-aligned-claude-star_cast",
+        "animation_group_id": "native-v5-claude-star_cast",
         "direction": "south"
       },
       {
         "row": 26,
         "type": "animation",
-        "frame_count": 4,
+        "frame_count": 8,
         "animation": "star_cast",
-        "animation_group_id": "kit-v4-aligned-claude-star_cast",
+        "animation_group_id": "native-v5-claude-star_cast",
         "direction": "south-east"
       },
       {
         "row": 27,
         "type": "animation",
-        "frame_count": 4,
+        "frame_count": 8,
         "animation": "star_cast",
-        "animation_group_id": "kit-v4-aligned-claude-star_cast",
+        "animation_group_id": "native-v5-claude-star_cast",
         "direction": "east"
       },
       {
         "row": 28,
         "type": "animation",
-        "frame_count": 4,
+        "frame_count": 8,
         "animation": "star_cast",
-        "animation_group_id": "kit-v4-aligned-claude-star_cast",
+        "animation_group_id": "native-v5-claude-star_cast",
         "direction": "north-east"
       },
       {
         "row": 29,
         "type": "animation",
-        "frame_count": 4,
+        "frame_count": 8,
         "animation": "star_cast",
-        "animation_group_id": "kit-v4-aligned-claude-star_cast",
+        "animation_group_id": "native-v5-claude-star_cast",
         "direction": "north"
       },
       {
         "row": 30,
         "type": "animation",
-        "frame_count": 4,
+        "frame_count": 8,
         "animation": "star_cast",
-        "animation_group_id": "kit-v4-aligned-claude-star_cast",
+        "animation_group_id": "native-v5-claude-star_cast",
         "direction": "north-west"
       },
       {
         "row": 31,
         "type": "animation",
-        "frame_count": 4,
+        "frame_count": 8,
         "animation": "star_cast",
-        "animation_group_id": "kit-v4-aligned-claude-star_cast",
+        "animation_group_id": "native-v5-claude-star_cast",
         "direction": "west"
       },
       {
         "row": 32,
         "type": "animation",
-        "frame_count": 4,
+        "frame_count": 8,
         "animation": "star_cast",
-        "animation_group_id": "kit-v4-aligned-claude-star_cast",
+        "animation_group_id": "native-v5-claude-star_cast",
         "direction": "south-west"
       },
       {
@@ -301,7 +301,7 @@
         "type": "animation",
         "frame_count": 8,
         "animation": "idle_emote",
-        "animation_group_id": "kit-v4-aligned-claude-idle_emote",
+        "animation_group_id": "native-v5-claude-idle_emote",
         "direction": "south"
       },
       {
@@ -309,7 +309,7 @@
         "type": "animation",
         "frame_count": 8,
         "animation": "idle_emote",
-        "animation_group_id": "kit-v4-aligned-claude-idle_emote",
+        "animation_group_id": "native-v5-claude-idle_emote",
         "direction": "south-east"
       },
       {
@@ -317,7 +317,7 @@
         "type": "animation",
         "frame_count": 8,
         "animation": "idle_emote",
-        "animation_group_id": "kit-v4-aligned-claude-idle_emote",
+        "animation_group_id": "native-v5-claude-idle_emote",
         "direction": "east"
       },
       {
@@ -325,7 +325,7 @@
         "type": "animation",
         "frame_count": 8,
         "animation": "idle_emote",
-        "animation_group_id": "kit-v4-aligned-claude-idle_emote",
+        "animation_group_id": "native-v5-claude-idle_emote",
         "direction": "north-east"
       },
       {
@@ -333,7 +333,7 @@
         "type": "animation",
         "frame_count": 8,
         "animation": "idle_emote",
-        "animation_group_id": "kit-v4-aligned-claude-idle_emote",
+        "animation_group_id": "native-v5-claude-idle_emote",
         "direction": "north"
       },
       {
@@ -341,7 +341,7 @@
         "type": "animation",
         "frame_count": 8,
         "animation": "idle_emote",
-        "animation_group_id": "kit-v4-aligned-claude-idle_emote",
+        "animation_group_id": "native-v5-claude-idle_emote",
         "direction": "north-west"
       },
       {
@@ -349,7 +349,7 @@
         "type": "animation",
         "frame_count": 8,
         "animation": "idle_emote",
-        "animation_group_id": "kit-v4-aligned-claude-idle_emote",
+        "animation_group_id": "native-v5-claude-idle_emote",
         "direction": "west"
       },
       {
@@ -357,7 +357,7 @@
         "type": "animation",
         "frame_count": 8,
         "animation": "idle_emote",
-        "animation_group_id": "kit-v4-aligned-claude-idle_emote",
+        "animation_group_id": "native-v5-claude-idle_emote",
         "direction": "south-west"
       },
       {
@@ -365,7 +365,7 @@
         "type": "animation",
         "frame_count": 4,
         "animation": "hurt",
-        "animation_group_id": "kit-v4-aligned-claude-hurt",
+        "animation_group_id": "native-v5-claude-hurt",
         "direction": "south"
       },
       {
@@ -373,7 +373,7 @@
         "type": "animation",
         "frame_count": 4,
         "animation": "hurt",
-        "animation_group_id": "kit-v4-aligned-claude-hurt",
+        "animation_group_id": "native-v5-claude-hurt",
         "direction": "south-east"
       },
       {
@@ -381,7 +381,7 @@
         "type": "animation",
         "frame_count": 4,
         "animation": "hurt",
-        "animation_group_id": "kit-v4-aligned-claude-hurt",
+        "animation_group_id": "native-v5-claude-hurt",
         "direction": "east"
       },
       {
@@ -389,7 +389,7 @@
         "type": "animation",
         "frame_count": 4,
         "animation": "hurt",
-        "animation_group_id": "kit-v4-aligned-claude-hurt",
+        "animation_group_id": "native-v5-claude-hurt",
         "direction": "north-east"
       },
       {
@@ -397,7 +397,7 @@
         "type": "animation",
         "frame_count": 4,
         "animation": "hurt",
-        "animation_group_id": "kit-v4-aligned-claude-hurt",
+        "animation_group_id": "native-v5-claude-hurt",
         "direction": "north"
       },
       {
@@ -405,7 +405,7 @@
         "type": "animation",
         "frame_count": 4,
         "animation": "hurt",
-        "animation_group_id": "kit-v4-aligned-claude-hurt",
+        "animation_group_id": "native-v5-claude-hurt",
         "direction": "north-west"
       },
       {
@@ -413,7 +413,7 @@
         "type": "animation",
         "frame_count": 4,
         "animation": "hurt",
-        "animation_group_id": "kit-v4-aligned-claude-hurt",
+        "animation_group_id": "native-v5-claude-hurt",
         "direction": "west"
       },
       {
@@ -421,78 +421,77 @@
         "type": "animation",
         "frame_count": 4,
         "animation": "hurt",
-        "animation_group_id": "kit-v4-aligned-claude-hurt",
+        "animation_group_id": "native-v5-claude-hurt",
         "direction": "south-west"
       },
       {
         "row": 49,
         "type": "animation",
-        "frame_count": 4,
+        "frame_count": 6,
         "animation": "death",
-        "animation_group_id": "kit-v4-aligned-claude-death",
+        "animation_group_id": "native-v5-claude-death",
         "direction": "south"
       },
       {
         "row": 50,
         "type": "animation",
-        "frame_count": 4,
+        "frame_count": 6,
         "animation": "death",
-        "animation_group_id": "kit-v4-aligned-claude-death",
+        "animation_group_id": "native-v5-claude-death",
         "direction": "south-east"
       },
       {
         "row": 51,
         "type": "animation",
-        "frame_count": 4,
+        "frame_count": 6,
         "animation": "death",
-        "animation_group_id": "kit-v4-aligned-claude-death",
+        "animation_group_id": "native-v5-claude-death",
         "direction": "east"
       },
       {
         "row": 52,
         "type": "animation",
-        "frame_count": 4,
+        "frame_count": 6,
         "animation": "death",
-        "animation_group_id": "kit-v4-aligned-claude-death",
+        "animation_group_id": "native-v5-claude-death",
         "direction": "north-east"
       },
       {
         "row": 53,
         "type": "animation",
-        "frame_count": 4,
+        "frame_count": 6,
         "animation": "death",
-        "animation_group_id": "kit-v4-aligned-claude-death",
+        "animation_group_id": "native-v5-claude-death",
         "direction": "north"
       },
       {
         "row": 54,
         "type": "animation",
-        "frame_count": 4,
+        "frame_count": 6,
         "animation": "death",
-        "animation_group_id": "kit-v4-aligned-claude-death",
+        "animation_group_id": "native-v5-claude-death",
         "direction": "north-west"
       },
       {
         "row": 55,
         "type": "animation",
-        "frame_count": 4,
+        "frame_count": 6,
         "animation": "death",
-        "animation_group_id": "kit-v4-aligned-claude-death",
+        "animation_group_id": "native-v5-claude-death",
         "direction": "west"
       },
       {
         "row": 56,
         "type": "animation",
-        "frame_count": 4,
+        "frame_count": 6,
         "animation": "death",
-        "animation_group_id": "kit-v4-aligned-claude-death",
+        "animation_group_id": "native-v5-claude-death",
         "direction": "south-west"
       }
     ]
   },
   "export_version": "1.0",
   "export_date": "2026-11-29T12:14:54.990722+00:00",
-  "kit_integrated": true,
-  "aligned_v4": true,
+  "native_consistent_v5": true,
   "verified_sequences": 56
 }

@@ -2484,9 +2484,8 @@ export function createRoguelikeGame({
       if (player.dashTime > 0) {
         nextAnim = "running";
       } else if (moving) {
-        // Stay continuously in smooth 8-frame walking during normal movement (zero jarring 0.55s mid-stride jump!);
-        // switch seamlessly into running when speed-boosted (>= 6.0) or sprinting!
-        const sprintActive = stats.moveSpeed >= 6.0 || (activeHero.id === "jiqimao" && player.moveRunTimer >= 1.4);
+        // Smooth phase-locked transition from calm walking into wind-swept 8-frame running on steady movement or speed boost!
+        const sprintActive = stats.moveSpeed >= 5.8 || player.moveRunTimer >= 0.85;
         nextAnim = sprintActive ? "running" : "walking";
       } else if (sheet.animations.idle_emote) {
         // Natural non-repetitive emote cadence: wait 4s -> play ONE smooth emote (~1.9s) -> rest 7.5s in calm idle!
