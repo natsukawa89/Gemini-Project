@@ -12,14 +12,14 @@ export function buildStarlightArena(scene, assets) {
   scene.background = new THREE.Color("#17132c");
   scene.fog = new THREE.FogExp2("#1a1533", 0.017);
 
-  // 2. Dave the Diver / Octopath HD-2D warm-vs-cool cinematic dungeon lighting
-  const ambient = new THREE.AmbientLight("#554b82", 0.44);
+  // 2. Dave the Diver / Octopath HD-2D warm-vs-cool cinematic dungeon lighting (60 FPS optimized!)
+  const ambient = new THREE.AmbientLight("#655b99", 0.56);
   scene.add(ambient);
 
-  const hemi = new THREE.HemisphereLight("#d4d0ff", "#342654", 0.92);
+  const hemi = new THREE.HemisphereLight("#dcd8ff", "#3d2d63", 1.08);
   scene.add(hemi);
 
-  const moonKey = new THREE.DirectionalLight("#f4eeff", 1.66);
+  const moonKey = new THREE.DirectionalLight("#f4eeff", 1.72);
   moonKey.position.set(19, 19, 9);
   moonKey.castShadow = true;
   moonKey.shadow.mapSize.set(2048, 2048);
@@ -37,7 +37,7 @@ export function buildStarlightArena(scene, assets) {
   // Moonlight azimuth angle in XZ plane (used to orient alpha-silhouette shadow proxies!)
   const moonAzimuth = Math.atan2(moonKey.position.x, moonKey.position.z);
 
-  const warmFill = new THREE.DirectionalLight("#ffdaab", 0.62);
+  const warmFill = new THREE.DirectionalLight("#ffdaab", 0.76);
   warmFill.position.set(-16, 12, -14);
   scene.add(warmFill);
 
@@ -156,32 +156,22 @@ export function buildStarlightArena(scene, assets) {
       const inwardZ = pz + Math.cos(pa) * 1.1;
       if (i % 4 === 0) {
         const crystal = assets.cloneProp("energyCrystal", 2.5, {
-          tint: "#9f87e8",
-          emissive: "#4c1d95",
-          emissiveIntensity: 0.14,
+          tint: "#a992f0",
+          emissive: "#5b21b6",
+          emissiveIntensity: 0.24,
         });
         crystal.position.set(inwardX, 0, inwardZ);
         crystal.rotation.y = pa * 2;
         scene.add(crystal);
-
-        const cLight = new THREE.PointLight("#a78bfa", 1.85, 11, 1.6);
-        cLight.position.set(inwardX, 1.9, inwardZ);
-        scene.add(cLight);
-        torchLights.push({ light: cLight, base: 1.85, phase: i * 1.3 });
       } else {
         const torch = assets.cloneProp("torchLit", 1.7, {
-          tint: "#bfb6d4",
-          emissive: "#9a3412",
-          emissiveIntensity: 0.08,
+          tint: "#c8bedd",
+          emissive: "#b45309",
+          emissiveIntensity: 0.18,
         });
         torch.position.set(px - Math.sin(pa) * 0.78, 2.1, pz + Math.cos(pa) * 0.78);
         torch.rotation.y = -pa;
         scene.add(torch);
-
-        const tLight = new THREE.PointLight("#ffb35c", 2.15, 12, 1.6);
-        tLight.position.set(inwardX, 2.7, inwardZ);
-        scene.add(tLight);
-        torchLights.push({ light: tLight, base: 2.15, phase: i * 1.7 });
       }
     }
   }
@@ -247,7 +237,11 @@ export function buildStarlightArena(scene, assets) {
     const lantern = assets.cloneProp("fairyLantern", 1.05, {
       tint: "#bfa988",
       emissive: "#92400e",
-      emissiveIntensity: 0.12,
+      emissiveIntensity: 0.14,
+    });
+    // Keep bobbing lanterns out of static shadow map so 3D shadow map only needs to bake once!
+    lantern.traverse((o) => {
+      if (o.isMesh) o.castShadow = false;
     });
     const ly = 3.15;
     const lx = spot.x + (spot.x > 0 ? -1.15 : 1.15);
@@ -256,10 +250,10 @@ export function buildStarlightArena(scene, assets) {
     scene.add(lantern);
     animatedProps.push({ mesh: lantern, baseY: ly, phase: idx * 1.5 });
 
-    const light = new THREE.PointLight("#ffd68a", 2.05, 11.5, 1.6);
+    const light = new THREE.PointLight("#ffd68a", 2.45, 16.5, 1.5);
     light.position.set(lx, ly, lz);
     scene.add(light);
-    torchLights.push({ light, base: 2.05, phase: idx * 2.1 });
+    torchLights.push({ light, base: 2.45, phase: idx * 2.1 });
   });
 
   // 7. Ambient crisp pixel-cross starry fireflies across the dungeon

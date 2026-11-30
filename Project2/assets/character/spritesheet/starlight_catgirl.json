@@ -17,10 +17,10 @@
       "height": 112
     },
     "sheet_size": {
-      "width": 896,
+      "width": 1792,
       "height": 6384
     },
-    "columns": 8,
+    "columns": 16,
     "pivot": "cell-center",
     "foot_y": 92,
     "native_body_height": 58,
@@ -43,455 +43,455 @@
       {
         "row": 1,
         "type": "animation",
-        "frame_count": 8,
+        "frame_count": 16,
         "animation": "idle",
-        "animation_group_id": "native-v5-jiqimao-idle",
+        "animation_group_id": "native-16f-v6-jiqimao-idle",
         "direction": "south"
       },
       {
         "row": 2,
         "type": "animation",
-        "frame_count": 8,
+        "frame_count": 16,
         "animation": "idle",
-        "animation_group_id": "native-v5-jiqimao-idle",
+        "animation_group_id": "native-16f-v6-jiqimao-idle",
         "direction": "south-east"
       },
       {
         "row": 3,
         "type": "animation",
-        "frame_count": 8,
+        "frame_count": 16,
         "animation": "idle",
-        "animation_group_id": "native-v5-jiqimao-idle",
+        "animation_group_id": "native-16f-v6-jiqimao-idle",
         "direction": "east"
       },
       {
         "row": 4,
         "type": "animation",
-        "frame_count": 8,
+        "frame_count": 16,
         "animation": "idle",
-        "animation_group_id": "native-v5-jiqimao-idle",
+        "animation_group_id": "native-16f-v6-jiqimao-idle",
         "direction": "north-east"
       },
       {
         "row": 5,
         "type": "animation",
-        "frame_count": 8,
+        "frame_count": 16,
         "animation": "idle",
-        "animation_group_id": "native-v5-jiqimao-idle",
+        "animation_group_id": "native-16f-v6-jiqimao-idle",
         "direction": "north"
       },
       {
         "row": 6,
         "type": "animation",
-        "frame_count": 8,
+        "frame_count": 16,
         "animation": "idle",
-        "animation_group_id": "native-v5-jiqimao-idle",
+        "animation_group_id": "native-16f-v6-jiqimao-idle",
         "direction": "north-west"
       },
       {
         "row": 7,
         "type": "animation",
-        "frame_count": 8,
+        "frame_count": 16,
         "animation": "idle",
-        "animation_group_id": "native-v5-jiqimao-idle",
+        "animation_group_id": "native-16f-v6-jiqimao-idle",
         "direction": "west"
       },
       {
         "row": 8,
         "type": "animation",
-        "frame_count": 8,
+        "frame_count": 16,
         "animation": "idle",
-        "animation_group_id": "native-v5-jiqimao-idle",
+        "animation_group_id": "native-16f-v6-jiqimao-idle",
         "direction": "south-west"
       },
       {
         "row": 9,
         "type": "animation",
-        "frame_count": 8,
+        "frame_count": 16,
         "animation": "walking",
-        "animation_group_id": "native-v5-jiqimao-walking",
+        "animation_group_id": "native-16f-v6-jiqimao-walking",
         "direction": "south"
       },
       {
         "row": 10,
         "type": "animation",
-        "frame_count": 8,
+        "frame_count": 16,
         "animation": "walking",
-        "animation_group_id": "native-v5-jiqimao-walking",
+        "animation_group_id": "native-16f-v6-jiqimao-walking",
         "direction": "south-east"
       },
       {
         "row": 11,
         "type": "animation",
-        "frame_count": 8,
+        "frame_count": 16,
         "animation": "walking",
-        "animation_group_id": "native-v5-jiqimao-walking",
+        "animation_group_id": "native-16f-v6-jiqimao-walking",
         "direction": "east"
       },
       {
         "row": 12,
         "type": "animation",
-        "frame_count": 8,
+        "frame_count": 16,
         "animation": "walking",
-        "animation_group_id": "native-v5-jiqimao-walking",
+        "animation_group_id": "native-16f-v6-jiqimao-walking",
         "direction": "north-east"
       },
       {
         "row": 13,
         "type": "animation",
-        "frame_count": 8,
+        "frame_count": 16,
         "animation": "walking",
-        "animation_group_id": "native-v5-jiqimao-walking",
+        "animation_group_id": "native-16f-v6-jiqimao-walking",
         "direction": "north"
       },
       {
         "row": 14,
         "type": "animation",
-        "frame_count": 8,
+        "frame_count": 16,
         "animation": "walking",
-        "animation_group_id": "native-v5-jiqimao-walking",
+        "animation_group_id": "native-16f-v6-jiqimao-walking",
         "direction": "north-west"
       },
       {
         "row": 15,
         "type": "animation",
-        "frame_count": 8,
+        "frame_count": 16,
         "animation": "walking",
-        "animation_group_id": "native-v5-jiqimao-walking",
+        "animation_group_id": "native-16f-v6-jiqimao-walking",
         "direction": "west"
       },
       {
         "row": 16,
         "type": "animation",
-        "frame_count": 8,
+        "frame_count": 16,
         "animation": "walking",
-        "animation_group_id": "native-v5-jiqimao-walking",
+        "animation_group_id": "native-16f-v6-jiqimao-walking",
         "direction": "south-west"
       },
       {
         "row": 17,
         "type": "animation",
-        "frame_count": 8,
+        "frame_count": 16,
         "animation": "running",
-        "animation_group_id": "native-v5-jiqimao-running",
+        "animation_group_id": "native-16f-v6-jiqimao-running",
         "direction": "south"
       },
       {
         "row": 18,
         "type": "animation",
-        "frame_count": 8,
+        "frame_count": 16,
         "animation": "running",
-        "animation_group_id": "native-v5-jiqimao-running",
+        "animation_group_id": "native-16f-v6-jiqimao-running",
         "direction": "south-east"
       },
       {
         "row": 19,
         "type": "animation",
-        "frame_count": 8,
+        "frame_count": 16,
         "animation": "running",
-        "animation_group_id": "native-v5-jiqimao-running",
+        "animation_group_id": "native-16f-v6-jiqimao-running",
         "direction": "east"
       },
       {
         "row": 20,
         "type": "animation",
-        "frame_count": 8,
+        "frame_count": 16,
         "animation": "running",
-        "animation_group_id": "native-v5-jiqimao-running",
+        "animation_group_id": "native-16f-v6-jiqimao-running",
         "direction": "north-east"
       },
       {
         "row": 21,
         "type": "animation",
-        "frame_count": 8,
+        "frame_count": 16,
         "animation": "running",
-        "animation_group_id": "native-v5-jiqimao-running",
+        "animation_group_id": "native-16f-v6-jiqimao-running",
         "direction": "north"
       },
       {
         "row": 22,
         "type": "animation",
-        "frame_count": 8,
+        "frame_count": 16,
         "animation": "running",
-        "animation_group_id": "native-v5-jiqimao-running",
+        "animation_group_id": "native-16f-v6-jiqimao-running",
         "direction": "north-west"
       },
       {
         "row": 23,
         "type": "animation",
-        "frame_count": 8,
+        "frame_count": 16,
         "animation": "running",
-        "animation_group_id": "native-v5-jiqimao-running",
+        "animation_group_id": "native-16f-v6-jiqimao-running",
         "direction": "west"
       },
       {
         "row": 24,
         "type": "animation",
-        "frame_count": 8,
+        "frame_count": 16,
         "animation": "running",
-        "animation_group_id": "native-v5-jiqimao-running",
+        "animation_group_id": "native-16f-v6-jiqimao-running",
         "direction": "south-west"
       },
       {
         "row": 25,
         "type": "animation",
-        "frame_count": 8,
+        "frame_count": 16,
         "animation": "star_cast",
-        "animation_group_id": "native-v5-jiqimao-star_cast",
+        "animation_group_id": "native-16f-v6-jiqimao-star_cast",
         "direction": "south"
       },
       {
         "row": 26,
         "type": "animation",
-        "frame_count": 8,
+        "frame_count": 16,
         "animation": "star_cast",
-        "animation_group_id": "native-v5-jiqimao-star_cast",
+        "animation_group_id": "native-16f-v6-jiqimao-star_cast",
         "direction": "south-east"
       },
       {
         "row": 27,
         "type": "animation",
-        "frame_count": 8,
+        "frame_count": 16,
         "animation": "star_cast",
-        "animation_group_id": "native-v5-jiqimao-star_cast",
+        "animation_group_id": "native-16f-v6-jiqimao-star_cast",
         "direction": "east"
       },
       {
         "row": 28,
         "type": "animation",
-        "frame_count": 8,
+        "frame_count": 16,
         "animation": "star_cast",
-        "animation_group_id": "native-v5-jiqimao-star_cast",
+        "animation_group_id": "native-16f-v6-jiqimao-star_cast",
         "direction": "north-east"
       },
       {
         "row": 29,
         "type": "animation",
-        "frame_count": 8,
+        "frame_count": 16,
         "animation": "star_cast",
-        "animation_group_id": "native-v5-jiqimao-star_cast",
+        "animation_group_id": "native-16f-v6-jiqimao-star_cast",
         "direction": "north"
       },
       {
         "row": 30,
         "type": "animation",
-        "frame_count": 8,
+        "frame_count": 16,
         "animation": "star_cast",
-        "animation_group_id": "native-v5-jiqimao-star_cast",
+        "animation_group_id": "native-16f-v6-jiqimao-star_cast",
         "direction": "north-west"
       },
       {
         "row": 31,
         "type": "animation",
-        "frame_count": 8,
+        "frame_count": 16,
         "animation": "star_cast",
-        "animation_group_id": "native-v5-jiqimao-star_cast",
+        "animation_group_id": "native-16f-v6-jiqimao-star_cast",
         "direction": "west"
       },
       {
         "row": 32,
         "type": "animation",
-        "frame_count": 8,
+        "frame_count": 16,
         "animation": "star_cast",
-        "animation_group_id": "native-v5-jiqimao-star_cast",
+        "animation_group_id": "native-16f-v6-jiqimao-star_cast",
         "direction": "south-west"
       },
       {
         "row": 33,
         "type": "animation",
-        "frame_count": 8,
+        "frame_count": 16,
         "animation": "idle_emote",
-        "animation_group_id": "native-v5-jiqimao-idle_emote",
+        "animation_group_id": "native-16f-v6-jiqimao-idle_emote",
         "direction": "south"
       },
       {
         "row": 34,
         "type": "animation",
-        "frame_count": 8,
+        "frame_count": 16,
         "animation": "idle_emote",
-        "animation_group_id": "native-v5-jiqimao-idle_emote",
+        "animation_group_id": "native-16f-v6-jiqimao-idle_emote",
         "direction": "south-east"
       },
       {
         "row": 35,
         "type": "animation",
-        "frame_count": 8,
+        "frame_count": 16,
         "animation": "idle_emote",
-        "animation_group_id": "native-v5-jiqimao-idle_emote",
+        "animation_group_id": "native-16f-v6-jiqimao-idle_emote",
         "direction": "east"
       },
       {
         "row": 36,
         "type": "animation",
-        "frame_count": 8,
+        "frame_count": 16,
         "animation": "idle_emote",
-        "animation_group_id": "native-v5-jiqimao-idle_emote",
+        "animation_group_id": "native-16f-v6-jiqimao-idle_emote",
         "direction": "north-east"
       },
       {
         "row": 37,
         "type": "animation",
-        "frame_count": 8,
+        "frame_count": 16,
         "animation": "idle_emote",
-        "animation_group_id": "native-v5-jiqimao-idle_emote",
+        "animation_group_id": "native-16f-v6-jiqimao-idle_emote",
         "direction": "north"
       },
       {
         "row": 38,
         "type": "animation",
-        "frame_count": 8,
+        "frame_count": 16,
         "animation": "idle_emote",
-        "animation_group_id": "native-v5-jiqimao-idle_emote",
+        "animation_group_id": "native-16f-v6-jiqimao-idle_emote",
         "direction": "north-west"
       },
       {
         "row": 39,
         "type": "animation",
-        "frame_count": 8,
+        "frame_count": 16,
         "animation": "idle_emote",
-        "animation_group_id": "native-v5-jiqimao-idle_emote",
+        "animation_group_id": "native-16f-v6-jiqimao-idle_emote",
         "direction": "west"
       },
       {
         "row": 40,
         "type": "animation",
-        "frame_count": 8,
+        "frame_count": 16,
         "animation": "idle_emote",
-        "animation_group_id": "native-v5-jiqimao-idle_emote",
+        "animation_group_id": "native-16f-v6-jiqimao-idle_emote",
         "direction": "south-west"
       },
       {
         "row": 41,
         "type": "animation",
-        "frame_count": 4,
+        "frame_count": 8,
         "animation": "hurt",
-        "animation_group_id": "native-v5-jiqimao-hurt",
+        "animation_group_id": "native-16f-v6-jiqimao-hurt",
         "direction": "south"
       },
       {
         "row": 42,
         "type": "animation",
-        "frame_count": 4,
+        "frame_count": 8,
         "animation": "hurt",
-        "animation_group_id": "native-v5-jiqimao-hurt",
+        "animation_group_id": "native-16f-v6-jiqimao-hurt",
         "direction": "south-east"
       },
       {
         "row": 43,
         "type": "animation",
-        "frame_count": 4,
+        "frame_count": 8,
         "animation": "hurt",
-        "animation_group_id": "native-v5-jiqimao-hurt",
+        "animation_group_id": "native-16f-v6-jiqimao-hurt",
         "direction": "east"
       },
       {
         "row": 44,
         "type": "animation",
-        "frame_count": 4,
+        "frame_count": 8,
         "animation": "hurt",
-        "animation_group_id": "native-v5-jiqimao-hurt",
+        "animation_group_id": "native-16f-v6-jiqimao-hurt",
         "direction": "north-east"
       },
       {
         "row": 45,
         "type": "animation",
-        "frame_count": 4,
+        "frame_count": 8,
         "animation": "hurt",
-        "animation_group_id": "native-v5-jiqimao-hurt",
+        "animation_group_id": "native-16f-v6-jiqimao-hurt",
         "direction": "north"
       },
       {
         "row": 46,
         "type": "animation",
-        "frame_count": 4,
+        "frame_count": 8,
         "animation": "hurt",
-        "animation_group_id": "native-v5-jiqimao-hurt",
+        "animation_group_id": "native-16f-v6-jiqimao-hurt",
         "direction": "north-west"
       },
       {
         "row": 47,
         "type": "animation",
-        "frame_count": 4,
+        "frame_count": 8,
         "animation": "hurt",
-        "animation_group_id": "native-v5-jiqimao-hurt",
+        "animation_group_id": "native-16f-v6-jiqimao-hurt",
         "direction": "west"
       },
       {
         "row": 48,
         "type": "animation",
-        "frame_count": 4,
+        "frame_count": 8,
         "animation": "hurt",
-        "animation_group_id": "native-v5-jiqimao-hurt",
+        "animation_group_id": "native-16f-v6-jiqimao-hurt",
         "direction": "south-west"
       },
       {
         "row": 49,
         "type": "animation",
-        "frame_count": 6,
+        "frame_count": 16,
         "animation": "death",
-        "animation_group_id": "native-v5-jiqimao-death",
+        "animation_group_id": "native-16f-v6-jiqimao-death",
         "direction": "south"
       },
       {
         "row": 50,
         "type": "animation",
-        "frame_count": 6,
+        "frame_count": 16,
         "animation": "death",
-        "animation_group_id": "native-v5-jiqimao-death",
+        "animation_group_id": "native-16f-v6-jiqimao-death",
         "direction": "south-east"
       },
       {
         "row": 51,
         "type": "animation",
-        "frame_count": 6,
+        "frame_count": 16,
         "animation": "death",
-        "animation_group_id": "native-v5-jiqimao-death",
+        "animation_group_id": "native-16f-v6-jiqimao-death",
         "direction": "east"
       },
       {
         "row": 52,
         "type": "animation",
-        "frame_count": 6,
+        "frame_count": 16,
         "animation": "death",
-        "animation_group_id": "native-v5-jiqimao-death",
+        "animation_group_id": "native-16f-v6-jiqimao-death",
         "direction": "north-east"
       },
       {
         "row": 53,
         "type": "animation",
-        "frame_count": 6,
+        "frame_count": 16,
         "animation": "death",
-        "animation_group_id": "native-v5-jiqimao-death",
+        "animation_group_id": "native-16f-v6-jiqimao-death",
         "direction": "north"
       },
       {
         "row": 54,
         "type": "animation",
-        "frame_count": 6,
+        "frame_count": 16,
         "animation": "death",
-        "animation_group_id": "native-v5-jiqimao-death",
+        "animation_group_id": "native-16f-v6-jiqimao-death",
         "direction": "north-west"
       },
       {
         "row": 55,
         "type": "animation",
-        "frame_count": 6,
+        "frame_count": 16,
         "animation": "death",
-        "animation_group_id": "native-v5-jiqimao-death",
+        "animation_group_id": "native-16f-v6-jiqimao-death",
         "direction": "west"
       },
       {
         "row": 56,
         "type": "animation",
-        "frame_count": 6,
+        "frame_count": 16,
         "animation": "death",
-        "animation_group_id": "native-v5-jiqimao-death",
+        "animation_group_id": "native-16f-v6-jiqimao-death",
         "direction": "south-west"
       }
     ]
   },
   "export_version": "1.0",
   "export_date": "2026-11-29T10:17:47.279717+00:00",
-  "native_consistent_v5": true,
+  "native_consistent_16f": true,
   "verified_sequences": 56
 }

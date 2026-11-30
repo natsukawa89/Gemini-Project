@@ -424,12 +424,12 @@ export function createRoguelikeGame({
   // 100% Pixel-Art VFX Sprite Library (zero smooth rings/octahedrons!)
   const vfx = createPixelVfxLibrary();
 
-  // Gentle high-threshold selective bloom (keeps dungeon bright & pixel art sharp without blowout!)
+  // Gentle high-threshold selective bloom at HALF resolution (4x fewer GPU bloom fragments for rock-solid 60 FPS!)
   const composer = new EffectComposer(renderer);
   composer.setPixelRatio(getTargetPixelRatio());
   composer.addPass(new RenderPass(scene, camera));
   const bloomPass = new UnrealBloomPass(
-    new THREE.Vector2(container.clientWidth, container.clientHeight),
+    new THREE.Vector2(Math.max(1, Math.floor(container.clientWidth * 0.5)), Math.max(1, Math.floor(container.clientHeight * 0.5))),
     0.12,
     0.2,
     1.24
@@ -440,6 +440,14 @@ export function createRoguelikeGame({
   // Build HD-2D Stylized Dungeon Ruins Arena
   const arena = buildStarlightArena(scene, assets);
   const moonAzimuth = arena.moonAzimuth;
+  // All 3D shadow casters are static ruins (2D standees use custom zero-cost silhouette/contact quads!),
+  // so bake the 3D shadow map ONCE instead of re-rendering 2048x2048 shadows 60 times every second!
+  renderer.shadowMap.autoUpdate = false;
+  renderer.shadowMap.needsUpdate = true;
+
+  let adaptiveEcoBloom = false;
+  let smoothedFps = 60;
+  let lowFpsAccum = 0;
 
   function applyShadowQuality() {
     if (!arena.moonKey) return;
@@ -450,12 +458,14 @@ export function createRoguelikeGame({
         arena.moonKey.shadow.map.dispose();
         arena.moonKey.shadow.map = null;
       }
-      renderer.shadowMap.needsUpdate = true;
     }
+    renderer.shadowMap.needsUpdate = true;
   }
 
   function applyQualityMode(nextMode) {
     qualityMode = nextMode === "eco" ? "eco" : "high";
+    adaptiveEcoBloom = false;
+    lowFpsAccum = 0;
     const pr = getTargetPixelRatio();
     renderer.setPixelRatio(pr);
     composer.setPixelRatio(pr);
@@ -466,7 +476,7 @@ export function createRoguelikeGame({
   }
 
   function renderScene() {
-    if (qualityMode === "eco") {
+    if (qualityMode === "eco" || adaptiveEcoBloom) {
       renderer.render(scene, camera);
     } else {
       composer.render();
@@ -673,7 +683,6 @@ export function createRoguelikeGame({
     for (let i = afterimages.length - 1; i >= 0; i--) {
       const ai = afterimages[i];
       entitiesGroup.remove(ai.mesh);
-      ai.mesh.geometry.dispose();
       ai.mat.dispose();
       ai.tex.dispose();
       afterimages.splice(i, 1);
@@ -1007,7 +1016,8 @@ export function createRoguelikeGame({
       depthWrite: false,
       side: THREE.DoubleSide,
     });
-    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(diameter, diameter), mat);
+    const mesh = new THREE.Mesh(unitQuad, mat);
+    mesh.scale.set(diameter, diameter, 1);
     mesh.rotation.x = -Math.PI / 2;
     mesh.rotation.z = Math.random() * Math.PI * 2;
     mesh.position.set(x, 0.065, z);
@@ -1031,7 +1041,8 @@ export function createRoguelikeGame({
       depthWrite: false,
       side: THREE.DoubleSide,
     });
-    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(size, size), mat);
+    const mesh = new THREE.Mesh(unitQuad, mat);
+    mesh.scale.set(size, size, 1);
     mesh.position.set(x, y, z);
     entitiesGroup.add(mesh);
     pixelExplosions.push({ mesh, mat, tex, frames: src.frames, life: 0, dur: 0.42 });
@@ -1081,15 +1092,15 @@ export function createRoguelikeGame({
       depthWrite: false,
       side: THREE.DoubleSide,
     });
-    const geo = new THREE.PlaneGeometry(length, width);
-    const mesh = new THREE.Mesh(geo, mat);
+    const mesh = new THREE.Mesh(unitQuad, mat);
+    mesh.scale.set(length, width, 1);
     const dirX = Math.sin(angle);
     const dirZ = Math.cos(angle);
     mesh.rotation.x = -Math.PI / 2;
     mesh.rotation.z = Math.atan2(-dirZ, dirX);
     mesh.position.set(x + dirX * (length * 0.5), 0.055, z + dirZ * (length * 0.5));
     entitiesGroup.add(mesh);
-    telegraphLines.push({ mesh, mat, geo, life: 0, dur });
+    telegraphLines.push({ mesh, mat, life: 0, dur });
   }
 
   function revealMimic(enemy) {
@@ -1467,7 +1478,7 @@ export function createRoguelikeGame({
     const mx = clamped.x;
     const mz = clamped.z;
     const telegraph = new THREE.Mesh(
-      new THREE.PlaneGeometry(stats.meteorRadius * 2, stats.meteorRadius * 2),
+      unitQuad,
       new THREE.MeshBasicMaterial({
         map: vfx.sealPlayer,
         transparent: true,
@@ -1476,6 +1487,7 @@ export function createRoguelikeGame({
         depthWrite: false,
       })
     );
+    telegraph.scale.set(stats.meteorRadius * 2, stats.meteorRadius * 2, 1);
     telegraph.rotation.x = -Math.PI / 2;
     telegraph.position.set(mx, 0.06, mz);
     entitiesGroup.add(telegraph);
@@ -1672,13 +1684,13 @@ export function createRoguelikeGame({
       depthWrite: false,
       side: THREE.DoubleSide,
     });
-    const geo = new THREE.PlaneGeometry(beamLen, 2.35);
-    const mesh = new THREE.Mesh(geo, mat);
+    const mesh = new THREE.Mesh(unitQuad, mat);
+    mesh.scale.set(beamLen, 2.35, 1);
     mesh.rotation.x = -Math.PI / 2;
     mesh.rotation.z = Math.atan2(-dirZ, dirX);
     mesh.position.set(muzzleX + dirX * (beamLen * 0.5), 0.76, muzzleZ + dirZ * (beamLen * 0.5));
     entitiesGroup.add(mesh);
-    sunBeams.push({ mesh, mat, geo, tex, frames: src.frames, life: 0, dur: 0.34 });
+    sunBeams.push({ mesh, mat, tex, frames: src.frames, life: 0, dur: 0.34 });
 
     // Pierce ALL enemies along the corridor from Claude's side outward (bypasses Warrior shield!)
     for (const e of enemies) {
@@ -1750,7 +1762,7 @@ export function createRoguelikeGame({
   function triggerBossMeteorStrike(tx, tz) {
     const rad = 2.5;
     const telegraph = new THREE.Mesh(
-      new THREE.PlaneGeometry(rad * 2, rad * 2),
+      unitQuad,
       new THREE.MeshBasicMaterial({
         map: vfx.sealBoss,
         transparent: true,
@@ -1759,6 +1771,7 @@ export function createRoguelikeGame({
         depthWrite: false,
       })
     );
+    telegraph.scale.set(rad * 2, rad * 2, 1);
     telegraph.rotation.x = -Math.PI / 2;
     telegraph.position.set(tx, 0.06, tz);
     entitiesGroup.add(telegraph);
@@ -1834,8 +1847,8 @@ export function createRoguelikeGame({
           depthWrite: false,
           side: THREE.DoubleSide,
         });
-        const geo = new THREE.PlaneGeometry(dist, storm ? 0.92 : 0.78);
-        const mesh = new THREE.Mesh(geo, mat);
+        const mesh = new THREE.Mesh(unitQuad, mat);
+        mesh.scale.set(dist, storm ? 0.92 : 0.78, 1);
         mesh.position.copy(mid);
         // Align horizontal plane strip between pA and pB + slightly tilted toward camera for crisp visibility
         const yaw = Math.atan2(diff.x, diff.z);
@@ -1843,7 +1856,7 @@ export function createRoguelikeGame({
         mesh.rotation.y = yaw + Math.PI / 2;
         mesh.rotation.x = -0.52;
         entitiesGroup.add(mesh);
-        strips.push({ mesh, geo, mat, tex });
+        strips.push({ mesh, mat, tex });
       }
       lightningBolts.push({
         strips,
@@ -1880,10 +1893,8 @@ export function createRoguelikeGame({
       depthWrite: false,
       side: THREE.DoubleSide,
     });
-    const m = new THREE.Mesh(
-      new THREE.PlaneGeometry(charScale * activeScaleRatio, charScale * activeScaleRatio),
-      mat
-    );
+    const m = new THREE.Mesh(unitQuad, mat);
+    m.scale.set(charScale * activeScaleRatio, charScale * activeScaleRatio, 1);
     m.position.set(player.x, playerStandee.displayMesh.position.y, player.z);
     m.rotation.copy(playerStandee.displayMesh.rotation);
     entitiesGroup.add(m);
@@ -2010,37 +2021,30 @@ export function createRoguelikeGame({
       if (e.disguiseMesh) disposeChestMesh(e.disguiseMesh);
     }
     for (const w of pixelWaves) {
-      w.mesh.geometry.dispose();
       w.mat.dispose();
       w.tex.dispose();
     }
     for (const ex of pixelExplosions) {
-      ex.mesh.geometry.dispose();
       ex.mat.dispose();
       ex.tex.dispose();
     }
     for (const m of meteors) {
-      m.telegraph.geometry.dispose();
       m.telegraph.material.dispose();
     }
     for (const lb of lightningBolts) {
       for (const s of lb.strips) {
-        s.geo.dispose();
         s.mat.dispose();
         s.tex.dispose();
       }
     }
     for (const sb of sunBeams) {
-      sb.geo.dispose();
       sb.mat.dispose();
       sb.tex.dispose();
     }
     for (const tl of telegraphLines) {
-      tl.geo.dispose();
       tl.mat.dispose();
     }
     for (const ai of afterimages) {
-      ai.mesh.geometry.dispose();
       ai.mat.dispose();
       ai.tex.dispose();
     }
@@ -2204,7 +2208,7 @@ export function createRoguelikeGame({
     camera.updateProjectionMatrix();
     renderer.setSize(w, h);
     composer.setSize(w, h);
-    bloomPass.setSize(w, h);
+    bloomPass.setSize(Math.max(1, Math.floor(w * 0.5)), Math.max(1, Math.floor(h * 0.5)));
   }
   const ro = new ResizeObserver(resize);
   ro.observe(container);
@@ -2251,22 +2255,43 @@ export function createRoguelikeGame({
       return;
     }
     rafId = requestAnimationFrame(tick);
-    const rawDt = Math.max(0, Math.min(0.05, (now - lastT) / 1000));
+    const frameMs = Math.max(1, now - lastT);
+    const rawDt = Math.max(0, Math.min(0.05, frameMs / 1000));
     lastT = now;
     const t = now * 0.001;
+
+    // Track real frame rate & auto-stabilize toward locked 60 FPS on heavier devices!
+    if (frameMs < 250) {
+      const instFps = Math.min(120, 1000 / frameMs);
+      smoothedFps = smoothedFps * 0.9 + instFps * 0.1;
+      if (mode === "playing" && qualityMode === "high" && !adaptiveEcoBloom) {
+        if (smoothedFps < 50) {
+          lowFpsAccum += rawDt;
+          if (lowFpsAccum >= 1.6) {
+            adaptiveEcoBloom = true;
+            const cappedPr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.15 : 1.5);
+            renderer.setPixelRatio(cappedPr);
+            composer.setPixelRatio(cappedPr);
+            resize();
+          }
+        } else {
+          lowFpsAccum = Math.max(0, lowFpsAccum - rawDt * 0.5);
+        }
+      }
+    }
 
     if (mode === "title") {
       arena.updateArena(rawDt, t);
       camYaw = Math.sin(t * 0.22) * 0.45;
       player.dir = angleToDir8(player.facingAngle - camYaw);
       player.idleTimer += rawDt;
-      // Showcase adorable idle_emote ONCE calmly (~1.9s) every ~8s instead of rapid repetitive looping!
+      // Showcase adorable 16-frame idle_emote ONCE calmly (~2.0s) every ~8s!
       const hasEmote = Boolean(sheet.animations.idle_emote);
       const emoteInfo = hasEmote ? sheet.resolveAnim("idle_emote", player.dir) : null;
-      const emoteFps = 4.2;
-      const emoteDur = emoteInfo ? Math.max(1, emoteInfo.frameCount) / emoteFps : 0;
+      const emoteDur = 2.0;
+      const emoteFps = emoteInfo ? Math.max(1, emoteInfo.frameCount) / emoteDur : 8;
       const idleRestDur = 6.0;
-      const cycleDur = idleRestDur + emoteDur;
+      const cycleDur = idleRestDur + (hasEmote ? emoteDur : 0);
       const phaseT = hasEmote && cycleDur > 0 ? player.idleTimer % cycleDur : 0;
       const showEmote = hasEmote && phaseT >= idleRestDur;
       const titleAnim = showEmote ? "idle_emote" : "idle";
@@ -2279,7 +2304,8 @@ export function createRoguelikeGame({
         const localT = phaseT - idleRestDur;
         player.frame = Math.min(emoteInfo.frameCount - 1, Math.floor(localT * emoteFps));
       } else {
-        const titleFps = 5.5;
+        const idleInfo = sheet.resolveAnim("idle", player.dir);
+        const titleFps = Math.max(5.5, idleInfo.frameCount / 1.5);
         player.frameTimer += rawDt;
         if (player.frameTimer >= 1 / titleFps) {
           player.frameTimer -= 1 / titleFps;
@@ -2340,7 +2366,6 @@ export function createRoguelikeGame({
         const wp = w.life / w.dur;
         if (wp >= 1) {
           entitiesGroup.remove(w.mesh);
-          w.mesh.geometry.dispose();
           w.mat.dispose();
           w.tex.dispose();
           pixelWaves.splice(i, 1);
@@ -2488,10 +2513,10 @@ export function createRoguelikeGame({
         const sprintActive = stats.moveSpeed >= 5.8 || player.moveRunTimer >= 0.85;
         nextAnim = sprintActive ? "running" : "walking";
       } else if (sheet.animations.idle_emote) {
-        // Natural non-repetitive emote cadence: wait 4s -> play ONE smooth emote (~1.9s) -> rest 7.5s in calm idle!
+        // Natural non-repetitive 16-frame emote cadence: wait 4s -> play ONE smooth emote (~2.0s) -> rest 7.5s in calm idle!
         const emoteInfo = sheet.resolveAnim("idle_emote", player.dir);
-        const emoteFps = 4.2;
-        const emoteDur = Math.max(1, emoteInfo.frameCount) / emoteFps;
+        const emoteDur = 2.0;
+        const emoteFps = Math.max(1, emoteInfo.frameCount) / emoteDur;
         if (!player.emotePlaying && player.idleTimer >= player.nextEmoteAt) {
           player.emotePlaying = true;
           player.emoteElapsed = 0;
@@ -2512,7 +2537,7 @@ export function createRoguelikeGame({
       }
 
       if (nextAnim === "walking" || nextAnim === "running") {
-        // Phase-locked stride cycle: NEVER resets to frame 0 when turning across 8 dirs or switching walk <-> run!
+        // Phase-locked 16-frame stride cycle (21-26+ sprite fps inside 60 FPS engine!):
         const wasMovingAnim = player.anim === "walking" || player.anim === "running";
         if (!wasMovingAnim) {
           player.stridePhase = 0;
@@ -2530,7 +2555,8 @@ export function createRoguelikeGame({
           player.frame = 0;
           player.frameTimer = 0;
         }
-        const fps = 5.5;
+        const idleInfo = sheet.resolveAnim("idle", player.dir);
+        const fps = Math.max(5.5, idleInfo.frameCount / 1.5);
         player.frameTimer += dt;
         if (player.frameTimer >= 1 / fps) {
           player.frameTimer -= 1 / fps;
@@ -2787,7 +2813,6 @@ export function createRoguelikeGame({
         }
         entitiesGroup.remove(m.telegraph);
         entitiesGroup.remove(m.comet);
-        m.telegraph.geometry.dispose();
         m.telegraph.material.dispose();
         meteors.splice(i, 1);
       }
@@ -3163,7 +3188,6 @@ export function createRoguelikeGame({
       const prog = w.life / w.dur;
       if (prog >= 1) {
         entitiesGroup.remove(w.mesh);
-        w.mesh.geometry.dispose();
         w.mat.dispose();
         w.tex.dispose();
         pixelWaves.splice(i, 1);
@@ -3181,7 +3205,6 @@ export function createRoguelikeGame({
       const prog = ex.life / ex.dur;
       if (prog >= 1) {
         entitiesGroup.remove(ex.mesh);
-        ex.mesh.geometry.dispose();
         ex.mat.dispose();
         ex.tex.dispose();
         pixelExplosions.splice(i, 1);
@@ -3200,7 +3223,6 @@ export function createRoguelikeGame({
       if (prog >= 1) {
         for (const s of lb.strips) {
           entitiesGroup.remove(s.mesh);
-          s.geo.dispose();
           s.mat.dispose();
           s.tex.dispose();
         }
@@ -3221,7 +3243,6 @@ export function createRoguelikeGame({
       const prog = sb.life / sb.dur;
       if (prog >= 1) {
         entitiesGroup.remove(sb.mesh);
-        sb.geo.dispose();
         sb.mat.dispose();
         sb.tex.dispose();
         sunBeams.splice(i, 1);
@@ -3238,7 +3259,6 @@ export function createRoguelikeGame({
       tl.life += dt;
       if (tl.life >= tl.dur) {
         entitiesGroup.remove(tl.mesh);
-        tl.geo.dispose();
         tl.mat.dispose();
         telegraphLines.splice(i, 1);
         continue;
@@ -3252,7 +3272,6 @@ export function createRoguelikeGame({
       ai.life += dt;
       if (ai.life >= ai.dur) {
         entitiesGroup.remove(ai.mesh);
-        ai.mesh.geometry.dispose();
         ai.mat.dispose();
         ai.tex.dispose();
         afterimages.splice(i, 1);
@@ -3264,7 +3283,7 @@ export function createRoguelikeGame({
     renderScene();
 
     hudAccum += dt;
-    if (hudAccum >= 0.065) {
+    if (hudAccum >= 0.08) {
       hudAccum = 0;
       const mins = Math.floor(runTime / 60);
       const secs = Math.floor(runTime % 60);
@@ -3276,6 +3295,7 @@ export function createRoguelikeGame({
         level,
         wave,
         kills,
+        fps: Math.round(smoothedFps),
         timeStr: `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`,
         dashCd: player.dashCd,
         dashMax: stats.dashCooldown,

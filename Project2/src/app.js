@@ -278,8 +278,15 @@ function showBanner(text, kind = "wave") {
   }, 2800);
 }
 
+let lastSkillSig = "";
+let lastFpsText = "";
+const hudSkillsEl = document.getElementById("hud-skills");
+const hudFpsEl = document.getElementById("hud-fps");
+
 function renderSkillIcons(stats, hero = getHeroById(selectedHeroId)) {
-  const el = document.getElementById("hud-skills");
+  const sig = `${hero.id}:${stats.boltLevel}:${stats.orbitLevel}:${stats.evoFrostOrbit ? 1 : 0}:${stats.meteorLevel}:${stats.chainLevel}:${stats.evoThunderstorm ? 1 : 0}:${stats.auraLevel}:${stats.novaLevel}:${stats.stepLevel}:${stats.evoMeteorStep ? 1 : 0}:${stats.critLevel}`;
+  if (sig === lastSkillSig) return;
+  lastSkillSig = sig;
   const list = [
     ["star_bolts", getHeroShortSkillName(hero, "star_bolts", "星弹"), stats.boltLevel, false],
     stats.orbitLevel > 0 ? [stats.evoFrostOrbit ? "evo_frost_orbit" : "orbit_blades", stats.evoFrostOrbit ? "霜环" : "星刃", stats.orbitLevel, stats.evoFrostOrbit] : null,
@@ -290,7 +297,7 @@ function renderSkillIcons(stats, hero = getHeroById(selectedHeroId)) {
     stats.stepLevel > 0 ? [stats.evoMeteorStep ? "evo_meteor_step" : "phantom_step", stats.evoMeteorStep ? "流星步" : getHeroShortSkillName(hero, "phantom_step", "疾风"), stats.stepLevel, stats.evoMeteorStep] : null,
     stats.critLevel > 0 ? ["crit_magnet", getHeroShortSkillName(hero, "crit_magnet", "星瞳"), stats.critLevel, false] : null,
   ].filter(Boolean);
-  el.innerHTML = list
+  hudSkillsEl.innerHTML = list
     .map(
       ([id, name, lv, isEvo]) =>
         `<div class="skill-chip${isEvo ? " is-evo" : ""}"><img src="${getPixelIconUrl(id)}" class="px-img" width="16" height="16" alt="" /> ${name} <span class="lv">${isEvo ? "EVO" : `LV${lv}`}</span></div>`
@@ -337,6 +344,15 @@ function updateHud(d) {
   document.getElementById("hud-wave").textContent = `第 ${d.wave} 波`;
   document.getElementById("hud-time").textContent = d.timeStr;
   document.getElementById("hud-kills").textContent = d.kills;
+  if (hudFpsEl && typeof d.fps === "number") {
+    const fpsVal = Math.max(1, Math.min(120, Math.round(d.fps)));
+    const nextFpsText = `${fpsVal} FPS`;
+    if (nextFpsText !== lastFpsText) {
+      lastFpsText = nextFpsText;
+      hudFpsEl.textContent = nextFpsText;
+      hudFpsEl.style.color = fpsVal >= 55 ? "#4ade80" : fpsVal >= 42 ? "#fde047" : "#fb7185";
+    }
+  }
 
   const dashRatio = d.dashCd > 0 ? d.dashCd / d.dashMax : 0;
   document.getElementById("cd-dash").style.transform = `scaleY(${dashRatio})`;
@@ -492,27 +508,28 @@ function syncInspectorHero(heroId) {
   if (inspector) inspector.updateSheet(sheetsById[heroId]);
 }
 
-// Managed Roster Preview Loop (properly cancelled when leaving title screen / opening inspector / hidden!)
+// Managed 60 FPS Roster Preview Loop (redraws only when a hero's 16-frame sprite advances!)
 let rosterPreviewRaf = 0;
-let lastRosterPreviewTick = 0;
 let rosterSelectedSince = performance.now();
 
-function drawRosterPreviewFrame(now = performance.now()) {
+function drawRosterPreviewFrame(now = performance.now(), force = false) {
   const globalSec = now * 0.001;
   const selSec = Math.max(0, (now - rosterSelectedSince) * 0.001);
   for (const item of heroPreviewCanvases) {
     const s = sheetsById[item.heroId];
     if (!s) continue;
-    // Calm idle breathing (5.5 fps); on the selected hero card, perform ONE unhurried idle_emote (~1.9s)
-    // after 4.5s, then rest 6.5s in calm idle before repeating (never rapid or jarring!)
+    // Ultra-fluid 16-frame idle breathing (~10.7 fps); on the selected hero card, perform ONE calm
+    // 16-frame idle_emote (~2.0s at 8 fps) after 4.5s, then rest 6.5s in calm idle!
     const isSel = item.heroId === selectedHeroId;
     const hasEmote = Boolean(s.animations.idle_emote);
+    const idleInfo = s.resolveAnim("idle", "south");
+    const idleFps = Math.max(5.5, idleInfo.frameCount / 1.5);
     let animName = "idle";
-    let f = Math.floor(globalSec * 5.5);
+    let f = Math.floor(globalSec * idleFps);
     if (isSel && hasEmote) {
       const emoteInfo = s.resolveAnim("idle_emote", "south");
-      const emoteFps = 4.2;
-      const emoteDur = Math.max(1, emoteInfo.frameCount) / emoteFps;
+      const emoteDur = 2.0;
+      const emoteFps = Math.max(1, emoteInfo.frameCount) / emoteDur;
       const firstWait = 4.5;
       const restDur = 6.5;
       if (selSec >= firstWait) {
@@ -525,6 +542,10 @@ function drawRosterPreviewFrame(now = performance.now()) {
     }
     const resolved = s.resolveAnim(animName, "south");
     const frameIdx = animName === "idle_emote" ? f : f % Math.max(1, resolved.frameCount);
+    const frameKey = `${animName}:${resolved.row}:${resolved.startCol + frameIdx}`;
+    if (!force && item.lastFrameKey === frameKey) continue;
+    item.lastFrameKey = frameKey;
+
     const rect = s.getCellRect(resolved.row, resolved.startCol + frameIdx);
     const ctx = item.ctx;
     ctx.clearRect(0, 0, 108, 108);
@@ -547,17 +568,14 @@ function animateRosterPreviews(now) {
     return;
   }
   rosterPreviewRaf = requestAnimationFrame(animateRosterPreviews);
-  if (now - lastRosterPreviewTick < 60) return;
-  lastRosterPreviewTick = now;
   drawRosterPreviewFrame(now);
 }
 
 function startRosterPreviewLoop() {
   if (overlayTitle.hidden || !inspectorModal.hidden || document.hidden) return;
   const now = performance.now();
-  drawRosterPreviewFrame(now);
+  drawRosterPreviewFrame(now, true);
   if (!rosterPreviewRaf) {
-    lastRosterPreviewTick = now;
     rosterPreviewRaf = requestAnimationFrame(animateRosterPreviews);
   }
 }

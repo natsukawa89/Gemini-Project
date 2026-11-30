@@ -2,14 +2,14 @@ import { DIRS_8, DIR_LABELS_ZH, ANIM_LABELS_ZH, REQUIRED_ACTIONS } from "./sprit
 
 export function createInspector2D(root, initialSheet) {
   const DEFAULT_FPS_BY_ANIM = {
-    idle: 6,
-    walking: 10,
-    running: 10,
-    star_cast: 8,
-    idle_emote: 4,
-    hurt: 6,
-    death: 5,
-    rotations: 4,
+    idle: 10,
+    walking: 20,
+    running: 24,
+    star_cast: 22,
+    idle_emote: 8,
+    hurt: 20,
+    death: 15,
+    rotations: 6,
   };
 
   let sheet = initialSheet;
