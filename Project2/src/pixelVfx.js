@@ -515,16 +515,74 @@ function buildPixelTargetSeal(hostile = false) {
 }
 
 /**
- * Crisp 256x256 Pixel-Art Sanctuary Floor Astrolabe (replaces smooth antialiased floor ring!)
+ * Crisp 128x128 Hero Personal Initial Ground Aura Ring (unique color & rune per hero!)
  */
-export function buildPixelAstrolabeTexture() {
+function buildPixelHeroAura(outerCol, midCol, innerCol, starOuter, starMid) {
+  const S = 128;
+  const { c, ctx } = makePixelCanvas(S, S);
+  const h = S / 2;
+  drawPixelCircle(ctx, h, h, 54, outerCol, 2, 0);
+  drawPixelCircle(ctx, h, h, 49, midCol, 1, 2);
+  drawPixelCircle(ctx, h, h, 38, innerCol, 1, 3);
+  // Subtle inscribed diamond rune
+  for (let i = 0; i < 4; i++) {
+    const a1 = (i / 4) * Math.PI * 2;
+    const a2 = (((i + 1) % 4) / 4) * Math.PI * 2;
+    drawPixelLine(ctx, h + Math.cos(a1) * 47, h + Math.sin(a1) * 47, h + Math.cos(a2) * 47, h + Math.sin(a2) * 47, innerCol);
+  }
+  for (let i = 0; i < 4; i++) {
+    const a = (i / 4) * Math.PI * 2 + Math.PI / 4;
+    drawStar4(ctx, h + Math.cos(a) * 52, h + Math.sin(a) * 52, 5, starOuter, starMid, "#ffffff", false);
+  }
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2;
+    ctx.fillStyle = i % 2 === 0 ? starMid : midCol;
+    ctx.fillRect(Math.round(h + Math.cos(a) * 43), Math.round(h + Math.sin(a) * 43), 2, 2);
+  }
+  return toPixelTex(c);
+}
+
+/**
+ * Crisp 256x256 Pixel-Art Sanctuary Floor Astrolabe (themed per hero!)
+ */
+export function buildPixelAstrolabeTexture(theme = "jiqimao") {
+  const palettes = {
+    jiqimao: {
+      outer: "#8b6eff",
+      outerDash: "#c4b5fd",
+      mid: "#f59e0b",
+      inner: "#e879f9",
+      starLine: "#fcd34d",
+      s1a: "#f59e0b", s1b: "#fde047",
+      s2a: "#8b5cf6", s2b: "#e879f9",
+    },
+    dafeiyu: {
+      outer: "#0284c7",
+      outerDash: "#7dd3fc",
+      mid: "#38bdf8",
+      inner: "#bae6fd",
+      starLine: "#7dd3fc",
+      s1a: "#0284c7", s1b: "#38bdf8",
+      s2a: "#0ea5e9", s2b: "#bae6fd",
+    },
+    claude: {
+      outer: "#ea580c",
+      outerDash: "#fdba74",
+      mid: "#f59e0b",
+      inner: "#fde047",
+      starLine: "#fb923c",
+      s1a: "#ea580c", s1b: "#fb923c",
+      s2a: "#d97706", s2b: "#fde047",
+    },
+  };
+  const pal = palettes[theme] || palettes.jiqimao;
   const S = 256;
   const { c, ctx } = makePixelCanvas(S, S);
   const h = S / 2;
-  drawPixelCircle(ctx, h, h, 118, "#8b6eff", 2, 0);
-  drawPixelCircle(ctx, h, h, 112, "#c4b5fd", 1, 2);
-  drawPixelCircle(ctx, h, h, 96, "#f59e0b", 2, 0);
-  drawPixelCircle(ctx, h, h, 60, "#7dd3fc", 1, 2);
+  drawPixelCircle(ctx, h, h, 118, pal.outer, 2, 0);
+  drawPixelCircle(ctx, h, h, 112, pal.outerDash, 1, 2);
+  drawPixelCircle(ctx, h, h, 96, pal.mid, 2, 0);
+  drawPixelCircle(ctx, h, h, 60, pal.inner, 1, 2);
 
   // 8-point pixel celestial star
   for (let i = 0; i < 16; i++) {
@@ -538,7 +596,7 @@ export function buildPixelAstrolabeTexture() {
       h + Math.sin(a1) * r1,
       h + Math.cos(a2) * r2,
       h + Math.sin(a2) * r2,
-      "#fcd34d"
+      pal.starLine
     );
   }
 
@@ -549,8 +607,8 @@ export function buildPixelAstrolabeTexture() {
       h + Math.cos(a) * 105,
       h + Math.sin(a) * 105,
       5,
-      i % 2 === 0 ? "#f59e0b" : "#8b5cf6",
-      i % 2 === 0 ? "#fde047" : "#e879f9",
+      i % 2 === 0 ? pal.s1a : pal.s2a,
+      i % 2 === 0 ? pal.s1b : pal.s2b,
       "#fffbeb",
       false
     );
@@ -596,6 +654,9 @@ export function createPixelVfxLibrary() {
     novaCrimson: buildPixelNovaSheet("#e11d48", "#fb7185", "#fde047"),
     explosionPlayer: buildPixelExplosionSheet(false),
     explosionBoss: buildPixelExplosionSheet(true),
+    heroAuraJiqimao: buildPixelHeroAura("#9333ea", "#e879f9", "#fde047", "#f59e0b", "#fde047"),
+    heroAuraDafeiyu: buildPixelHeroAura("#0284c7", "#38bdf8", "#bae6fd", "#0ea5e9", "#e0f2fe"),
+    heroAuraClaude: buildPixelHeroAura("#ea580c", "#fb923c", "#fde047", "#f59e0b", "#fffbeb"),
     frostAura: buildPixelFrostAura(),
     sealPlayer: buildPixelTargetSeal(false),
     sealBoss: buildPixelTargetSeal(true),

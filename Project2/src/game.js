@@ -7,6 +7,7 @@ import { buildStarlightArena } from "./arena.js";
 import { bakePixelEnemies } from "./pixelBaker.js";
 import { createPixelVfxLibrary } from "./pixelVfx.js";
 import { createInitialStats, rollUpgradeChoices } from "./upgrades.js";
+import { ENEMY_TYPES } from "./enemies.js";
 
 function angleToDir8(relAngle) {
   let a = relAngle % (Math.PI * 2);
@@ -61,143 +62,6 @@ function makePixelContactShadowTex() {
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 }
-
-const ENEMY_TYPES = {
-  minion: {
-    name: "骷髅喽啰",
-    modelKey: "skelMinion",
-    pixelSize: 64,
-    worldHeight: 1.95,
-    bakePadding: 0.72,
-    hp: 36,
-    speed: 2.75,
-    damage: 10,
-    radius: 0.55,
-    xp: 12,
-    knockbackRes: 0.1,
-    walkClip: "Running_A",
-    altWalkClip: "Walking_D_Skeletons",
-    attackClip: "1H_Melee_Attack_Chop",
-    deathClip: "Death_C_Skeletons",
-  },
-  rogue: {
-    name: "暗影盗贼",
-    modelKey: "skelRogue",
-    pixelSize: 64,
-    worldHeight: 1.95,
-    bakePadding: 0.72,
-    hp: 30,
-    speed: 3.65,
-    damage: 12,
-    radius: 0.52,
-    xp: 16,
-    knockbackRes: 0.05,
-    walkClip: "Running_B",
-    altWalkClip: "Running_A",
-    attackClip: "Dualwield_Melee_Attack_Chop",
-    deathClip: "Death_A",
-  },
-  warrior: {
-    name: "重装骷髅",
-    modelKey: "skelWarrior",
-    pixelSize: 64,
-    worldHeight: 2.32,
-    bakePadding: 0.75,
-    hp: 105,
-    speed: 2.05,
-    damage: 18,
-    radius: 0.72,
-    xp: 28,
-    knockbackRes: 0.55,
-    walkClip: "Walking_A",
-    altWalkClip: "Walking_D_Skeletons",
-    attackClip: "2H_Melee_Attack_Chop",
-    deathClip: "Death_B",
-  },
-  mage: {
-    name: "骸骨法师",
-    modelKey: "skelMage",
-    pixelSize: 64,
-    worldHeight: 2.15,
-    bakePadding: 0.75,
-    hp: 62,
-    speed: 2.15,
-    damage: 14,
-    radius: 0.62,
-    xp: 26,
-    ranged: true,
-    attackRange: 9.2,
-    fireInterval: 2.8,
-    knockbackRes: 0.25,
-    walkClip: "Walking_B",
-    altWalkClip: "Walking_A",
-    attackClip: "Spellcast_Shoot",
-    deathClip: "Death_A",
-  },
-  mimic: {
-    name: "贪婪宝箱怪",
-    modelKey: "mimicChest",
-    pixelSize: 64,
-    worldHeight: 1.85,
-    bakePadding: 0.76,
-    hp: 185,
-    speed: 3.1,
-    damage: 20,
-    radius: 0.78,
-    xp: 55,
-    elite: true,
-    dropsChest: true,
-    knockbackRes: 0.45,
-    hopAnim: true,
-    tint: "#ffd8a8",
-  },
-  miniboss_lich: {
-    name: "骸骨大魔导 · 瑟拉",
-    modelKey: "skelMage",
-    pixelSize: 80,
-    worldHeight: 2.95,
-    bakePadding: 0.76,
-    hp: 760,
-    speed: 2.3,
-    damage: 24,
-    radius: 1.0,
-    xp: 160,
-    boss: true,
-    ranged: true,
-    bossPattern: "lich",
-    attackRange: 10.5,
-    fireInterval: 2.2,
-    dropsChest: true,
-    knockbackRes: 0.85,
-    walkClip: "Walking_A",
-    attackClip: "Spellcast_Summon",
-    deathClip: "Death_A",
-    tint: "#e9d5ff",
-    emissive: "#7c3aed",
-    emissiveIntensity: 0.35,
-  },
-  boss_dragon: {
-    name: "星骸巨龙 · 阿斯特拉",
-    modelKey: "crystalDragon",
-    pixelSize: 112,
-    worldHeight: 4.35,
-    bakePadding: 0.68,
-    hp: 1900,
-    speed: 2.9,
-    damage: 30,
-    radius: 1.55,
-    xp: 420,
-    boss: true,
-    bossPattern: "dragon",
-    dropsChest: true,
-    knockbackRes: 0.94,
-    hoverAnim: true,
-    tint: "#bfdbfe",
-    emissive: "#8b5cf6",
-    emissiveIntensity: 0.45,
-    pixelTint: [1.18, 1.2, 1.35],
-  },
-};
 
 /**
  * Create a Dave-the-Diver / Octopath HD-2D Pixel Standee with:
@@ -487,6 +351,61 @@ export function createRoguelikeGame({
   const contactShadowTex = makePixelContactShadowTex();
   const unitQuad = new THREE.PlaneGeometry(1, 1);
 
+  // Zero-GPU-Upload UV-Slice ShaderMaterial (eliminates ALL runtime texture.clone() stutters on Shift Dash & VFX!)
+  const SLICE_VERT = `
+    varying vec2 vUv;
+    uniform vec2 uOffset;
+    uniform vec2 uRepeat;
+    void main() {
+      vUv = uv * uRepeat + uOffset;
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    }
+  `;
+  const SLICE_FRAG = `
+    uniform sampler2D uMap;
+    uniform vec3 uColor;
+    uniform float uOpacity;
+    uniform float uAlphaTest;
+    varying vec2 vUv;
+    void main() {
+      vec4 tex = texture2D(uMap, vUv);
+      if (tex.a < uAlphaTest) discard;
+      gl_FragColor = vec4(tex.rgb * uColor, tex.a * uOpacity);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }
+  `;
+  function makeSpriteSliceMaterial(
+    map,
+    {
+      offsetX = 0,
+      offsetY = 0,
+      repeatX = 1,
+      repeatY = 1,
+      color = "#ffffff",
+      opacity = 1,
+      alphaTest = 0.01,
+      blending = THREE.NormalBlending,
+    } = {}
+  ) {
+    return new THREE.ShaderMaterial({
+      uniforms: {
+        uMap: { value: map },
+        uOffset: { value: new THREE.Vector2(offsetX, offsetY) },
+        uRepeat: { value: new THREE.Vector2(repeatX, repeatY) },
+        uColor: { value: new THREE.Color(color) },
+        uOpacity: { value: opacity },
+        uAlphaTest: { value: alphaTest },
+      },
+      vertexShader: SLICE_VERT,
+      fragmentShader: SLICE_FRAG,
+      transparent: true,
+      depthWrite: false,
+      blending,
+      side: THREE.DoubleSide,
+    });
+  }
+
   const boltMatGold = new THREE.MeshBasicMaterial({
     map: vfx.boltGold,
     color: new THREE.Color(1.06, 1.02, 0.94),
@@ -669,8 +588,29 @@ export function createRoguelikeGame({
   playerStandee.swapTexture(spriteTex, sheet.columns, sheet.totalRows, activeScaleRatio, initFootOffset);
   scene.add(playerStandee.root);
 
-  const playerAuraLight = new THREE.PointLight(activeHero.auraHex || "#c4b5fd", 1.15, 8.5, 1.5);
+  const playerAuraLight = new THREE.PointLight(activeHero.auraHex || "#c4b5fd", 1.55, 9.5, 1.45);
   scene.add(playerAuraLight);
+
+  // Hero-Specific Personal Initial Ground Aura Ring (distinct color per hero from frame 1!)
+  const heroAuraTexById = {
+    jiqimao: vfx.heroAuraJiqimao,
+    dafeiyu: vfx.heroAuraDafeiyu,
+    claude: vfx.heroAuraClaude,
+  };
+  const heroAuraRing = new THREE.Mesh(
+    new THREE.PlaneGeometry(2.7, 2.7),
+    new THREE.MeshBasicMaterial({
+      map: heroAuraTexById[activeHero.id] || vfx.heroAuraJiqimao,
+      transparent: true,
+      opacity: 0.72,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    })
+  );
+  heroAuraRing.rotation.x = -Math.PI / 2;
+  heroAuraRing.position.y = 0.038;
+  scene.add(heroAuraRing);
+  arena.setHeroTheme?.(activeHero.id);
 
   function setCharacter(heroId) {
     const nextHero = roster?.find((h) => h.id === heroId);
@@ -684,7 +624,6 @@ export function createRoguelikeGame({
       const ai = afterimages[i];
       entitiesGroup.remove(ai.mesh);
       ai.mat.dispose();
-      ai.tex.dispose();
       afterimages.splice(i, 1);
     }
     const oldTex = spriteTex;
@@ -692,6 +631,9 @@ export function createRoguelikeGame({
     playerStandee.swapTexture(spriteTex, sheet.columns, sheet.totalRows, activeScaleRatio, footOff);
     if (oldTex) oldTex.dispose();
     playerAuraLight.color.set(activeHero.auraHex || "#c4b5fd");
+    heroAuraRing.material.map = heroAuraTexById[activeHero.id] || vfx.heroAuraJiqimao;
+    heroAuraRing.material.needsUpdate = true;
+    arena.setHeroTheme?.(activeHero.id);
     player.frame = 0;
     resetPlayerIdleEmote(4.0);
     applyPlayerUV(player.casting ? "star_cast" : player.anim, player.dir, 0);
@@ -731,6 +673,7 @@ export function createRoguelikeGame({
   let shakeTime = 0;
   let shakeMag = 0;
   let hitstop = 0;
+  let hitstopCd = 0;
 
   let spawnTimer = 0.5;
   let mimicTimer = 52;
@@ -992,7 +935,33 @@ export function createRoguelikeGame({
     }
   }
 
-  // Crisp 8-Frame Pixel-Art Magic Circle Wave (replaces ugly smooth yellow donut!)
+  // Directional impact sparks flying cleanly along hit knockback vector for crisp hit feel!
+  function spawnHitSparks(x, y, z, dirX, dirZ, count = 5, kindIdx = 0, speedMult = 1.15) {
+    const baseA = Math.atan2(dirZ, dirX);
+    for (let i = 0; i < count; i++) {
+      if (particles.length > 180) break;
+      const mat = particleMats[kindIdx];
+      const m = new THREE.Mesh(unitQuad, mat);
+      const baseScale = 0.3 + Math.random() * 0.16;
+      m.scale.setScalar(baseScale);
+      const spread = (Math.random() - 0.5) * 1.15;
+      const a = baseA + spread;
+      const spd = (2.8 + Math.random() * 3.4) * speedMult;
+      m.position.set(x, y, z);
+      entitiesGroup.add(m);
+      particles.push({
+        mesh: m,
+        baseScale,
+        vx: Math.cos(a) * spd,
+        vy: (1.2 + Math.random() * 2.2) * speedMult,
+        vz: Math.sin(a) * spd,
+        life: 0,
+        maxLife: 0.24 + Math.random() * 0.18,
+      });
+    }
+  }
+
+  // Crisp 8-Frame Pixel-Art Magic Circle Wave (zero texture.clone() GPU upload!)
   function spawnPixelWave(x, z, diameter, palette = "gold", dur = 0.52) {
     const paletteMap = {
       gold: vfx.novaGold,
@@ -1002,19 +971,12 @@ export function createRoguelikeGame({
       crimson: vfx.novaCrimson,
     };
     const src = paletteMap[palette] || vfx.novaGold;
-    const tex = src.texture.clone();
-    tex.needsUpdate = true;
-    tex.repeat.set(1 / src.frames, 1);
-    tex.offset.set(0, 0);
-
-    const mat = new THREE.MeshBasicMaterial({
-      map: tex,
-      color: new THREE.Color("#f8f4ff"),
-      transparent: true,
+    const mat = makeSpriteSliceMaterial(src.texture, {
+      repeatX: 1 / src.frames,
+      repeatY: 1,
+      color: "#f8f4ff",
       opacity: 0.88,
       blending: THREE.AdditiveBlending,
-      depthWrite: false,
-      side: THREE.DoubleSide,
     });
     const mesh = new THREE.Mesh(unitQuad, mat);
     mesh.scale.set(diameter, diameter, 1);
@@ -1022,30 +984,24 @@ export function createRoguelikeGame({
     mesh.rotation.z = Math.random() * Math.PI * 2;
     mesh.position.set(x, 0.065, z);
     entitiesGroup.add(mesh);
-    pixelWaves.push({ mesh, mat, tex, frames: src.frames, life: 0, dur });
+    pixelWaves.push({ mesh, mat, frames: src.frames, life: 0, dur });
   }
 
-  // Crisp 6-Frame Pixel-Art Anime Explosion Billboard!
+  // Crisp 6-Frame Pixel-Art Anime Explosion Billboard (zero texture.clone()!)
   function spawnPixelExplosion(x, y, z, size = 2.6, hostile = false) {
     const src = hostile ? vfx.explosionBoss : vfx.explosionPlayer;
-    const tex = src.texture.clone();
-    tex.needsUpdate = true;
-    tex.repeat.set(1 / src.frames, 1);
-    tex.offset.set(0, 0);
-
-    const mat = new THREE.MeshBasicMaterial({
-      map: tex,
-      color: new THREE.Color("#f5f0ff"),
-      transparent: true,
+    const mat = makeSpriteSliceMaterial(src.texture, {
+      repeatX: 1 / src.frames,
+      repeatY: 1,
+      color: "#f5f0ff",
+      opacity: 1.0,
       alphaTest: 0.15,
-      depthWrite: false,
-      side: THREE.DoubleSide,
     });
     const mesh = new THREE.Mesh(unitQuad, mat);
     mesh.scale.set(size, size, 1);
     mesh.position.set(x, y, z);
     entitiesGroup.add(mesh);
-    pixelExplosions.push({ mesh, mat, tex, frames: src.frames, life: 0, dur: 0.42 });
+    pixelExplosions.push({ mesh, mat, frames: src.frames, life: 0, dur: 0.42 });
   }
 
   function resolveArenaCollisions(x, z, radius) {
@@ -1301,11 +1257,14 @@ export function createRoguelikeGame({
 
     const finalDmg = Math.max(1, Math.round(rawDmg * (isCrit ? stats.critMult : 1)));
     enemy.hp -= finalDmg;
-    enemy.hitFlash = 0.11;
+    enemy.hitFlash = isCrit ? 0.14 : 0.1;
+    enemy.hitCritFlash = isCrit;
+    enemy.hitSquash = Math.max(enemy.hitSquash || 0, isCrit ? 1.0 : 0.72);
 
     const res = 1 - (enemy.cfg.knockbackRes || 0);
-    enemy.vx += knockX * res;
-    enemy.vz += knockZ * res;
+    const knockBoost = isCrit ? 1.28 : 1.08;
+    enemy.vx += knockX * res * knockBoost;
+    enemy.vz += knockZ * res * knockBoost;
 
     audio.playHit(isCrit);
     spawnDamageNumber(
@@ -1315,7 +1274,21 @@ export function createRoguelikeGame({
       isCrit ? `${finalDmg}!` : `${finalDmg}`,
       isCrit ? "crit" : style
     );
-    spawnParticles(enemy.x, enemy.cfg.worldHeight * 0.48, enemy.z, isCrit ? 7 : 3, isCrit ? 0 : 1, isCrit ? 1.15 : 0.85);
+    const sparkKind = isCrit ? 0 : activeHero.id === "dafeiyu" ? 2 : activeHero.id === "claude" ? 0 : 1;
+    const kLen = Math.hypot(knockX, knockZ);
+    if (kLen > 0.2) {
+      spawnHitSparks(enemy.x, enemy.cfg.worldHeight * 0.5, enemy.z, knockX / kLen, knockZ / kLen, isCrit ? 7 : 4, sparkKind, isCrit ? 1.35 : 1.05);
+    } else {
+      spawnParticles(enemy.x, enemy.cfg.worldHeight * 0.48, enemy.z, isCrit ? 7 : 3, sparkKind, isCrit ? 1.2 : 0.9);
+    }
+    if (isCrit) {
+      spawnPixelWave(enemy.x, enemy.z, enemy.cfg.boss ? 2.5 : 1.55, activeHero.novaPalette || "gold", 0.2);
+      addShake(0.11, 0.08);
+      if (hitstopCd <= 0) {
+        hitstop = Math.max(hitstop, 0.022);
+        hitstopCd = 0.22;
+      }
+    }
 
     // Claude exclusive mechanic: consecutive hits charge Solar Gauge -> auto piercing Sun Beam aimed at enemy!
     if (activeHero.id === "claude" && !opts.fromSunBeam && mode === "playing") {
@@ -1361,9 +1334,15 @@ export function createRoguelikeGame({
       enemy.shieldBadge = null;
     }
     kills++;
+    callbacks.onEnemyKill?.(enemy.typeKey);
     audio.playKill();
-    spawnParticles(enemy.x, enemy.cfg.worldHeight * 0.45, enemy.z, enemy.cfg.boss ? 28 : 8, 5, enemy.cfg.boss ? 1.6 : 1.0);
-    spawnParticles(enemy.x, enemy.cfg.worldHeight * 0.55, enemy.z, enemy.cfg.boss ? 18 : 5, 1, 1.1);
+    addShake(enemy.cfg.elite ? 0.22 : 0.09, enemy.cfg.elite ? 0.14 : 0.07);
+    if (enemy.cfg.elite && hitstopCd <= 0) {
+      hitstop = Math.max(hitstop, 0.032);
+      hitstopCd = 0.25;
+    }
+    spawnParticles(enemy.x, enemy.cfg.worldHeight * 0.45, enemy.z, enemy.cfg.boss ? 28 : 9, 5, enemy.cfg.boss ? 1.6 : 1.08);
+    spawnParticles(enemy.x, enemy.cfg.worldHeight * 0.55, enemy.z, enemy.cfg.boss ? 18 : 6, activeHero.id === "dafeiyu" ? 2 : activeHero.id === "claude" ? 0 : 1, 1.15);
 
     if (enemy.cfg.boss) {
       spawnPixelExplosion(enemy.x, enemy.cfg.worldHeight * 0.45, enemy.z, 4.8, false);
@@ -1539,8 +1518,9 @@ export function createRoguelikeGame({
       if (nearEnemy || nearOrb) {
         player.guaranteedCritShots = Math.max(player.guaranteedCritShots, stats.boltCount + 1);
         player.perfectDodgeFlash = 0.55;
-        hitstop = 0.045;
-        audio.playLevelUp();
+        hitstop = 0.028;
+        hitstopCd = 0.25;
+        audio.playSparkle();
         spawnPixelWave(player.x, player.z, 4.4, "gold", 0.42);
         spawnParticles(player.x, 0.9, player.z, 14, 0, 1.3);
         spawnDamageNumber(player.x, 2.2, player.z, "极限闪避·必暴!", "crit");
@@ -1664,7 +1644,7 @@ export function createRoguelikeGame({
     const muzzleX = player.x + dirX * startOff;
     const muzzleZ = player.z + dirZ * startOff;
 
-    audio.playNova();
+    audio.playSunBeam();
     addShake(0.36, 0.24);
     spawnDamageNumber(player.x, 2.25, player.z, "破晓贯光!", "crit");
     spawnPixelWave(muzzleX, muzzleZ, 2.6, "sunburst", 0.32);
@@ -1672,17 +1652,11 @@ export function createRoguelikeGame({
 
     // Animated 4-frame crisp pixel solar beam strip starting right beside Claude -> straight through monster!
     const src = vfx.sunBeam;
-    const tex = src.texture.clone();
-    tex.needsUpdate = true;
-    tex.repeat.set(1 / src.frames, 1);
-    tex.offset.set(0, 0);
-    const mat = new THREE.MeshBasicMaterial({
-      map: tex,
-      transparent: true,
+    const mat = makeSpriteSliceMaterial(src.texture, {
+      repeatX: 1 / src.frames,
+      repeatY: 1,
       opacity: 0.96,
       blending: THREE.AdditiveBlending,
-      depthWrite: false,
-      side: THREE.DoubleSide,
     });
     const mesh = new THREE.Mesh(unitQuad, mat);
     mesh.scale.set(beamLen, 2.35, 1);
@@ -1690,7 +1664,7 @@ export function createRoguelikeGame({
     mesh.rotation.z = Math.atan2(-dirZ, dirX);
     mesh.position.set(muzzleX + dirX * (beamLen * 0.5), 0.76, muzzleZ + dirZ * (beamLen * 0.5));
     entitiesGroup.add(mesh);
-    sunBeams.push({ mesh, mat, tex, frames: src.frames, life: 0, dur: 0.34 });
+    sunBeams.push({ mesh, mat, frames: src.frames, life: 0, dur: 0.34 });
 
     // Pierce ALL enemies along the corridor from Claude's side outward (bypasses Warrior shield!)
     for (const e of enemies) {
@@ -1739,7 +1713,7 @@ export function createRoguelikeGame({
       .sort((a, b) => a.d - b.d);
     if (sorted.length === 0) return;
 
-    audio.playShoot();
+    audio.playShoot(activeHero.boltStyle);
     for (let i = 0; i < stats.boltCount; i++) {
       const target = sorted[i % sorted.length].e;
       const baseAngle = Math.atan2(target.x - player.x, target.z - player.z);
@@ -1835,17 +1809,11 @@ export function createRoguelikeGame({
         const diff = pB.clone().sub(pA);
         const dist = Math.max(0.4, diff.length());
         const mid = pA.clone().add(pB).multiplyScalar(0.5);
-        const tex = src.texture.clone();
-        tex.needsUpdate = true;
-        tex.repeat.set(1 / src.frames, 1);
-        tex.offset.set(0, 0);
-        const mat = new THREE.MeshBasicMaterial({
-          map: tex,
-          transparent: true,
+        const mat = makeSpriteSliceMaterial(src.texture, {
+          repeatX: 1 / src.frames,
+          repeatY: 1,
           opacity: 0.98,
           blending: THREE.AdditiveBlending,
-          depthWrite: false,
-          side: THREE.DoubleSide,
         });
         const mesh = new THREE.Mesh(unitQuad, mat);
         mesh.scale.set(dist, storm ? 0.92 : 0.78, 1);
@@ -1856,7 +1824,7 @@ export function createRoguelikeGame({
         mesh.rotation.y = yaw + Math.PI / 2;
         mesh.rotation.x = -0.52;
         entitiesGroup.add(mesh);
-        strips.push({ mesh, mat, tex });
+        strips.push({ mesh, mat });
       }
       lightningBolts.push({
         strips,
@@ -1881,24 +1849,22 @@ export function createRoguelikeGame({
   }
 
   function spawnAfterimage() {
-    const tex = spriteTex.clone();
-    tex.needsUpdate = true;
-    tex.offset.copy(spriteTex.offset);
-    tex.repeat.copy(spriteTex.repeat);
-    const mat = new THREE.MeshBasicMaterial({
-      map: tex,
-      color: activeHero.themeColor || "#c084fc",
-      transparent: true,
-      opacity: 0.52,
-      depthWrite: false,
-      side: THREE.DoubleSide,
+    // Share ALREADY-UPLOADED GPU spriteTex with UV uniform slice -> 0 MB upload, 0ms Shift stutter!
+    const mat = makeSpriteSliceMaterial(spriteTex, {
+      offsetX: spriteTex.offset.x,
+      offsetY: spriteTex.offset.y,
+      repeatX: spriteTex.repeat.x,
+      repeatY: spriteTex.repeat.y,
+      color: activeHero.dashTint || activeHero.themeColor || "#c084fc",
+      opacity: 0.56,
+      alphaTest: 0.15,
     });
     const m = new THREE.Mesh(unitQuad, mat);
     m.scale.set(charScale * activeScaleRatio, charScale * activeScaleRatio, 1);
     m.position.set(player.x, playerStandee.displayMesh.position.y, player.z);
     m.rotation.copy(playerStandee.displayMesh.rotation);
     entitiesGroup.add(m);
-    afterimages.push({ mesh: m, mat, tex, life: 0, dur: 0.26 });
+    afterimages.push({ mesh: m, mat, life: 0, dur: 0.26 });
   }
 
   // Batch 3 (~5-min Run Pacing) + Batch 2 (Fixed Periodic Endless Boss Respawn)
@@ -2022,11 +1988,9 @@ export function createRoguelikeGame({
     }
     for (const w of pixelWaves) {
       w.mat.dispose();
-      w.tex.dispose();
     }
     for (const ex of pixelExplosions) {
       ex.mat.dispose();
-      ex.tex.dispose();
     }
     for (const m of meteors) {
       m.telegraph.material.dispose();
@@ -2034,19 +1998,16 @@ export function createRoguelikeGame({
     for (const lb of lightningBolts) {
       for (const s of lb.strips) {
         s.mat.dispose();
-        s.tex.dispose();
       }
     }
     for (const sb of sunBeams) {
       sb.mat.dispose();
-      sb.tex.dispose();
     }
     for (const tl of telegraphLines) {
       tl.mat.dispose();
     }
     for (const ai of afterimages) {
       ai.mat.dispose();
-      ai.tex.dispose();
     }
     for (const c of chests) {
       disposeChestMesh(c.mesh);
@@ -2316,6 +2277,9 @@ export function createRoguelikeGame({
       playerStandee.root.position.set(0, 0, 0);
       playerStandee.faceCamera(camYaw, 0);
       playerAuraLight.position.set(0, 3.1, 0);
+      heroAuraRing.position.set(0, 0.038, 0);
+      heroAuraRing.rotation.z = t * 0.55;
+      heroAuraRing.material.opacity = 0.68 + Math.sin(t * 3.2) * 0.1;
       camera.position.set(Math.sin(camYaw) * 10.5, 6.2, Math.cos(camYaw) * 10.5);
       camera.lookAt(0, 0.9, -1.2);
       renderScene();
@@ -2367,11 +2331,10 @@ export function createRoguelikeGame({
         if (wp >= 1) {
           entitiesGroup.remove(w.mesh);
           w.mat.dispose();
-          w.tex.dispose();
           pixelWaves.splice(i, 1);
           continue;
         }
-        w.tex.offset.set(Math.min(w.frames - 1, Math.floor(wp * w.frames)) / w.frames, 0);
+        w.mat.uniforms.uOffset.value.set(Math.min(w.frames - 1, Math.floor(wp * w.frames)) / w.frames, 0);
       }
 
       renderScene();
@@ -2394,6 +2357,7 @@ export function createRoguelikeGame({
     }
 
     const dt = rawDt;
+    if (hitstopCd > 0) hitstopCd = Math.max(0, hitstopCd - dt);
     runTime += dt;
     arena.updateArena(dt, t);
     updateWaveDirector(dt);
@@ -2509,8 +2473,8 @@ export function createRoguelikeGame({
       if (player.dashTime > 0) {
         nextAnim = "running";
       } else if (moving) {
-        // Smooth phase-locked transition from calm walking into wind-swept 8-frame running on steady movement or speed boost!
-        const sprintActive = stats.moveSpeed >= 5.8 || player.moveRunTimer >= 0.85;
+        // Smooth phase-locked transition from calm walking into crisp 16-frame athletic running!
+        const sprintActive = stats.moveSpeed >= 5.6 || player.moveRunTimer >= 0.36;
         nextAnim = sprintActive ? "running" : "walking";
       } else if (sheet.animations.idle_emote) {
         // Natural non-repetitive 16-frame emote cadence: wait 4s -> play ONE smooth emote (~2.0s) -> rest 7.5s in calm idle!
@@ -2570,6 +2534,11 @@ export function createRoguelikeGame({
     playerStandee.root.position.set(player.x, 0, player.z);
     playerStandee.faceCamera(camYaw, castHover);
     playerAuraLight.position.set(player.x, 3.1, player.z);
+    heroAuraRing.position.set(player.x, 0.038, player.z);
+    heroAuraRing.rotation.z = t * (player.dashTime > 0 ? 3.2 : 0.72);
+    const auraPulse = 1 + Math.sin(t * 3.8) * 0.04 + (player.casting ? 0.16 : 0);
+    heroAuraRing.scale.setScalar(auraPulse);
+    heroAuraRing.material.opacity = (player.casting ? 0.92 : 0.68) + Math.sin(t * 3.8) * 0.08;
 
     if (player.hurtFlash > 0) {
       const hurtTint = activeHero.id === "dafeiyu" ? "#bae6fd" : activeHero.id === "claude" ? "#fef08a" : "#f5d0fe";
@@ -2734,8 +2703,9 @@ export function createRoguelikeGame({
               const eFaceZ = Math.cos(e.facingAngle);
               const frontDot = pDirX * eFaceX + pDirZ * eFaceZ;
               if (frontDot < -0.15) {
-                audio.playUI();
-                spawnParticles(p.x, 1.0, p.z, 5, 2, 0.85);
+                audio.playShieldClang();
+                e.hitSquash = Math.max(e.hitSquash || 0, 0.48);
+                spawnHitSparks(p.x, 1.0, p.z, -pDirX, -pDirZ, 6, 2, 1.15);
                 spawnDamageNumber(e.x, e.cfg.worldHeight * 0.95, e.z, "格挡!", "normal");
                 remove = true;
                 break;
@@ -2873,10 +2843,11 @@ export function createRoguelikeGame({
       if (e.hitFlash > 0) {
         e.hitFlash -= dt;
         if (e.hitFlash > 0) {
-          e.standee.displayMat.emissive.set("#f3d8ff");
+          e.standee.displayMat.emissive.set(e.hitCritFlash ? "#fff4b8" : "#f5e2ff");
           e.standee.displayMat.emissiveMap = null;
-          e.standee.displayMat.emissiveIntensity = 0.55;
+          e.standee.displayMat.emissiveIntensity = e.hitCritFlash ? 0.92 : 0.65;
         } else {
+          e.hitCritFlash = false;
           e.standee.displayMat.emissive.set("#ffffff");
           e.standee.displayMat.emissiveMap = e.tex;
           e.standee.displayMat.emissiveIntensity = 0.25;
@@ -2911,10 +2882,17 @@ export function createRoguelikeGame({
       const dz = player.z - e.z;
       const distToPlayer = Math.hypot(dx, dz) || 0.001;
 
+      if (e.hitSquash > 0) {
+        e.hitSquash = Math.max(0, e.hitSquash - dt * 8.5);
+      }
       if (e.spawnPop > 0) {
         e.spawnPop = Math.max(0, e.spawnPop - dt);
         const popScale = 1 - (e.spawnPop / 0.35) * 0.5;
         e.standee.root.scale.set(popScale, popScale, popScale);
+      } else if (e.hitSquash > 0) {
+        // Tactile squash-and-stretch hit punch!
+        const sq = e.hitSquash;
+        e.standee.root.scale.set(1 + sq * 0.22, 1 - sq * 0.14, 1 + sq * 0.12);
       } else {
         e.standee.root.scale.set(1, 1, 1);
       }
@@ -3189,12 +3167,11 @@ export function createRoguelikeGame({
       if (prog >= 1) {
         entitiesGroup.remove(w.mesh);
         w.mat.dispose();
-        w.tex.dispose();
         pixelWaves.splice(i, 1);
         continue;
       }
       const frame = Math.min(w.frames - 1, Math.floor(prog * w.frames));
-      w.tex.offset.set(frame / w.frames, 0);
+      w.mat.uniforms.uOffset.value.set(frame / w.frames, 0);
       w.mesh.rotation.z += dt * 0.5;
     }
 
@@ -3206,12 +3183,11 @@ export function createRoguelikeGame({
       if (prog >= 1) {
         entitiesGroup.remove(ex.mesh);
         ex.mat.dispose();
-        ex.tex.dispose();
         pixelExplosions.splice(i, 1);
         continue;
       }
       const frame = Math.min(ex.frames - 1, Math.floor(prog * ex.frames));
-      ex.tex.offset.set(frame / ex.frames, 0);
+      ex.mat.uniforms.uOffset.value.set(frame / ex.frames, 0);
       ex.mesh.quaternion.copy(camera.quaternion);
     }
 
@@ -3224,15 +3200,14 @@ export function createRoguelikeGame({
         for (const s of lb.strips) {
           entitiesGroup.remove(s.mesh);
           s.mat.dispose();
-          s.tex.dispose();
         }
         lightningBolts.splice(i, 1);
         continue;
       }
       const discreteFrame = (lb.frameOffset + Math.floor(prog * lb.frames * 2)) % lb.frames;
       for (const s of lb.strips) {
-        s.tex.offset.set(discreteFrame / lb.frames, 0);
-        s.mat.opacity = prog > 0.72 ? (1 - prog) / 0.28 : 0.98;
+        s.mat.uniforms.uOffset.value.set(discreteFrame / lb.frames, 0);
+        s.mat.uniforms.uOpacity.value = prog > 0.72 ? (1 - prog) / 0.28 : 0.98;
       }
     }
 
@@ -3244,13 +3219,12 @@ export function createRoguelikeGame({
       if (prog >= 1) {
         entitiesGroup.remove(sb.mesh);
         sb.mat.dispose();
-        sb.tex.dispose();
         sunBeams.splice(i, 1);
         continue;
       }
       const frame = Math.min(sb.frames - 1, Math.floor(prog * sb.frames));
-      sb.tex.offset.set(frame / sb.frames, 0);
-      sb.mat.opacity = prog > 0.65 ? (1 - prog) / 0.35 : 0.98;
+      sb.mat.uniforms.uOffset.value.set(frame / sb.frames, 0);
+      sb.mat.uniforms.uOpacity.value = prog > 0.65 ? (1 - prog) / 0.35 : 0.98;
     }
 
     // Update Enemy/Boss Danger Telegraph Corridors
@@ -3266,18 +3240,17 @@ export function createRoguelikeGame({
       tl.mat.opacity = 0.55 + Math.abs(Math.sin(t * 28)) * 0.4;
     }
 
-    // Update Dash Afterimages
+    // Update Dash Afterimages (zero texture clone / zero GPU upload!)
     for (let i = afterimages.length - 1; i >= 0; i--) {
       const ai = afterimages[i];
       ai.life += dt;
       if (ai.life >= ai.dur) {
         entitiesGroup.remove(ai.mesh);
         ai.mat.dispose();
-        ai.tex.dispose();
         afterimages.splice(i, 1);
         continue;
       }
-      ai.mat.opacity = (1 - ai.life / ai.dur) * 0.52;
+      ai.mat.uniforms.uOpacity.value = (1 - ai.life / ai.dur) * 0.56;
     }
 
     renderScene();
@@ -3348,6 +3321,7 @@ export function createRoguelikeGame({
     },
     getMode: () => mode,
     getHero: () => activeHero,
+    getBakedEnemies: () => bakedEnemies,
     destroy() {
       if (rafId) {
         cancelAnimationFrame(rafId);
@@ -3372,6 +3346,8 @@ export function createRoguelikeGame({
       if (spriteTex) spriteTex.dispose();
       contactShadowTex.dispose();
       unitQuad.dispose();
+      heroAuraRing.geometry.dispose();
+      heroAuraRing.material.dispose();
       frostRing.geometry.dispose();
       frostRing.material.dispose();
       for (const mat of [

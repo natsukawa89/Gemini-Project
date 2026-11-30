@@ -4,6 +4,11 @@ const AUDIO_MANIFEST = {
   bgmCombat: "./assets/audio/vibe/bgm_combat.mp3",
   shoot: "./assets/audio/vibe/sfx_shoot.mp3",
   shootAlt: "./assets/audio/vibe/sfx_shoot_alt.mp3",
+  shootOcean: "./assets/audio/vibe/sfx_shoot_ocean.mp3",
+  shootSun: "./assets/audio/vibe/sfx_shoot_sun.mp3",
+  sunbeam: "./assets/audio/vibe/sfx_sunbeam.mp3",
+  sparkle: "./assets/audio/vibe/sfx_sparkle.mp3",
+  shield: "./assets/audio/vibe/sfx_shield.mp3",
   nova: "./assets/audio/vibe/sfx_nova.mp3",
   hit: "./assets/audio/vibe/sfx_hit.mp3",
   crit: "./assets/audio/vibe/sfx_crit.mp3",
@@ -34,6 +39,8 @@ export function createAudioEngine() {
   const lastPlayed = {};
   let gemCombo = 0;
   let lastGemAt = 0;
+  let hitCombo = 0;
+  let lastHitAt = 0;
   let shootToggle = 0;
 
   function ensureContextSync() {
@@ -247,46 +254,68 @@ export function createAudioEngine() {
     },
     isMuted: () => muted,
 
-    playShoot() {
+    playShoot(style = "starlight") {
       shootToggle ^= 1;
+      if (style === "ocean" && buffers.shootOcean) {
+        playSfx("shootOcean", { volume: 0.3, rate: shootToggle ? 1.05 : 1.16, jitter: 0.08, cooldown: 0.085 });
+        return;
+      }
+      if (style === "sunburst" && buffers.shootSun) {
+        playSfx("shootSun", { volume: 0.28, rate: shootToggle ? 1.0 : 1.1, jitter: 0.07, cooldown: 0.085 });
+        return;
+      }
       playSfx(shootToggle ? "shoot" : "shootAlt", {
-        volume: 0.24,
+        volume: 0.26,
         rate: 1.12,
         jitter: 0.09,
-        cooldown: 0.09,
+        cooldown: 0.085,
       });
     },
     playNova() {
-      playSfx("nova", { volume: 0.72, rate: 1.05, jitter: 0.04, cooldown: 0.25 });
-      playSfx("crit", { volume: 0.42, rate: 1.15, jitter: 0.05, cooldown: 0.2 });
+      playSfx("nova", { volume: 0.74, rate: 1.05, jitter: 0.04, cooldown: 0.25 });
+      playSfx("crit", { volume: 0.45, rate: 1.12, jitter: 0.05, cooldown: 0.2 });
+    },
+    playSunBeam() {
+      playSfx(buffers.sunbeam ? "sunbeam" : "nova", { volume: 0.72, rate: 1.04, jitter: 0.04, cooldown: 0.25 });
+      playSfx("sparkle", { volume: 0.44, rate: 1.15, jitter: 0.05, cooldown: 0.2 });
+    },
+    playSparkle() {
+      playSfx(buffers.sparkle ? "sparkle" : "gem", { volume: 0.56, rate: 1.08, jitter: 0.05, cooldown: 0.14 });
+    },
+    playShieldClang() {
+      playSfx(buffers.shield ? "shield" : "hit", { volume: 0.52, rate: 1.06, jitter: 0.08, cooldown: 0.08 });
     },
     playHit(isCrit = false) {
+      const now = performance.now();
+      hitCombo = now - lastHitAt < 420 ? Math.min(8, hitCombo + 1) : 0;
+      lastHitAt = now;
+      const comboPitch = hitCombo * 0.028;
       playSfx("hit", {
-        volume: isCrit ? 0.36 : 0.22,
-        rate: isCrit ? 1.2 : 0.96,
-        jitter: 0.1,
-        cooldown: 0.055,
+        volume: isCrit ? 0.5 : 0.36,
+        rate: (isCrit ? 1.14 : 0.96) + comboPitch,
+        jitter: 0.08,
+        cooldown: 0.045,
       });
       if (isCrit) {
-        playSfx("crit", { volume: 0.34, rate: 1.25, jitter: 0.08, cooldown: 0.09 });
+        playSfx("crit", { volume: 0.52, rate: 1.08 + comboPitch * 0.6, jitter: 0.07, cooldown: 0.075 });
       }
     },
     playKill() {
-      playSfx("kill", { volume: 0.32, rate: 1.02, jitter: 0.12, cooldown: 0.065 });
+      playSfx("kill", { volume: 0.46, rate: 1.02, jitter: 0.1, cooldown: 0.055 });
     },
     playGem() {
       const now = performance.now();
       gemCombo = now - lastGemAt < 500 ? Math.min(9, gemCombo + 1) : 0;
       lastGemAt = now;
       playSfx("gem", {
-        volume: 0.28,
+        volume: 0.3,
         rate: 1.0 + gemCombo * 0.055,
         jitter: 0.02,
         cooldown: 0.05,
       });
     },
     playDash() {
-      playSfx("dash", { volume: 0.5, rate: 1.1, jitter: 0.08, cooldown: 0.12 });
+      playSfx("dash", { volume: 0.62, rate: 1.06, jitter: 0.07, cooldown: 0.12 });
     },
     playHurt() {
       playSfx("hurt", { volume: 0.65, rate: 0.95, jitter: 0.06, cooldown: 0.15 });

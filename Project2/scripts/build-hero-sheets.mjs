@@ -89,6 +89,13 @@ const HERO_CONFIGS = [
       sleeveDark: "#1c2648",
       sleeveMid: "#304478",
       cuff: "#f4f8ff",
+      stocking: "#eef4ff",
+      stockingShade: "#c4d4ec",
+      shoeDark: "#162040",
+      shoeMid: "#2c4276",
+      skirtDark: "#182448",
+      skirtMid: "#2c4680",
+      skirtTrim: "#f4f8ff",
       tailDark: "#1a2444",
       tailMid: "#364d7e",
       tailHi: "#5b7bb0",
@@ -126,6 +133,13 @@ const HERO_CONFIGS = [
       sleeveDark: "#c4a786",
       sleeveMid: "#efe0c6",
       cuff: "#fff7ea",
+      stocking: "#faf0de",
+      stockingShade: "#d9c2a4",
+      shoeDark: "#3a2216",
+      shoeMid: "#6b422a",
+      skirtDark: "#241612",
+      skirtMid: "#e8d5b8",
+      skirtTrim: "#f59e0b",
       bookCover: "#5c3323",
       bookSpine: "#3d2015",
       bookPage: "#fffbeb",
@@ -694,69 +708,237 @@ async function main() {
         return out;
       }
 
-      // === 3. ULTRA-FLUID 16-FRAME 8-DIRECTIONAL RUNNING (INVERSE-MAPPED, CONTINUOUS SINE WAVE!) ===
+      // === 3. TRUE ATHLETIC 16-FRAME 8-DIRECTIONAL RUNNING (REAL LEG STRIDE, PUMPING ARMS, BILLOWING SKIRT!) ===
+      function drawPixelLimbSeg(ctx, x0, y0, x1, y1, colMain, colShade, thick = 2) {
+        const steps = Math.max(Math.abs(x1 - x0) + Math.abs(y1 - y0), 4);
+        const pts = [];
+        for (let i = 0; i <= steps; i++) {
+          const t = i / steps;
+          pts.push([Math.round(x0 + (x1 - x0) * t), Math.round(y0 + (y1 - y0) * t), t]);
+        }
+        // Crisp 1px dark outline
+        for (const [x, y] of pts) {
+          px(ctx, x - thick, y - thick + 1, P.ink, thick * 2 + 1, thick * 2 - 1);
+          px(ctx, x - thick + 1, y - thick, P.ink, thick * 2 - 1, thick * 2 + 1);
+        }
+        // Solid inner fill
+        for (const [x, y, t] of pts) {
+          px(ctx, x - thick + 1, y - thick + 1, t > 0.55 ? colShade : colMain, thick * 2 - 1, thick * 2 - 1);
+        }
+      }
+
+      function drawRunningLeg(ctx, hipX, hipY, kneeX, kneeY, footX, footY, shoeDirX = 0, isBack = false) {
+        const stCol = isBack ? (P.stockingShade || P.cuff) : (P.stocking || P.cuff);
+        const stShd = P.stockingShade || P.sleeveMid;
+        const shDark = P.shoeDark || P.sleeveDark;
+        const shMid = isBack ? shDark : (P.shoeMid || P.sleeveMid);
+        // Thigh & shin in crisp pixel stockings
+        drawPixelLimbSeg(ctx, hipX, hipY, kneeX, kneeY, stCol, stShd, 2);
+        drawPixelLimbSeg(ctx, kneeX, kneeY, footX, footY, stCol, stShd, 2);
+        // Crisp Mary Jane shoe / ankle boot at foot tip
+        const toeOff = shoeDirX !== 0 ? shoeDirX : 0;
+        const bx = Math.round(footX) - 2 + toeOff;
+        const by = Math.round(footY) - 1;
+        px(ctx, bx - 1, by - 1, P.ink, 7, 5);
+        px(ctx, bx, by, shDark, 5, 3);
+        px(ctx, bx + (shoeDirX < 0 ? 1 : 1), by, shMid, 3, 2);
+        // Crisp white stocking cuff / ankle strap accent
+        px(ctx, Math.round(footX) - 1, by - 1, stCol, 2, 1);
+      }
+
+      function drawBentRunArm(ctx, sx, sy, elbowX, elbowY, handX, handY, isBack = false) {
+        const slMain = isBack ? P.sleeveDark : P.sleeveMid;
+        const slDark = P.sleeveDark;
+        const steps1 = Math.max(Math.abs(elbowX - sx) + Math.abs(elbowY - sy), 4);
+        const steps2 = Math.max(Math.abs(handX - elbowX) + Math.abs(handY - elbowY), 4);
+        const pts = [];
+        for (let i = 0; i <= steps1; i++) {
+          const t = i / steps1;
+          pts.push([Math.round(sx + (elbowX - sx) * t), Math.round(sy + (elbowY - sy) * t), t * 0.5]);
+        }
+        for (let i = 1; i <= steps2; i++) {
+          const t = i / steps2;
+          pts.push([Math.round(elbowX + (handX - elbowX) * t), Math.round(elbowY + (handY - elbowY) * t), 0.5 + t * 0.5]);
+        }
+        for (const [x, y] of pts) {
+          px(ctx, x - 2, y - 1, P.ink, 5, 3);
+          px(ctx, x - 1, y - 2, P.ink, 3, 5);
+        }
+        for (const [x, y, t] of pts) {
+          const col = t > 0.78 ? P.cuff : t > 0.35 ? slMain : slDark;
+          px(ctx, x - 1, y - 1, col, 2, 2);
+        }
+        // Dainty fist/hand
+        px(ctx, handX - 2, handY - 2, P.ink, 4, 4);
+        px(ctx, handX - 1, handY - 1, isBack ? P.skinMid : P.skin, 2, 2);
+      }
+
       function buildNativePixelRun16(walk16Frames, dir) {
         const isEast = dir.includes("east");
         const isWest = dir.includes("west");
-        const isDiag = (isEast || isWest) && (dir.includes("south") || dir.includes("north"));
+        const isSouth = dir.includes("south");
+        const isNorth = dir.includes("north");
+        const isSide = (isEast || isWest) && !isSouth && !isNorth;
+        const isDiag = (isEast || isWest) && (isSouth || isNorth);
         const leanSign = isEast ? 1 : isWest ? -1 : 0;
-        const maxLean = isDiag ? 2.0 : 2.8;
+        const maxLean = isSide ? 4.8 : isDiag ? 3.5 : 0;
         const bodyH = cfg.nativeBodyH;
         const headTop = F.headTopY;
         const waistY = F.waistY;
+        const shoulderBaseY = F.south.shoulderY;
+        const skirtCutY = TARGET_FOOT_Y - 6; // Cleanly cut static narrow walk boots so real running legs shine!
 
         return walk16Frames.map((base, fIdx) => {
           const sData = base.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, CELL, CELL).data;
           const { c: out, ctx: outCtx } = makeCanvas(CELL, CELL);
-          const outImg = outCtx.createImageData(CELL, CELL);
-          const od = outImg.data;
 
           const phase = (fIdx / 16) * Math.PI * 2;
-          // Two smooth athletic bounce arcs per 16-frame stride cycle (one per footstep!)
-          const strideArc = Math.abs(Math.sin(phase)); // 0 at contact (f=0,8), 1 at airborne peak (f=4,12)
-          const by = -Math.round(strideArc * 2.8);
-          const legStretch = 1.0 + strideArc * 0.17;
+          const strideSin = Math.sin(phase); // +1 at f=4 (left stride peak), -1 at f=12 (right stride peak)
+          const airArc = Math.abs(strideSin); // 0 at contact (f=0,8), 1 at airborne flight (f=4,12)
+          // Real athletic run bounce: +1px contact squash -> -3px airborne flight peak!
+          const by = Math.round(1.0 - airArc * 3.8);
+          const frontBackSway = leanSign === 0 ? Math.round(strideSin * 1.4) : 0;
+
+          // Compute exact articulated running leg & pumping arm coordinates for this direction + phase!
+          const hipY = waistY + 6 + by;
+          const shY = shoulderBaseY + by + 1;
+          const shLean = Math.round(leanSign * (isSide ? 3.2 : isDiag ? 2.4 : 0));
+
+          const backLegs = [];
+          const frontLegs = [];
+          const backArms = [];
+          const frontArms = [];
+
+          if (isSide || isDiag) {
+            const xScale = isSide ? 1.0 : 0.78;
+            const yDepth = isDiag ? (isSouth ? 1.5 : -1.5) : 0;
+            // Two alternating legs: leg 0 swings with +strideSin, leg 1 swings with -strideSin
+            const legSpecs = [strideSin, -strideSin].map((sw, idx) => {
+              const fwd = Math.max(0, sw);
+              const bwd = Math.max(0, -sw);
+              const hipX = 56 + leanSign * (idx === 0 ? 1 : -1);
+              const kneeX = Math.round(hipX + leanSign * (sw * 6.5 * xScale + 1.5));
+              const kneeY = Math.round(hipY + 5 - fwd * 2.5 - bwd * 1.2);
+              const footX = Math.round(hipX + leanSign * (sw * 10.5 * xScale - bwd * 2.5 * xScale));
+              const footY = Math.round(TARGET_FOOT_Y - 1 + by * 0.45 - bwd * 7.2 - fwd * 1.6 + (idx === 0 ? yDepth : -yDepth));
+              return { hipX, hipY, kneeX, kneeY, footX, footY, sw, isBack: idx === 1 };
+            });
+            // Depth order: draw rearward/far leg first behind dress, frontward leg closer
+            backLegs.push(legSpecs[1]);
+            frontLegs.push(legSpecs[0]);
+
+            // Pumping bent arms opposite the legs (front arm swings with -strideSin, back arm with +strideSin)
+            const fArmSw = -strideSin;
+            const bArmSw = strideSin;
+            const nearSx = 56 + shLean - leanSign * 1;
+            const nearElX = Math.round(nearSx + leanSign * (fArmSw * 4.5 * xScale - 2.5));
+            const nearElY = Math.round(shY + 7 - Math.abs(fArmSw) * 1.5);
+            const nearHx = Math.round(nearElX + leanSign * (5.2 * xScale + fArmSw * 3.5 * xScale));
+            const nearHy = Math.round(nearElY - 2.5 - Math.max(0, fArmSw) * 3.5);
+            if (!isNorth) {
+              frontArms.push([nearSx, shY, nearElX, nearElY, nearHx, nearHy, false]);
+            } else {
+              // On north-east / north-west, far arm pokes cleanly in front of torso silhouette
+              frontArms.push([nearSx + leanSign * 4, shY, nearElX + leanSign * 4, nearElY, nearHx + leanSign * 4, nearHy, false]);
+            }
+            const farSx = 56 + shLean + leanSign * 5;
+            const farElX = Math.round(farSx + leanSign * (bArmSw * 4.0 * xScale));
+            const farElY = Math.round(shY + 6);
+            const farHx = Math.round(farElX + leanSign * (4.5 * xScale + bArmSw * 3.0 * xScale));
+            const farHy = Math.round(farElY - 2 - Math.max(0, bArmSw) * 3.0);
+            backArms.push([farSx, shY, farElX, farElY, farHx, farHy, true]);
+          } else {
+            // Front (south) & Back (north): unmistakable alternating high-knee sprint + pumping elbows!
+            const leftLift = Math.max(0, strideSin);   // f=1..7: left knee lifts high!
+            const rightLift = Math.max(0, -strideSin); // f=9..15: right knee lifts high!
+            const lHipX = 51 + frontBackSway;
+            const rHipX = 61 + frontBackSway;
+            const lFootY = Math.round(TARGET_FOOT_Y - 1 + (leftLift > 0.15 ? by * 0.4 - leftLift * 7.2 : 0));
+            const rFootY = Math.round(TARGET_FOOT_Y - 1 + (rightLift > 0.15 ? by * 0.4 - rightLift * 7.2 : 0));
+            const lKneeY = Math.round((hipY + lFootY) * 0.5 - leftLift * 1.5);
+            const rKneeY = Math.round((hipY + rFootY) * 0.5 - rightLift * 1.5);
+            // Lifted leg tucks behind when facing north, drives forward when facing south
+            const lSpec = { hipX: lHipX, hipY, kneeX: lHipX - Math.round(leftLift * 1.2), kneeY: lKneeY, footX: lHipX - Math.round(leftLift * 1.5), footY: lFootY, isBack: isNorth && leftLift > 0.2 };
+            const rSpec = { hipX: rHipX, hipY, kneeX: rHipX + Math.round(rightLift * 1.2), kneeY: rKneeY, footX: rHipX + Math.round(rightLift * 1.5), footY: rFootY, isBack: isNorth && rightLift > 0.2 };
+            if (leftLift > rightLift) {
+              backLegs.push(rSpec);
+              frontLegs.push(lSpec);
+            } else {
+              backLegs.push(lSpec);
+              frontLegs.push(rSpec);
+            }
+            // Pumping arms swinging opposite the knees!
+            const lArmLift = rightLift;
+            const rArmLift = leftLift;
+            const lSx = 45 + frontBackSway;
+            const rSx = 67 + frontBackSway;
+            frontArms.push([
+              lSx, shY,
+              Math.round(lSx - 4 - lArmLift * 1.5), Math.round(shY + 6 - lArmLift * 3.5),
+              Math.round(lSx - 2 + (isSouth ? lArmLift * 2 : -lArmLift * 1)), Math.round(shY + 7 - lArmLift * 6.5),
+              false,
+            ]);
+            frontArms.push([
+              rSx, shY,
+              Math.round(rSx + 4 + rArmLift * 1.5), Math.round(shY + 6 - rArmLift * 3.5),
+              Math.round(rSx + 2 + (isSouth ? -rArmLift * 2 : rArmLift * 1)), Math.round(shY + 7 - rArmLift * 6.5),
+              false,
+            ]);
+          }
+
+          // 1. Draw back-layer limbs (behind dress & torso!)
+          for (const arm of backArms) drawBentRunArm(outCtx, ...arm);
+          for (const leg of backLegs) drawRunningLeg(outCtx, leg.hipX, leg.hipY, leg.kneeX, leg.kneeY, leg.footX, leg.footY, leanSign, leg.isBack);
+
+          // 2. Build inverse-mapped native PixelLab body (dynamic forward lean + billowing skirt hem + streaming hair/tail!)
+          const { c: bodyLayer, ctx: bodyCtx } = makeCanvas(CELL, CELL);
+          const outImg = bodyCtx.createImageData(CELL, CELL);
+          const od = outImg.data;
 
           for (let dy = 0; dy < CELL; dy++) {
-            let sy0 = dy - by;
+            const sy0 = dy - by;
             if (sy0 < 0 || sy0 >= CELL) continue;
             const hNorm = Math.max(0, Math.min(1, (TARGET_FOOT_Y - sy0) / bodyH));
-            const leanDx = leanSign !== 0 ? leanSign * Math.pow(hNorm, 1.15) * maxLean : 0;
+            const leanDx = leanSign !== 0
+              ? leanSign * Math.pow(hNorm, 1.1) * (maxLean + airArc * 0.9)
+              : frontBackSway * (0.4 + 0.6 * hNorm);
 
             for (let dx = 0; dx < CELL; dx++) {
               let sx = dx - leanDx;
               let sy = sy0;
 
               if (leanSign !== 0) {
-                const behind = leanSign > 0 ? Math.max(0, 54 - sx) : Math.max(0, sx - 58);
-                if (behind > 0 && sy >= headTop + 12 && sy <= TARGET_FOOT_Y - 5) {
-                  const stretch = Math.min(4.2, behind * 0.21) + strideArc * Math.min(1.0, behind * 0.08);
+                // Stream long hair, whale tail & ribbons dramatically backward in the wind!
+                const behind = leanSign > 0 ? Math.max(0, 55 - sx) : Math.max(0, sx - 57);
+                if (behind > 0 && sy >= headTop + 10 && sy <= skirtCutY) {
+                  const stretch = Math.min(6.2, behind * 0.28) + airArc * Math.min(1.6, behind * 0.1);
                   sx += leanSign * stretch;
-                  sy -= Math.sin(phase + behind * 0.32) * Math.min(1.3, behind * 0.11);
+                  sy -= Math.sin(phase * 2 + behind * 0.3) * Math.min(1.6, behind * 0.13);
                 }
-                if (sy >= TARGET_FOOT_Y - 11 && strideArc > 0.25) {
-                  const relX = sx - 56;
-                  sx = 56 + relX / legStretch;
-                  const isBackFoot = leanSign > 0 ? relX < -2 : relX > 2;
-                  if (isBackFoot) sy += strideArc * 1.8;
+                // Billow & slightly lift skirt hem backward so running stockings & boots pop cleanly!
+                if (sy >= waistY && sy <= skirtCutY) {
+                  const tSk = (sy - waistY) / Math.max(1, skirtCutY - waistY);
+                  sx += leanSign * tSk * (2.6 + airArc * 2.2);
+                  sy += tSk * (2.2 + airArc * 1.4); // inverse +sy lifts the hem upward on screen!
                 }
               } else {
+                // Front/Back view: lively billowing hair/skirt flare + alternating hip swing
                 const sideDist = Math.abs(sx - 56);
-                if (sy >= headTop + 14 && sy <= waistY + 6 && sideDist > 9) {
-                  const flare = strideArc * 1.6;
-                  const extra = Math.min(flare, (sideDist - 9) * 0.35);
-                  sx += sx < 56 ? extra : -extra;
+                if (sy >= headTop + 14 && sy <= skirtCutY && sideDist > 8) {
+                  const flare = (1.2 + airArc * 2.0) * Math.min(1, (sideDist - 8) / 8);
+                  sx += sx < 56 ? flare : -flare;
                 }
-                if (sy >= TARGET_FOOT_Y - 11) {
-                  const liftLeft = fIdx >= 1 && fIdx <= 6 && sx < 56;
-                  const liftRight = fIdx >= 9 && fIdx <= 14 && sx >= 56;
-                  if (liftLeft || liftRight) sy += strideArc * 2.2;
+                if (sy >= waistY && sy <= skirtCutY) {
+                  const tSk = (sy - waistY) / Math.max(1, skirtCutY - waistY);
+                  sx -= strideSin * tSk * 2.2;
+                  sy += tSk * (1.8 + airArc * 1.4); // lift skirt hem slightly to reveal running knees!
                 }
               }
 
               const ix = Math.round(sx);
               const iy = Math.round(sy);
-              if (ix >= 0 && ix < CELL && iy >= 0 && iy < CELL) {
+              // Mask out static narrow walking boots below skirtCutY (replaced by real articulated running legs!)
+              if (ix >= 0 && ix < CELL && iy >= 0 && iy < skirtCutY) {
                 const si = (iy * CELL + ix) * 4;
                 if (sData[si + 3] >= 128) {
                   const di = (dy * CELL + dx) * 4;
@@ -768,25 +950,38 @@ async function main() {
               }
             }
           }
+          bodyCtx.putImageData(outImg, 0, 0);
 
-          outCtx.putImageData(outImg, 0, 0);
+          // 3. Draw front-driving leg right beneath skirt edge, then composite crisp native body on top (so skirt overlaps thighs naturally!), then front pumping arm!
+          for (const leg of frontLegs) {
+            drawRunningLeg(outCtx, leg.hipX, leg.hipY, leg.kneeX, leg.kneeY, leg.footX, leg.footY, leanSign, false);
+          }
+          outCtx.drawImage(bodyLayer, 0, 0);
+          for (const arm of frontArms) drawBentRunArm(outCtx, ...arm);
 
-          // Smooth 3-frame drifting dust puff on push-off contact beats (f=0..2 and f=8..10)
+          // 4. Crisp 3-frame ground dust puff + subtle anime speed streak on push-off beats (f=0..2 and f=8..10)
           const subBeat = fIdx % 8;
+          const dustCol = cfg.theme === "ocean" ? "#bae6fd" : cfg.theme === "sunburst" ? "#fde68a" : "#e9d5ff";
           if (subBeat <= 2) {
-            const dustCol = cfg.theme === "ocean" ? "#bae6fd" : cfg.theme === "sunburst" ? "#fde68a" : "#e9d5ff";
-            const dxBase = leanSign !== 0 ? 56 - leanSign * (11 + subBeat * 3) : (fIdx < 8 ? 47 : 64);
+            const dxBase = leanSign !== 0 ? 56 - leanSign * (13 + subBeat * 3) : (fIdx < 8 ? 46 : 65);
             const dyBase = TARGET_FOOT_Y - 2 - subBeat;
             if (subBeat === 0) {
-              px(outCtx, dxBase - 1, dyBase - 1, P.ink, 4, 3);
-              px(outCtx, dxBase, dyBase, dustCol, 2, 1);
-              px(outCtx, dxBase, dyBase - 1, "#ffffff", 1, 1);
+              px(outCtx, dxBase - 1, dyBase - 1, P.ink, 5, 3);
+              px(outCtx, dxBase, dyBase, dustCol, 3, 1);
+              px(outCtx, dxBase, dyBase - 1, "#ffffff", 2, 1);
             } else if (subBeat === 1) {
               px(outCtx, dxBase, dyBase, dustCol, 2, 1);
               px(outCtx, dxBase - leanSign * 2, dyBase - 1, "#ffffff", 1, 1);
             } else {
               px(outCtx, dxBase - leanSign, dyBase - 1, dustCol, 1, 1);
             }
+          }
+          // Subtle crisp anime wind line trailing behind during airborne peak (f=3..5, 11..13)
+          if (leanSign !== 0 && airArc > 0.72) {
+            const wx = 56 - leanSign * (22 + Math.round(airArc * 4));
+            const wy = waistY - 4 + (fIdx < 8 ? 0 : 4);
+            px(outCtx, wx, wy, dustCol, 5, 1);
+            px(outCtx, wx + leanSign * 2, wy + 5, "#ffffff", 3, 1);
           }
 
           return out;
@@ -1045,28 +1240,136 @@ async function main() {
               }
             }
           } else if (cfg.id === "dafeiyu") {
-            // 16f silky ocean bubble drift + happy smiling tail play!
-            const tailSide = isWest ? -1 : 1;
-            if (f >= 2 && f <= 13) {
-              const p = (f - 2) / 11;
-              const rise1 = Math.round(p * 26);
-              const sway1 = Math.round(Math.sin(p * Math.PI * 2) * 2);
-              drawPixelBubble(ctx, 56 + tailSide * 19 + sway1, 70 - rise1, p > 0.25 && p < 0.8 ? 2 : 1, P.vfxMid, P.vfxCore);
-              if (f >= 5 && f <= 12) {
-                const p2 = (f - 5) / 7;
-                drawPixelBubble(ctx, 56 + tailSide * 22 - sway1, 60 - Math.round(p2 * 18), 1, P.vfxHi, P.vfxCore);
+            // 16f Graceful Royal-Maid Curtsy Bow: gently lifting both skirt sides with hands & dipping politely!
+            const curtsyCurve = [0, 0.22, 0.50, 0.78, 0.95, 1.0, 1.0, 1.0, 1.0, 1.0, 0.92, 0.74, 0.50, 0.26, 0.10, 0];
+            const k = curtsyCurve[f];
+            const dip = Math.round(k * 2.4); // gentle polite curtsy dip while keeping shoes anchored at footY=92!
+            const isSideDir = (isEast || isWest) && !dir.includes("south") && !isNorth;
+            const flareMax = isSideDir ? 0.20 : (isEast || isWest) ? 0.24 : 0.29;
+
+            if (k > 0.01) {
+              const srcBase = baseFrames[0];
+              const sData = srcBase.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, CELL, CELL).data;
+              const outImg = ctx.createImageData(CELL, CELL);
+              const od = outImg.data;
+              const waistTop = 70;
+              const hemBot = 86;
+
+              for (let dy = 0; dy < CELL; dy++) {
+                for (let dx = 0; dx < CELL; dx++) {
+                  let sx = dx;
+                  let sy = dy;
+
+                  if (dy < waistTop + dip) {
+                    // Upper body & head dip politely downward (zero horizontal face drift so eyes stay 100% crisp!)
+                    sy = dy - dip;
+                  } else if (dy <= hemBot + Math.round(dip * 0.4)) {
+                    // Bell skirt widens gracefully outward & lifts gently upward where both hands pinch the sides!
+                    const tSk = Math.max(0, Math.min(1, (dy - (waistTop + dip)) / Math.max(1, hemBot - waistTop)));
+                    const scaleX = 1.0 + k * flareMax * (0.22 + 0.78 * tSk);
+                    const relX = dx - 56;
+                    sx = 56 + relX / scaleX;
+                    const outerFrac = Math.max(0, Math.min(1, (Math.abs(relX) - 6) / 11));
+                    // Lift outer skirt corners smoothly upward (+sy in inverse map lifts pixel up on canvas!)
+                    sy = dy - dip * (1 - tSk * 0.65) + k * 2.4 * outerFrac * tSk;
+                  } else {
+                    // Dainty curtsy shoes stay grounded at footY=92 with a gentle tucked curtsy ankle step!
+                    const isRightFoot = dx >= 56;
+                    if (isRightFoot && !isSideDir) {
+                      sx = dx + k * 1.5;
+                      sy = dy + k * 0.8;
+                    } else if (isSideDir) {
+                      sx = dx - dirX * k * 1.1;
+                    }
+                  }
+
+                  const ix = Math.round(sx);
+                  const iy = Math.round(sy);
+                  if (ix >= 0 && ix < CELL && iy >= 0 && iy < CELL) {
+                    const si = (iy * CELL + ix) * 4;
+                    if (sData[si + 3] >= 128) {
+                      const di = (dy * CELL + dx) * 4;
+                      od[di] = sData[si];
+                      od[di + 1] = sData[si + 1];
+                      od[di + 2] = sData[si + 2];
+                      od[di + 3] = 255;
+                    }
+                  }
+                }
+              }
+              ctx.putImageData(outImg, 0, 0);
+
+              // Dainty proportional maid forearm & white lace cuff gently pinching the lifted skirt hem!
+              const drawCurtsyHand = (elX, elY, handX, handY) => {
+                const steps = Math.max(Math.abs(handX - elX) + Math.abs(handY - elY), 6);
+                const pts = [];
+                for (let i = 0; i <= steps; i++) {
+                  const t = i / steps;
+                  const x = Math.round(elX + (handX - elX) * t);
+                  const y = Math.round(elY + (handY - elY) * t);
+                  pts.push([x, y, t]);
+                }
+                for (const [x, y] of pts) {
+                  px(ctx, x - 2, y - 1, P.ink, 5, 3);
+                  px(ctx, x - 1, y - 2, P.ink, 3, 5);
+                }
+                for (const [x, y, t] of pts) {
+                  const col = t > 0.55 ? P.cuff : t > 0.25 ? P.sleeveMid : P.sleeveDark;
+                  px(ctx, x - 1, y - 1, col, 2, 2);
+                }
+                // Dainty pinched hand gently holding the lifted skirt ruffle!
+                px(ctx, handX - 2, handY - 2, P.ink, 4, 4);
+                px(ctx, handX - 1, handY - 1, P.skin, 2, 2);
+                // Crisp lifted navy & white-lace skirt pinch fold tucked right beneath fingertips!
+                const outward = handX < 56 ? -1 : 1;
+                px(ctx, handX + outward - 1, handY + 1, P.ink, 4, 3);
+                px(ctx, handX + outward, handY + 1, P.skirtMid, 2, 1);
+                px(ctx, handX + outward, handY + 2, P.skirtTrim, 2, 1);
+              };
+
+              const elY = 69 + dip;
+              if (dir === "south" || dir === "north") {
+                const spread = Math.round(k * 3.8);
+                const liftY = Math.round(77 - k * 1.8 + dip * 0.45);
+                const lHx = 42 - spread;
+                const rHx = 70 + spread;
+                drawCurtsyHand(44 - Math.round(spread * 0.3), elY, lHx, liftY);
+                drawCurtsyHand(68 + Math.round(spread * 0.3), elY, rHx, liftY);
+                if (f >= 4 && f <= 11) {
+                  const spBeat = f === 7 || f === 8 ? 2 : 1;
+                  drawPixelStar(ctx, lHx - 3, liftY - 3 - ((f - 4) % 3), spBeat, P.vfxMid, P.vfxHi, P.vfxCore);
+                  drawPixelStar(ctx, rHx + 3, liftY - 3 - ((f - 4 + 1) % 3), spBeat, P.vfxMid, P.vfxHi, P.vfxCore);
+                }
+              } else if (isSideDir) {
+                const spread = Math.round(k * 3.2);
+                const liftY = Math.round(77 - k * 1.8 + dip * 0.45);
+                const nearElX = 56 + dirX * 2;
+                const nearHx = 56 + dirX * (7 + spread);
+                drawCurtsyHand(nearElX, elY, nearHx, liftY);
+                if (f >= 4 && f <= 11) {
+                  drawPixelStar(ctx, nearHx + dirX * 4, liftY - 3 - ((f - 4) % 3), f === 7 || f === 8 ? 2 : 1, P.vfxMid, P.vfxHi, P.vfxCore);
+                }
+              } else {
+                // 3/4 diagonal views (SE/SW/NE/NW): dainty front & back hands pinching both skirt sides!
+                const spread = Math.round(k * 3.4);
+                const liftY = Math.round(77 - k * 1.8 + dip * 0.45);
+                const frontHx = 56 + dirX * (10 + spread);
+                const backHx = 56 - dirX * (9 + Math.round(spread * 0.8));
+                drawCurtsyHand(56 + dirX * 8, elY, frontHx, liftY);
+                drawCurtsyHand(56 - dirX * 8, elY, backHx, liftY);
+                if (f >= 4 && f <= 11) {
+                  const spBeat = f === 7 || f === 8 ? 2 : 1;
+                  drawPixelStar(ctx, frontHx + dirX * 3, liftY - 3 - ((f - 4) % 3), spBeat, P.vfxMid, P.vfxHi, P.vfxCore);
+                  drawPixelStar(ctx, backHx - dirX * 3, liftY - 2 - ((f - 4 + 1) % 3), 1, P.vfxMid, P.vfxHi, P.vfxCore);
+                }
               }
             }
-            if (f === 5 || f === 12) {
-              applyFaceExpression(c, dir, "half", 0);
-            } else if (f >= 6 && f <= 11) {
-              applyFaceExpression(c, dir, "happy", 0);
-              if (!isNorth) {
-                const cxHand = 56 + dirX * 5;
-                const bob = f === 8 || f === 9 ? -1 : 0;
-                px(ctx, cxHand - 3, 62 + bob, P.ink, 6, 4);
-                px(ctx, cxHand - 2, 63 + bob, P.skin, 4, 2);
-              }
+
+            // Gentle polite curtsy smile expression!
+            if (f === 3 || f === 12) {
+              applyFaceExpression(c, dir, "half", dip);
+            } else if (f >= 4 && f <= 11) {
+              applyFaceExpression(c, dir, "happy", dip);
             }
           } else if (cfg.id === "claude") {
             // 16f silky lift book -> calm read -> smooth 4-step page turn -> lower book!
@@ -1280,12 +1583,13 @@ async function main() {
         }
       }
 
-      // Quick 16-frame strip QA image (walking/east 16f, running/east 16f, star_cast/SE 16f, idle_emote/south 16f)
+      // Quick 16-frame strip QA image (run/south, run/east, run/SE, emote/S, emote/SE)
       const qaRows = [
-        { lbl: "walk/east (16f)", frames: finalAnims.walking.east },
+        { lbl: "run/south (16f)", frames: finalAnims.running.south },
         { lbl: "run/east (16f)", frames: finalAnims.running.east },
-        { lbl: "cast/SE (16f)", frames: finalAnims.star_cast["south-east"] },
+        { lbl: "run/SE (16f)", frames: finalAnims.running["south-east"] },
         { lbl: "emote/S (16f)", frames: finalAnims.idle_emote.south },
+        { lbl: "emote/SE (16f)", frames: finalAnims.idle_emote["south-east"] },
       ];
       const qaCell = 76;
       const { c: qaC, ctx: qaCtx } = makeCanvas(130 + 16 * qaCell, 28 + qaRows.length * qaCell);

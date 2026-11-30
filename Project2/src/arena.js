@@ -81,14 +81,23 @@ export function buildStarlightArena(scene, assets) {
   outerRing.position.y = -0.65;
   scene.add(outerRing);
 
-  const astrolabeTex = buildPixelAstrolabeTexture();
-  // 4. Central Crisp Pixel-Art Rotating Astrolabe Circle
+  const astrolabeByHero = {
+    jiqimao: buildPixelAstrolabeTexture("jiqimao"),
+    dafeiyu: buildPixelAstrolabeTexture("dafeiyu"),
+    claude: buildPixelAstrolabeTexture("claude"),
+  };
+  const borderColorByHero = {
+    jiqimao: "#8b6eff",
+    dafeiyu: "#38bdf8",
+    claude: "#fb923c",
+  };
+  // 4. Central Crisp Pixel-Art Rotating Astrolabe Circle (colors adapt to active hero!)
   const astrolabe = new THREE.Mesh(
     new THREE.PlaneGeometry(10.5, 10.5),
     new THREE.MeshBasicMaterial({
-      map: astrolabeTex,
+      map: astrolabeByHero.jiqimao,
       transparent: true,
-      opacity: 0.58,
+      opacity: 0.62,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
     })
@@ -103,7 +112,7 @@ export function buildStarlightArena(scene, assets) {
     new THREE.MeshBasicMaterial({
       color: "#8b6eff",
       transparent: true,
-      opacity: 0.32,
+      opacity: 0.34,
       side: THREE.DoubleSide,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
@@ -112,6 +121,15 @@ export function buildStarlightArena(scene, assets) {
   borderRing.rotation.x = -Math.PI / 2;
   borderRing.position.y = 0.03;
   scene.add(borderRing);
+
+  function setHeroTheme(heroId) {
+    const tex = astrolabeByHero[heroId] || astrolabeByHero.jiqimao;
+    if (astrolabe.material.map !== tex) {
+      astrolabe.material.map = tex;
+      astrolabe.material.needsUpdate = true;
+    }
+    borderRing.material.color.set(borderColorByHero[heroId] || borderColorByHero.jiqimao);
+  }
 
   // 5. Outer Perimeter Gothic Ruins (KayKit Dungeon Remastered GLBs!)
   const wallSides = 16;
@@ -325,7 +343,7 @@ export function buildStarlightArena(scene, assets) {
     outerRing.material.dispose();
     astrolabe.geometry.dispose();
     astrolabe.material.dispose();
-    astrolabeTex.dispose();
+    Object.values(astrolabeByHero).forEach((tx) => tx.dispose());
     borderRing.geometry.dispose();
     borderRing.material.dispose();
     starGeo.dispose();
@@ -337,5 +355,5 @@ export function buildStarlightArena(scene, assets) {
     }
   }
 
-  return { colliders, updateArena, disposeArena, arenaRadius: ARENA_RADIUS, moonAzimuth, moonKey };
+  return { colliders, updateArena, setHeroTheme, disposeArena, arenaRadius: ARENA_RADIUS, moonAzimuth, moonKey };
 }

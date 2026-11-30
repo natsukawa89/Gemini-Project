@@ -4,6 +4,7 @@ import { loadAllAssets } from "./assets.js";
 import { createAudioEngine } from "./audio.js";
 import { createRoguelikeGame } from "./game.js";
 import { createInspector2D } from "./inspector2d.js";
+import { createBestiary2D } from "./bestiary2d.js";
 import { getPixelIconUrl } from "./pixelIcons.js";
 import { CHARACTER_ROSTER, getHeroById, getHeroSkillName, getHeroShortSkillName } from "./roster.js";
 
@@ -38,8 +39,10 @@ document.getElementById("ico-skull").src = getPixelIconUrl("skull");
 document.getElementById("ico-sound").src = getPixelIconUrl("sound_on");
 document.getElementById("ico-compass").src = getPixelIconUrl("compass");
 document.getElementById("ico-book").src = getPixelIconUrl("sprite_book");
+document.getElementById("ico-hud-bestiary").src = getPixelIconUrl("skull");
 document.getElementById("ico-swap").src = getPixelIconUrl("hero_swap");
 document.getElementById("ico-title-book").src = getPixelIconUrl("sprite_book");
+document.getElementById("ico-title-bestiary").src = getPixelIconUrl("skull");
 document.getElementById("ico-dash").src = getPixelIconUrl("phantom_step");
 document.getElementById("ico-nova").src = getPixelIconUrl("nova_mastery");
 document.getElementById("ico-touch-dash").src = getPixelIconUrl("phantom_step");
@@ -66,6 +69,27 @@ const inspectorModal = document.getElementById("inspector-modal");
 const inspHeroesEl = document.getElementById("insp-heroes");
 const inspTitleEl = document.getElementById("insp-title");
 const inspConceptImg = document.getElementById("insp-concept-img");
+const tabCodexHeroes = document.getElementById("tab-codex-heroes");
+const tabCodexMonsters = document.getElementById("tab-codex-monsters");
+const codexHeroesPanel = document.getElementById("codex-heroes-panel");
+const codexMonstersPanel = document.getElementById("codex-monsters-panel");
+
+const BESTIARY_STORAGE_KEY = "starlight_sanctuary_bestiary_v1";
+let bestiaryKills = {};
+try {
+  bestiaryKills = JSON.parse(localStorage.getItem(BESTIARY_STORAGE_KEY) || "{}") || {};
+} catch {
+  bestiaryKills = {};
+}
+function recordBestiaryKill(enemyTypeKey) {
+  if (!enemyTypeKey) return;
+  bestiaryKills[enemyTypeKey] = (bestiaryKills[enemyTypeKey] || 0) + 1;
+  try {
+    localStorage.setItem(BESTIARY_STORAGE_KEY, JSON.stringify(bestiaryKills));
+  } catch {}
+}
+let bestiary = null;
+let codexMode = "heroes";
 
 const btnQuality = document.getElementById("btn-quality");
 const icoQuality = document.getElementById("ico-quality");
@@ -592,9 +616,14 @@ document.addEventListener("visibilitychange", () => {
     resetJoystick();
     stopRosterPreviewLoop();
     inspector?.setActive(false);
+    bestiary?.setActive(false);
   } else {
     if (!inspectorModal.hidden) {
-      inspector?.setActive(true);
+      if (codexMode === "monsters") {
+        bestiary?.setActive(true);
+      } else {
+        inspector?.setActive(true);
+      }
     } else if (!overlayTitle.hidden) {
       startRosterPreviewLoop();
     }
@@ -744,6 +773,7 @@ async function boot() {
       onBanner: showBanner,
       onLevelUp: openLevelUp,
       pickCard,
+      onEnemyKill: recordBestiaryKill,
       onVictory: (s) => openEndModal(s, true),
       onGameOver: (s) => openEndModal(s, false),
       onToggleMute: () => syncMuteBtn(audio.toggleMute()),
@@ -755,6 +785,8 @@ async function boot() {
       },
     },
   });
+
+  bestiary = createBestiary2D(inspectorModal, game.getBakedEnemies?.() || window.__BAKED_ENEMIES || {}, () => bestiaryKills);
 
   buildRosterUI();
   applySelectedHero(selectedHeroId, false);
@@ -811,17 +843,44 @@ async function boot() {
     syncMuteBtn(audio.toggleMute());
   };
 
-  const openInsp = () => {
+  function setCodexTab(modeName) {
+    codexMode = modeName === "monsters" ? "monsters" : "heroes";
+    const isMonsters = codexMode === "monsters";
+    tabCodexHeroes.classList.toggle("active", !isMonsters);
+    tabCodexMonsters.classList.toggle("active", isMonsters);
+    codexHeroesPanel.hidden = isMonsters;
+    codexMonstersPanel.hidden = !isMonsters;
+    if (isMonsters) {
+      inspTitleEl.textContent = "星光圣殿 · 怪物图鉴";
+      inspector?.setActive(false);
+      bestiary?.setActive(!inspectorModal.hidden);
+    } else {
+      syncInspectorHero(inspHeroId || selectedHeroId);
+      bestiary?.setActive(false);
+      inspector?.setActive(!inspectorModal.hidden);
+    }
+  }
+  tabCodexHeroes.onclick = () => {
+    audio.playUI?.();
+    setCodexTab("heroes");
+  };
+  tabCodexMonsters.onclick = () => {
+    audio.playUI?.();
+    setCodexTab("monsters");
+  };
+
+  const openCodex = (initialTab = "heroes") => {
     resetJoystick();
     stopRosterPreviewLoop();
     game.setPaused(true);
     game.setSuspended(true);
     syncInspectorHero(selectedHeroId);
     inspectorModal.hidden = false;
-    inspector.setActive(true);
+    setCodexTab(initialTab);
   };
   const closeInsp = () => {
-    inspector.setActive(false);
+    inspector?.setActive(false);
+    bestiary?.setActive(false);
     inspectorModal.hidden = true;
     game.setSuspended(false);
     if (overlayPause.hidden) {
@@ -831,8 +890,10 @@ async function boot() {
       startRosterPreviewLoop();
     }
   };
-  document.getElementById("btn-open-insp").onclick = openInsp;
-  document.getElementById("btn-title-insp").onclick = openInsp;
+  document.getElementById("btn-open-insp").onclick = () => openCodex("heroes");
+  document.getElementById("btn-title-insp").onclick = () => openCodex("heroes");
+  document.getElementById("btn-open-bestiary").onclick = () => openCodex("monsters");
+  document.getElementById("btn-title-bestiary").onclick = () => openCodex("monsters");
   document.getElementById("btn-close-insp").onclick = closeInsp;
 }
 
