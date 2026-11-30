@@ -8,15 +8,18 @@ export function buildStarlightArena(scene, assets) {
   const animatedProps = [];
   const torchLights = [];
 
-  // 1. Sky & atmospheric twilight fog
-  scene.background = new THREE.Color("#100d20");
-  scene.fog = new THREE.FogExp2("#130f26", 0.022);
+  // 1. Sky & atmospheric twilight fog (moderately brightened for phone readability!)
+  scene.background = new THREE.Color("#17132c");
+  scene.fog = new THREE.FogExp2("#1a1533", 0.017);
 
-  // 2. Dave the Diver / Octopath HD-2D warm-vs-cool cinematic dungeon lighting (balanced exposure, zero blowout!)
-  const hemi = new THREE.HemisphereLight("#b8b4f0", "#22173c", 0.62);
+  // 2. Dave the Diver / Octopath HD-2D warm-vs-cool cinematic dungeon lighting
+  const ambient = new THREE.AmbientLight("#554b82", 0.44);
+  scene.add(ambient);
+
+  const hemi = new THREE.HemisphereLight("#d4d0ff", "#342654", 0.92);
   scene.add(hemi);
 
-  const moonKey = new THREE.DirectionalLight("#ede6ff", 1.48);
+  const moonKey = new THREE.DirectionalLight("#f4eeff", 1.66);
   moonKey.position.set(19, 19, 9);
   moonKey.castShadow = true;
   moonKey.shadow.mapSize.set(2048, 2048);
@@ -34,14 +37,14 @@ export function buildStarlightArena(scene, assets) {
   // Moonlight azimuth angle in XZ plane (used to orient alpha-silhouette shadow proxies!)
   const moonAzimuth = Math.atan2(moonKey.position.x, moonKey.position.z);
 
-  const warmFill = new THREE.DirectionalLight("#ffd29d", 0.42);
+  const warmFill = new THREE.DirectionalLight("#ffdaab", 0.62);
   warmFill.position.set(-16, 12, -14);
   scene.add(warmFill);
 
   // 3. Stylized HD-2D Cobblestone Floor (softened painterly PBR so 2D pixel sprites blend seamlessly!)
   const floorMatOpts = {
-    color: new THREE.Color("#8d83c6"), // velvety twilight plum-indigo harmony
-    roughness: 0.94,
+    color: new THREE.Color("#a59cd8"), // brighter twilight plum-indigo harmony
+    roughness: 0.92,
     metalness: 0.02,
   };
   if (assets.textures.cobbleDiff) {

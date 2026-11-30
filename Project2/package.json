@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "preview": "node scripts/preview.mjs",
+    "build:heroes": "node scripts/build-hero-sheets.mjs",
     "build:standalone": "node scripts/build-standalone.mjs",
     "create-char": "node scripts/pixellab-create.mjs",
     "animate": "node scripts/pixellab-animate.mjs"

@@ -20,11 +20,24 @@ export const DIR_LABELS_ZH = {
   "south-east": "东南",
 };
 
+export const REQUIRED_ACTIONS = [
+  "idle",
+  "walking",
+  "running",
+  "star_cast",
+  "idle_emote",
+  "hurt",
+  "death",
+];
+
 export const ANIM_LABELS_ZH = {
   idle: "待机呼吸 (Idle)",
   walking: "行走 (Walking)",
   running: "奔跑 (Running)",
-  star_cast: "星辰施法 (Cast)",
+  star_cast: "爆发大招 (Cast)",
+  idle_emote: "趣味待机 (Emote)",
+  hurt: "受击动作 (Hurt)",
+  death: "死亡消散 (Death)",
   rotations: "8向静帧 (Rotations)",
 };
 
@@ -460,11 +473,38 @@ export async function loadSpriteSheet(
     };
   }
 
+  function verifyCompleteness() {
+    const missing = [];
+    let present = 0;
+    for (const anim of REQUIRED_ACTIONS) {
+      for (const dir of DIRS_8) {
+        if (animations[anim]?.[dir]?.frameCount > 0) {
+          present++;
+        } else {
+          missing.push(`${anim}/${dir}`);
+        }
+      }
+    }
+    return {
+      complete: missing.length === 0,
+      present,
+      total: REQUIRED_ACTIONS.length * DIRS_8.length,
+      missing,
+    };
+  }
+
+  const footY = meta.spritesheet.foot_y ?? Math.round(cell_size.height * 0.833);
+  const footOffsetRatio = (footY + 1) / cell_size.height - 0.5;
+  const nativeBodyHeight = meta.spritesheet.native_body_height || 58;
+
   return {
     meta,
     image: augmented.image,
     cellWidth: cell_size.width,
     cellHeight: cell_size.height,
+    footY,
+    footOffsetRatio,
+    nativeBodyHeight,
     sheetWidth: sheet_size.width,
     sheetHeight: augmented.sheetHeight,
     columns,
@@ -473,5 +513,6 @@ export async function loadSpriteSheet(
     animations,
     resolveAnim,
     getCellRect,
+    verifyCompleteness,
   };
 }

@@ -240,6 +240,152 @@ function buildPixelBlade() {
   return toPixelTex(c);
 }
 
+function buildPixelFrostBlade() {
+  const { c, ctx } = makePixelCanvas(24, 24);
+  drawStar4(ctx, 12, 12, 9, "#0284c7", "#7dd3fc", "#ffffff", true);
+  drawStar4(ctx, 12, 12, 5, "#38bdf8", "#e0f2fe", "#ffffff", false);
+  return toPixelTex(c);
+}
+
+/**
+ * 4-Frame Crisp Stepped Pixel-Art Lightning Arc Sheet (64x16 per frame, NearestFilter, ZERO AA!)
+ * Used for Batch 2 Pixelated Astral Chain & Batch 3 Thunderstorm evolution!
+ */
+function buildPixelLightningSheet(outerCol = "#9333ea", midCol = "#e879f9", coreCol = "#ffffff") {
+  const frames = 4;
+  const W = 64;
+  const H = 16;
+  const { c, ctx } = makePixelCanvas(W * frames, H);
+  // Deterministic jagged pixel-art bolt keyframes
+  const patterns = [
+    [[0, 8], [10, 5], [18, 11], [28, 4], [38, 10], [49, 5], [57, 9], [63, 8]],
+    [[0, 8], [9, 11], [19, 4], [30, 12], [41, 5], [51, 10], [58, 6], [63, 8]],
+    [[0, 8], [12, 4], [22, 9], [33, 5], [43, 12], [53, 6], [60, 10], [63, 8]],
+    [[0, 8], [8, 10], [17, 6], [27, 11], [36, 3], [47, 10], [56, 5], [63, 8]],
+  ];
+
+  for (let f = 0; f < frames; f++) {
+    const ox = f * W;
+    const pts = patterns[f];
+    const drawThickStepped = (col, offsets) => {
+      for (let i = 0; i < pts.length - 1; i++) {
+        const [x0, y0] = pts[i];
+        const [x1, y1] = pts[i + 1];
+        for (const [dx, dy] of offsets) {
+          drawPixelLine(ctx, ox + x0 + dx, y0 + dy, ox + x1 + dx, y1 + dy, col);
+        }
+      }
+    };
+    // Outer purple/violet glow thickness
+    drawThickStepped(outerCol, [[0, -2], [0, 2], [-1, 0], [1, 0], [0, -1], [0, 1]]);
+    // Bright neon mid layer
+    drawThickStepped(midCol, [[0, -1], [0, 1], [0, 0]]);
+    // Crisp 1px white electric core
+    drawThickStepped(coreCol, [[0, 0]]);
+
+    // Short pixel side-fork sparks
+    const forkIdx = (f % 3) + 2;
+    const [fx, fy] = pts[forkIdx];
+    const dirY = fy > 8 ? -3 : 3;
+    drawPixelLine(ctx, ox + fx, fy, ox + fx + 5, Math.max(1, Math.min(H - 2, fy + dirY)), midCol);
+    ctx.fillStyle = coreCol;
+    ctx.fillRect(ox + fx + 3, Math.max(1, Math.min(H - 2, fy + Math.sign(dirY) * 2)), 1, 1);
+    ctx.fillStyle = "#fde047";
+    ctx.fillRect(ox + pts[1][0], Math.max(1, pts[1][1] - 3), 1, 1);
+    ctx.fillRect(ox + pts[5][0], Math.min(H - 2, pts[5][1] + 3), 1, 1);
+  }
+  return { texture: toPixelTex(c), frames };
+}
+
+/**
+ * 4-Frame Crisp Pixel-Art Piercing Solar Beam (Claude's full-charge sunburst beam!)
+ */
+function buildPixelSunBeamSheet() {
+  const frames = 4;
+  const W = 96;
+  const H = 24;
+  const { c, ctx } = makePixelCanvas(W * frames, H);
+  for (let f = 0; f < frames; f++) {
+    const ox = f * W;
+    const thick = f === 0 ? 4 : f === 1 ? 8 : f === 2 ? 7 : 4;
+    const midY = H / 2;
+    ctx.fillStyle = "#ea580c";
+    ctx.fillRect(ox + 2, midY - thick - 2, W - 4, (thick + 2) * 2);
+    ctx.fillStyle = "#fb923c";
+    ctx.fillRect(ox + 1, midY - thick, W - 2, thick * 2);
+    ctx.fillStyle = "#fde047";
+    ctx.fillRect(ox, midY - Math.max(2, thick - 2), W, Math.max(4, (thick - 2) * 2));
+    ctx.fillStyle = "#fffbeb";
+    ctx.fillRect(ox, midY - Math.max(1, thick - 4), W, Math.max(2, (thick - 4) * 2));
+    // Pixel sunburst chevron flares along beam
+    for (let x = 8 + f * 6; x < W - 8; x += 18) {
+      drawStar4(ctx, ox + x, midY + (x % 36 === 8 ? -thick : thick), 3, "#f97316", "#fde047", "#ffffff", false);
+    }
+  }
+  return { texture: toPixelTex(c), frames };
+}
+
+/**
+ * Crisp Pixel-Art Red Danger Dash Corridor (Shadow Rogue & Boss attack telegraph!)
+ */
+function buildPixelTelegraphLine() {
+  const W = 64;
+  const H = 16;
+  const { c, ctx } = makePixelCanvas(W, H);
+  ctx.fillStyle = "rgba(225, 29, 72, 0.36)";
+  ctx.fillRect(0, 3, W, 10);
+  // Crisp dashed borders
+  for (let x = 0; x < W; x += 4) {
+    ctx.fillStyle = "#fb7185";
+    ctx.fillRect(x, 2, 2, 2);
+    ctx.fillRect(x, 12, 2, 2);
+  }
+  // Forward chevron arrows
+  for (let x = 8; x < W - 8; x += 16) {
+    drawPixelLine(ctx, x, 5, x + 4, 8, "#ffe4e6");
+    drawPixelLine(ctx, x, 11, x + 4, 8, "#ffe4e6");
+  }
+  return toPixelTex(c);
+}
+
+/**
+ * Crisp 16x16 Pixel Shield Badge (Skeleton Warrior blocking state)
+ */
+function buildPixelShieldBadge() {
+  const { c, ctx } = makePixelCanvas(16, 16);
+  const rows = [
+    [3, 10], [2, 12], [2, 12], [2, 12], [2, 12],
+    [3, 10], [3, 10], [4, 8], [5, 6], [6, 4], [7, 2],
+  ];
+  rows.forEach(([x0, w], i) => {
+    const y = 2 + i;
+    for (let x = x0; x < x0 + w; x++) {
+      const isEdge = x === x0 || x === x0 + w - 1 || i === 0;
+      ctx.fillStyle = isEdge ? "#38bdf8" : x < 8 ? "#e0f2fe" : "#7dd3fc";
+      ctx.fillRect(x, y, 1, 1);
+    }
+  });
+  addOutlineToCanvas(ctx, 16, 16);
+  return toPixelTex(c);
+}
+
+/**
+ * Crisp Pixel Exclamation Mark (Mimic ambush / Elite telegraph)
+ */
+function buildPixelAlertBadge() {
+  const { c, ctx } = makePixelCanvas(16, 16);
+  ctx.fillStyle = "#fb7185";
+  ctx.fillRect(6, 2, 4, 8);
+  ctx.fillStyle = "#fffbeb";
+  ctx.fillRect(7, 3, 2, 6);
+  ctx.fillStyle = "#fb7185";
+  ctx.fillRect(6, 12, 4, 3);
+  ctx.fillStyle = "#fffbeb";
+  ctx.fillRect(7, 13, 2, 1);
+  addOutlineToCanvas(ctx, 16, 16);
+  return toPixelTex(c);
+}
+
 function buildPixelEnemyOrb() {
   const { c, ctx } = makePixelCanvas(20, 20);
   // Menacing pixel cursed fire orb with dark outline & bright core
@@ -302,6 +448,23 @@ function buildPixelParticle(kind) {
     ctx.fillRect(3, 5, 6, 2);
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(5, 5, 2, 2);
+  } else if (kind === "sparkElectric") {
+    drawStar4(ctx, 6, 6, 4, "#7c3aed", "#f0abfc", "#ffffff", false);
+    ctx.fillStyle = "#fde047";
+    ctx.fillRect(2, 2, 1, 1);
+    ctx.fillRect(9, 3, 1, 1);
+    ctx.fillRect(3, 9, 1, 1);
+    ctx.fillRect(9, 9, 1, 1);
+  } else if (kind === "bubble") {
+    drawPixelCircle(ctx, 6, 6, 3, "#38bdf8", 1, 0);
+    ctx.fillStyle = "#e0f2fe";
+    ctx.fillRect(4, 4, 2, 2);
+  } else if (kind === "frostCube") {
+    ctx.fillStyle = "#38bdf8";
+    ctx.fillRect(3, 3, 6, 6);
+    ctx.fillStyle = "#e0f2fe";
+    ctx.fillRect(4, 4, 3, 3);
+    addOutlineToCanvas(ctx, 12, 12, "#0c4a6e");
   } else {
     // Pixel smoke puff
     ctx.fillStyle = "#c4b5fd";
@@ -404,18 +567,28 @@ export function createPixelVfxLibrary() {
     boltSunA: buildPixelBolt("#ea580c", "#fb923c", "#fff7ed"),
     boltSunB: buildPixelBolt("#d97706", "#fde047", "#fffbeb"),
     blade: buildPixelBlade(),
+    bladeFrost: buildPixelFrostBlade(),
     enemyOrb: buildPixelEnemyOrb(),
     gemSmall: buildPixelGem("#075985", "#0284c7", "#7dd3fc"),
     gemMedium: buildPixelGem("#6b21a8", "#9333ea", "#d8b4fe"),
     gemLarge: buildPixelGem("#92400e", "#d97706", "#fcd34d"),
     particles: [
-      buildPixelParticle("starGold"),
-      buildPixelParticle("starViolet"),
-      buildPixelParticle("starCyan"),
-      buildPixelParticle("starCrimson"),
-      buildPixelParticle("cross"),
-      buildPixelParticle("puff"),
+      buildPixelParticle("starGold"),      // 0
+      buildPixelParticle("starViolet"),    // 1
+      buildPixelParticle("starCyan"),      // 2
+      buildPixelParticle("starCrimson"),   // 3
+      buildPixelParticle("cross"),         // 4
+      buildPixelParticle("puff"),          // 5
+      buildPixelParticle("sparkElectric"), // 6
+      buildPixelParticle("bubble"),        // 7
+      buildPixelParticle("frostCube"),     // 8
     ],
+    lightningArc: buildPixelLightningSheet("#7c3aed", "#e879f9", "#ffffff"),
+    lightningStorm: buildPixelLightningSheet("#0284c7", "#fde047", "#ffffff"),
+    sunBeam: buildPixelSunBeamSheet(),
+    telegraphLine: buildPixelTelegraphLine(),
+    shieldBadge: buildPixelShieldBadge(),
+    alertBadge: buildPixelAlertBadge(),
     novaGold: buildPixelNovaSheet("#f59e0b", "#fde047", "#c084fc"),
     novaViolet: buildPixelNovaSheet("#7c3aed", "#c084fc", "#fde047"),
     novaOcean: buildPixelNovaSheet("#0284c7", "#38bdf8", "#bae6fd"),

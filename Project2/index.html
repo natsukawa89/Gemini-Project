@@ -66,6 +66,8 @@
       image-rendering: pixelated;
     }
 
+    [hidden] { display: none !important; }
+
     html, body {
       margin: 0; padding: 0; width: 100%; height: 100%;
       position: fixed; inset: 0;
@@ -285,7 +287,43 @@
       padding: 4px 8px; font-size: 12px; white-space: nowrap;
       display: inline-flex; align-items: center; gap: 5px;
     }
+    .skill-chip.is-evo {
+      background: #2f1f56;
+      box-shadow: inset 0 2px 0 #7c5bc4, 0 0 0 2px var(--gold), 0 3px 0 1px var(--ink);
+      color: var(--gold);
+    }
     .skill-chip .lv { font-family: "Silkscreen", monospace; font-size: 11px; color: var(--gold); }
+
+    .hero-mech-bar {
+      margin-top: 5px; display: flex; align-items: center; gap: 6px; font-size: 10px;
+    }
+    .hero-mech-bar[hidden],
+    .hero-mech-label[hidden],
+    .hero-mech-track[hidden],
+    .hero-mech-pill[hidden] { display: none; }
+    .hero-mech-label { color: var(--gold); white-space: nowrap; flex-shrink: 0; }
+    .hero-mech-track { flex: 1; height: 8px; background: #100920; border: 1px solid var(--ink); overflow: hidden; }
+    .hero-mech-fill {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, #ea580c, #fde047);
+      transition: width 0.08s linear;
+    }
+    .hero-mech-pill {
+      display: inline-block; padding: 1px 6px; font-size: 10px;
+      background: #4c1d95; color: var(--gold); border: 1px solid var(--gold);
+      white-space: nowrap;
+    }
+
+    .record-bar {
+      margin: 0 0 14px; padding: 8px 12px; font-size: 12px; color: #e9d5ff;
+      background: #130d26; border: 2px solid var(--ink);
+      box-shadow: inset 0 0 0 2px #443375;
+      display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap;
+    }
+    .record-new {
+      font-family: "Silkscreen", monospace; font-size: 10px; padding: 2px 6px;
+      background: var(--gold); color: var(--ink); border: 2px solid var(--ink);
+    }
 
     /* Top-Center Wave & Boss Frame */
     .hud-center { display: flex; flex-direction: column; align-items: center; gap: 10px; min-width: 0; }
@@ -1026,6 +1064,11 @@
               <div class="px-bar-hp-fill" id="hud-hp-fill"></div>
               <div class="px-bar-ticks"></div>
             </div>
+            <div class="hero-mech-bar" id="hero-mech-bar" hidden>
+              <span class="hero-mech-label" id="hero-mech-label">日光</span>
+              <div class="hero-mech-track" id="hero-mech-track"><div class="hero-mech-fill" id="hero-mech-fill"></div></div>
+              <span class="hero-mech-pill" id="hero-mech-pill" hidden>极限必暴</span>
+            </div>
           </div>
         </div>
         <div class="skill-icons" id="hud-skills"></div>
@@ -1113,7 +1156,7 @@
           <div class="slot-cd-overlay" id="cd-dash"></div>
           <div class="slot-icon-frame"><img id="ico-dash" class="px-img" width="28" height="28" alt="" /></div>
           <div class="slot-meta">
-            <strong>星影闪避</strong>
+            <strong id="slot-dash-name">星影闪避</strong>
             <span id="txt-dash">[Shift] 就绪</span>
           </div>
         </div>
@@ -1121,7 +1164,7 @@
           <div class="slot-cd-overlay" id="cd-nova"></div>
           <div class="slot-icon-frame"><img id="ico-nova" class="px-img" width="28" height="28" alt="" /></div>
           <div class="slot-meta">
-            <strong>星辰爆发</strong>
+            <strong id="slot-nova-name">星辰爆发</strong>
             <span id="txt-nova">[Space] 就绪</span>
           </div>
         </div>
@@ -1178,8 +1221,8 @@
       <div class="key-hints">
         <div><kbd>WASD</kbd> 8 向移动（随镜头）</div>
         <div><kbd>Q</kbd><kbd>E</kbd> / 右键拖动 旋转视角</div>
-        <div><kbd>Shift</kbd> 星影闪避（无敌+残影）</div>
-        <div><kbd>Space</kbd> / 左键 星辰爆发</div>
+        <div><kbd>Shift</kbd> <span id="hint-dash-name">闪避</span>（无敌+残影）</div>
+        <div><kbd>Space</kbd> / 左键 <span id="hint-nova-name">爆发</span></div>
       </div>
       <div class="touch-hints">
         左下摇杆 8 向移动 · 右下按键 闪避 / 爆发 · 上半屏左右滑动旋转 3D 视角
@@ -1224,6 +1267,7 @@
         <div class="stat-box"><strong id="sum-lv">1</strong><span>最终等级</span></div>
         <div class="stat-box"><strong id="sum-kills">0</strong><span>击杀怪物</span></div>
       </div>
+      <div class="record-bar" id="end-record-bar"></div>
       <div class="cta-row">
         <button class="px-btn px-btn-primary" id="btn-endless" hidden>进入无尽星域</button>
         <button class="px-btn px-btn-primary" id="btn-restart">再来一局</button>
@@ -1257,8 +1301,8 @@
             <button class="action-btn" id="insp-prev">上一帧</button>
             <button class="action-btn" id="insp-play">暂停</button>
             <button class="action-btn" id="insp-next">下一帧</button>
-            <label>帧率 <input id="insp-fps" type="range" min="3" max="18" value="9" /> <span id="insp-fps-val">9 fps</span></label>
-            <label>缩放 <input id="insp-zoom" type="range" min="2" max="6" value="4" /> <span id="insp-zoom-val">4x</span></label>
+            <label>帧率 <input id="insp-fps" type="range" min="3" max="18" value="8" /> <span id="insp-fps-val">8 fps</span></label>
+            <label>缩放 <input id="insp-zoom" type="range" min="2" max="5" value="3" /> <span id="insp-zoom-val">3×</span></label>
             <select id="insp-bg" class="action-btn">
               <option value="twilight">深紫夜空</option>
               <option value="checker">透明棋盘格</option>

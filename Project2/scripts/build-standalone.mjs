@@ -293,8 +293,46 @@ function buildInlineBootstrapper() {
 })();`;
 }
 
+function verifyHeroSheetsCompleteness() {
+  const dirs8 = ["south", "south-east", "east", "north-east", "north", "north-west", "west", "south-west"];
+  const actions7 = ["idle", "walking", "running", "star_cast", "idle_emote", "hurt", "death"];
+  const heroes = [
+    { name: "极其猫", json: "./assets/character/spritesheet/starlight_catgirl.json" },
+    { name: "大肥鱼", json: "./assets/characters/dafeiyu/spritesheet/dafeiyu.json" },
+    { name: "Claude酱", json: "./assets/characters/claude/spritesheet/claude.json" },
+  ];
+  let totalPresent = 0;
+  const totalExpected = heroes.length * actions7.length * dirs8.length;
+  console.log("    [sprites] Verifying 3 heroes x 7 actions x 8 directions (168 sequences)...");
+  for (const h of heroes) {
+    const meta = JSON.parse(fs.readFileSync(path.join(PROJECT_ROOT, h.json.slice(2)), "utf8"));
+    const byAnim = {};
+    for (const r of meta.spritesheet.rows || []) {
+      if (r.type === "animation") {
+        if (!byAnim[r.animation]) byAnim[r.animation] = new Set();
+        byAnim[r.animation].add(r.direction);
+      }
+    }
+    const missing = [];
+    let count = 0;
+    for (const a of actions7) {
+      for (const d of dirs8) {
+        if (byAnim[a]?.has(d)) count++;
+        else missing.push(`${a}/${d}`);
+      }
+    }
+    totalPresent += count;
+    console.log(`      - ${h.name}: ${count}/56 (${missing.length === 0 ? "COMPLETE" : `MISSING: ${missing.join(", ")}`})`);
+    if (missing.length > 0) {
+      throw new Error(`Hero spritesheet incomplete for ${h.name}: missing ${missing.join(", ")}`);
+    }
+  }
+  console.log(`    [sprites] VERIFIED ${totalPresent}/${totalExpected} directional sequences OK!`);
+}
+
 async function main() {
   console.log("1/4 Collecting & optimizing runtime assets...");
+  verifyHeroSheetsCompleteness();
   resolvedFfmpeg = resolveFfmpegPath();
   const entries = collectRuntimeAssets();
   if (imageOptStats.optimized > 0) {

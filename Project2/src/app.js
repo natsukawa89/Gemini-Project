@@ -5,7 +5,7 @@ import { createAudioEngine } from "./audio.js";
 import { createRoguelikeGame } from "./game.js";
 import { createInspector2D } from "./inspector2d.js";
 import { getPixelIconUrl } from "./pixelIcons.js";
-import { CHARACTER_ROSTER, getHeroById } from "./roster.js";
+import { CHARACTER_ROSTER, getHeroById, getHeroSkillName, getHeroShortSkillName } from "./roster.js";
 
 function resolveAssetUrl(url) {
   return typeof window !== "undefined" && window.__resolveAsset ? window.__resolveAsset(url) : url;
@@ -84,6 +84,48 @@ const cdTouchDash = document.getElementById("cd-touch-dash");
 const cdTouchNova = document.getElementById("cd-touch-nova");
 const txtTouchDash = document.getElementById("txt-touch-dash");
 const txtTouchNova = document.getElementById("txt-touch-nova");
+const slotDashName = document.getElementById("slot-dash-name");
+const slotNovaName = document.getElementById("slot-nova-name");
+const hintDashName = document.getElementById("hint-dash-name");
+const hintNovaName = document.getElementById("hint-nova-name");
+const heroMechBar = document.getElementById("hero-mech-bar");
+const heroMechLabel = document.getElementById("hero-mech-label");
+const heroMechTrack = document.getElementById("hero-mech-track");
+const heroMechFill = document.getElementById("hero-mech-fill");
+const heroMechPill = document.getElementById("hero-mech-pill");
+const endRecordBar = document.getElementById("end-record-bar");
+
+const RECORDS_STORAGE_KEY = "starlight_hero_records_v1";
+
+function loadHeroRecords() {
+  try {
+    return JSON.parse(window.localStorage?.getItem(RECORDS_STORAGE_KEY) || "{}") || {};
+  } catch {
+    return {};
+  }
+}
+
+function updateHeroRecord(heroId, runTimeSec, kills) {
+  const all = loadHeroRecords();
+  const prev = all[heroId] || { bestTimeSec: 0, bestKills: 0 };
+  const isNewTime = runTimeSec > prev.bestTimeSec;
+  const isNewKills = kills > prev.bestKills;
+  const next = {
+    bestTimeSec: Math.max(prev.bestTimeSec, runTimeSec),
+    bestKills: Math.max(prev.bestKills, kills),
+  };
+  all[heroId] = next;
+  try {
+    window.localStorage?.setItem(RECORDS_STORAGE_KEY, JSON.stringify(all));
+  } catch {}
+  return { ...next, isNewTime, isNewKills };
+}
+
+function fmtSec(totalSec) {
+  const m = Math.floor((totalSec || 0) / 60);
+  const s = Math.floor((totalSec || 0) % 60);
+  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+}
 
 let game = null;
 let inspector = null;
@@ -236,30 +278,56 @@ function showBanner(text, kind = "wave") {
   }, 2800);
 }
 
-function renderSkillIcons(stats) {
+function renderSkillIcons(stats, hero = getHeroById(selectedHeroId)) {
   const el = document.getElementById("hud-skills");
   const list = [
-    ["star_bolts", "星弹", stats.boltLevel],
-    stats.orbitLevel > 0 ? ["orbit_blades", "星刃", stats.orbitLevel] : null,
-    stats.meteorLevel > 0 ? ["celestial_meteor", "星陨", stats.meteorLevel] : null,
-    stats.chainLevel > 0 ? ["astral_chain", "紫电", stats.chainLevel] : null,
-    stats.auraLevel > 0 ? ["frost_aura", "寒星", stats.auraLevel] : null,
-    stats.novaLevel > 1 ? ["nova_mastery", "新星", stats.novaLevel] : null,
-    stats.stepLevel > 0 ? ["phantom_step", "疾风", stats.stepLevel] : null,
-    stats.critLevel > 0 ? ["crit_magnet", "星瞳", stats.critLevel] : null,
+    ["star_bolts", getHeroShortSkillName(hero, "star_bolts", "星弹"), stats.boltLevel, false],
+    stats.orbitLevel > 0 ? [stats.evoFrostOrbit ? "evo_frost_orbit" : "orbit_blades", stats.evoFrostOrbit ? "霜环" : "星刃", stats.orbitLevel, stats.evoFrostOrbit] : null,
+    stats.meteorLevel > 0 ? ["celestial_meteor", "星陨", stats.meteorLevel, false] : null,
+    stats.chainLevel > 0 ? [stats.evoThunderstorm ? "evo_thunderstorm" : "astral_chain", stats.evoThunderstorm ? "雷暴" : "紫电", stats.chainLevel, stats.evoThunderstorm] : null,
+    stats.auraLevel > 0 ? ["frost_aura", "寒星", stats.auraLevel, false] : null,
+    stats.novaLevel > 1 ? ["nova_mastery", getHeroShortSkillName(hero, "nova_mastery", "新星"), stats.novaLevel, false] : null,
+    stats.stepLevel > 0 ? [stats.evoMeteorStep ? "evo_meteor_step" : "phantom_step", stats.evoMeteorStep ? "流星步" : getHeroShortSkillName(hero, "phantom_step", "疾风"), stats.stepLevel, stats.evoMeteorStep] : null,
+    stats.critLevel > 0 ? ["crit_magnet", getHeroShortSkillName(hero, "crit_magnet", "星瞳"), stats.critLevel, false] : null,
   ].filter(Boolean);
   el.innerHTML = list
     .map(
-      ([id, name, lv]) =>
-        `<div class="skill-chip"><img src="${getPixelIconUrl(id)}" class="px-img" width="16" height="16" alt="" /> ${name} <span class="lv">LV${lv}</span></div>`
+      ([id, name, lv, isEvo]) =>
+        `<div class="skill-chip${isEvo ? " is-evo" : ""}"><img src="${getPixelIconUrl(id)}" class="px-img" width="16" height="16" alt="" /> ${name} <span class="lv">${isEvo ? "EVO" : `LV${lv}`}</span></div>`
     )
     .join("");
 }
 
 function updateHud(d) {
+  const hero = d.hero || getHeroById(selectedHeroId);
   const hpPct = Math.max(0, Math.min(100, (d.hp / d.maxHp) * 100));
   document.getElementById("hud-hp-fill").style.width = `${hpPct}%`;
   document.getElementById("hud-hp-text").textContent = `${Math.ceil(d.hp)}/${d.maxHp}`;
+
+  // Batch 3 Hero Exclusive Mechanic HUD indicator
+  const mech = d.heroMechanic || {};
+  if (hero.id === "claude") {
+    heroMechBar.hidden = false;
+    heroMechLabel.hidden = false;
+    heroMechLabel.textContent = "日光";
+    heroMechTrack.hidden = false;
+    heroMechFill.style.width = `${Math.min(100, Math.round(mech.sunCharge || 0))}%`;
+    heroMechPill.hidden = true;
+  } else if (hero.id === "jiqimao" && mech.guaranteedCritShots > 0) {
+    heroMechBar.hidden = false;
+    heroMechLabel.hidden = true;
+    heroMechTrack.hidden = true;
+    heroMechPill.hidden = false;
+    heroMechPill.textContent = `极限必暴 ×${mech.guaranteedCritShots}`;
+  } else if (hero.id === "dafeiyu" && mech.vortexActive) {
+    heroMechBar.hidden = false;
+    heroMechLabel.hidden = true;
+    heroMechTrack.hidden = true;
+    heroMechPill.hidden = false;
+    heroMechPill.textContent = "鲸歌聚流中";
+  } else {
+    heroMechBar.hidden = true;
+  }
 
   const xpPct = Math.max(0, Math.min(100, (d.xp / d.xpToNext) * 100));
   document.getElementById("hud-xp-fill").style.width = `${xpPct}%`;
@@ -298,7 +366,7 @@ function updateHud(d) {
     bossBar.hidden = true;
   }
 
-  renderSkillIcons(d.stats);
+  renderSkillIcons(d.stats, hero);
 }
 
 function openLevelUp(choices, title, onPick) {
@@ -340,17 +408,26 @@ function pickCard(idx) {
 function openEndModal(summary, victory) {
   resetJoystick();
   overlayPause.hidden = true;
+  const hero = getHeroById(summary.heroId || selectedHeroId);
+  const dashName = getHeroSkillName(hero, "dash", "闪避");
+  const novaName = getHeroSkillName(hero, "nova", "爆发");
   document.getElementById("end-badge").textContent = victory ? "VICTORY" : "GAME OVER";
   document.getElementById("end-title").textContent = victory ? "击败星骸巨龙！" : "星光暂歇 · 再战一局";
   document.getElementById("end-sub").textContent = victory
-    ? "你用星辰魔法击溃了地牢深处的星骸巨龙！可继续挑战无尽星域，或开启新构筑。"
+    ? `「${hero.name}」成功击溃了地牢深处的星骸巨龙！可继续挑战无尽星域，或开启新构筑。`
     : isTouchMode
-      ? "骷髅军团势头凶猛——调整升级构筑并善用闪避与爆发！"
-      : "骷髅军团势头凶猛——调整升级构筑并善用 Shift 闪避与 Space 星辰爆发！";
+      ? `骷髅军团势头凶猛——调整升级构筑并善用「${dashName}」与「${novaName}」！`
+      : `骷髅军团势头凶猛——调整升级构筑并善用 Shift「${dashName}」与 Space「${novaName}」！`;
   document.getElementById("sum-time").textContent = summary.timeStr;
   document.getElementById("sum-wave").textContent = summary.wave;
   document.getElementById("sum-lv").textContent = `LV.${summary.level}`;
   document.getElementById("sum-kills").textContent = summary.kills;
+
+  // Save & render per-hero best survival time & kills (localStorage)
+  const rec = updateHeroRecord(hero.id, summary.runTimeSec || 0, summary.kills || 0);
+  const newBadge = rec.isNewTime || rec.isNewKills ? `<span class="record-new">NEW RECORD!</span>` : "";
+  endRecordBar.innerHTML = `${newBadge}<span>「${hero.name}」最佳纪录：存活 ${fmtSec(rec.bestTimeSec)} · 最高击杀 ${rec.bestKills}</span>`;
+
   document.getElementById("btn-endless").hidden = !victory;
   overlayEnd.hidden = false;
 }
@@ -389,6 +466,14 @@ function applySelectedHero(heroId, playClick = false) {
   hudAvatar.alt = hero.name;
   hudCharName.textContent = hero.name;
 
+  // Sync hero-specific skill names everywhere (zero leftover names from previous hero!)
+  const dashName = getHeroSkillName(hero, "dash", "闪避");
+  const novaName = getHeroSkillName(hero, "nova", "爆发");
+  slotDashName.textContent = dashName;
+  slotNovaName.textContent = novaName;
+  hintDashName.textContent = dashName;
+  hintNovaName.textContent = novaName;
+
   if (game) game.setCharacter(heroId);
   syncInspectorHero(heroId);
 }
@@ -414,16 +499,27 @@ function drawRosterPreviewFrame() {
   for (const item of heroPreviewCanvases) {
     const s = sheetsById[item.heroId];
     if (!s) continue;
-    const resolved = s.resolveAnim("idle", "south");
-    const f = rosterPreviewFrame % Math.max(1, resolved.frameCount);
+    // Periodically showcase the new idle_emote (paw-lick / whale-tail / sunburst book) on the selected hero card!
+    const isSel = item.heroId === selectedHeroId;
+    const cycle = rosterPreviewFrame % 28;
+    const useEmote = isSel && cycle >= 12 && cycle < 24 && Boolean(s.animations.idle_emote);
+    const animName = useEmote ? "idle_emote" : "idle";
+    const resolved = s.resolveAnim(animName, "south");
+    const step = useEmote ? Math.floor((cycle - 12) / 3) : rosterPreviewFrame;
+    const f = step % Math.max(1, resolved.frameCount);
     const rect = s.getCellRect(resolved.row, resolved.startCol + f);
     const ctx = item.ctx;
     ctx.clearRect(0, 0, 108, 108);
     ctx.imageSmoothingEnabled = false;
-    const drawSz = Math.round(120 * ((s.cellWidth || 84) / 84));
-    const ox = Math.round((108 - drawSz) / 2);
-    const oy = Math.round((108 - drawSz) / 2) + 2;
-    ctx.drawImage(s.image, rect.sx, rect.sy, rect.sw, rect.sh, ox, oy, drawSz, drawSz);
+    // Keep consistent pixels-per-unit across all 3 heroes (preserving their natural height differences!)
+    // and ground footY cleanly near the bottom of the 108x108 card stage!
+    const pxScale = 1.48;
+    const drawW = Math.round((s.cellWidth || 112) * pxScale);
+    const drawH = Math.round((s.cellHeight || 112) * pxScale);
+    const footY = s.footY ?? Math.round((s.cellHeight || 112) * 0.83);
+    const ox = Math.round((108 - drawW) / 2);
+    const oy = Math.round(98 - footY * pxScale);
+    ctx.drawImage(s.image, rect.sx, rect.sy, rect.sw, rect.sh, ox, oy, drawW, drawH);
   }
 }
 

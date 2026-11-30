@@ -13,15 +13,17 @@
   "spritesheet": {
     "path": "claude.png",
     "cell_size": {
-      "width": 76,
-      "height": 76
+      "width": 112,
+      "height": 112
     },
     "sheet_size": {
-      "width": 608,
-      "height": 836
+      "width": 896,
+      "height": 6384
     },
     "columns": 8,
     "pivot": "cell-center",
+    "foot_y": 92,
+    "native_body_height": 53,
     "rows": [
       {
         "row": 0,
@@ -42,40 +44,40 @@
         "row": 1,
         "type": "animation",
         "frame_count": 8,
-        "animation": "walking",
-        "animation_group_id": "24ca2d39-791b-4797-8c95-108ec638b8f5",
+        "animation": "idle",
+        "animation_group_id": "kit-v2-claude-idle",
         "direction": "south"
       },
       {
         "row": 2,
         "type": "animation",
         "frame_count": 8,
-        "animation": "walking",
-        "animation_group_id": "24ca2d39-791b-4797-8c95-108ec638b8f5",
+        "animation": "idle",
+        "animation_group_id": "kit-v2-claude-idle",
         "direction": "south-east"
       },
       {
         "row": 3,
         "type": "animation",
         "frame_count": 8,
-        "animation": "walking",
-        "animation_group_id": "24ca2d39-791b-4797-8c95-108ec638b8f5",
+        "animation": "idle",
+        "animation_group_id": "kit-v2-claude-idle",
         "direction": "east"
       },
       {
         "row": 4,
         "type": "animation",
         "frame_count": 8,
-        "animation": "walking",
-        "animation_group_id": "24ca2d39-791b-4797-8c95-108ec638b8f5",
+        "animation": "idle",
+        "animation_group_id": "kit-v2-claude-idle",
         "direction": "north-east"
       },
       {
         "row": 5,
         "type": "animation",
         "frame_count": 8,
-        "animation": "walking",
-        "animation_group_id": "24ca2d39-791b-4797-8c95-108ec638b8f5",
+        "animation": "idle",
+        "animation_group_id": "kit-v2-claude-idle",
         "direction": "north"
       },
       {
@@ -83,43 +85,413 @@
         "type": "animation",
         "frame_count": 8,
         "animation": "idle",
-        "animation_group_id": "ab918cde-c703-4da7-a633-cd8cb28fd9f7",
-        "direction": "south"
+        "animation_group_id": "kit-v2-claude-idle",
+        "direction": "north-west"
       },
       {
         "row": 7,
         "type": "animation",
         "frame_count": 8,
         "animation": "idle",
-        "animation_group_id": "ab918cde-c703-4da7-a633-cd8cb28fd9f7",
-        "direction": "south-east"
+        "animation_group_id": "kit-v2-claude-idle",
+        "direction": "west"
       },
       {
         "row": 8,
         "type": "animation",
         "frame_count": 8,
         "animation": "idle",
-        "animation_group_id": "ab918cde-c703-4da7-a633-cd8cb28fd9f7",
-        "direction": "east"
+        "animation_group_id": "kit-v2-claude-idle",
+        "direction": "south-west"
       },
       {
         "row": 9,
         "type": "animation",
         "frame_count": 8,
-        "animation": "idle",
-        "animation_group_id": "ab918cde-c703-4da7-a633-cd8cb28fd9f7",
-        "direction": "north-east"
+        "animation": "walking",
+        "animation_group_id": "kit-v2-claude-walking",
+        "direction": "south"
       },
       {
         "row": 10,
         "type": "animation",
         "frame_count": 8,
-        "animation": "idle",
-        "animation_group_id": "ab918cde-c703-4da7-a633-cd8cb28fd9f7",
+        "animation": "walking",
+        "animation_group_id": "kit-v2-claude-walking",
+        "direction": "south-east"
+      },
+      {
+        "row": 11,
+        "type": "animation",
+        "frame_count": 8,
+        "animation": "walking",
+        "animation_group_id": "kit-v2-claude-walking",
+        "direction": "east"
+      },
+      {
+        "row": 12,
+        "type": "animation",
+        "frame_count": 8,
+        "animation": "walking",
+        "animation_group_id": "kit-v2-claude-walking",
+        "direction": "north-east"
+      },
+      {
+        "row": 13,
+        "type": "animation",
+        "frame_count": 8,
+        "animation": "walking",
+        "animation_group_id": "kit-v2-claude-walking",
         "direction": "north"
+      },
+      {
+        "row": 14,
+        "type": "animation",
+        "frame_count": 8,
+        "animation": "walking",
+        "animation_group_id": "kit-v2-claude-walking",
+        "direction": "north-west"
+      },
+      {
+        "row": 15,
+        "type": "animation",
+        "frame_count": 8,
+        "animation": "walking",
+        "animation_group_id": "kit-v2-claude-walking",
+        "direction": "west"
+      },
+      {
+        "row": 16,
+        "type": "animation",
+        "frame_count": 8,
+        "animation": "walking",
+        "animation_group_id": "kit-v2-claude-walking",
+        "direction": "south-west"
+      },
+      {
+        "row": 17,
+        "type": "animation",
+        "frame_count": 4,
+        "animation": "running",
+        "animation_group_id": "kit-v2-claude-running",
+        "direction": "south"
+      },
+      {
+        "row": 18,
+        "type": "animation",
+        "frame_count": 4,
+        "animation": "running",
+        "animation_group_id": "kit-v2-claude-running",
+        "direction": "south-east"
+      },
+      {
+        "row": 19,
+        "type": "animation",
+        "frame_count": 4,
+        "animation": "running",
+        "animation_group_id": "kit-v2-claude-running",
+        "direction": "east"
+      },
+      {
+        "row": 20,
+        "type": "animation",
+        "frame_count": 4,
+        "animation": "running",
+        "animation_group_id": "kit-v2-claude-running",
+        "direction": "north-east"
+      },
+      {
+        "row": 21,
+        "type": "animation",
+        "frame_count": 4,
+        "animation": "running",
+        "animation_group_id": "kit-v2-claude-running",
+        "direction": "north"
+      },
+      {
+        "row": 22,
+        "type": "animation",
+        "frame_count": 4,
+        "animation": "running",
+        "animation_group_id": "kit-v2-claude-running",
+        "direction": "north-west"
+      },
+      {
+        "row": 23,
+        "type": "animation",
+        "frame_count": 4,
+        "animation": "running",
+        "animation_group_id": "kit-v2-claude-running",
+        "direction": "west"
+      },
+      {
+        "row": 24,
+        "type": "animation",
+        "frame_count": 4,
+        "animation": "running",
+        "animation_group_id": "kit-v2-claude-running",
+        "direction": "south-west"
+      },
+      {
+        "row": 25,
+        "type": "animation",
+        "frame_count": 4,
+        "animation": "star_cast",
+        "animation_group_id": "kit-v2-claude-star_cast",
+        "direction": "south"
+      },
+      {
+        "row": 26,
+        "type": "animation",
+        "frame_count": 4,
+        "animation": "star_cast",
+        "animation_group_id": "kit-v2-claude-star_cast",
+        "direction": "south-east"
+      },
+      {
+        "row": 27,
+        "type": "animation",
+        "frame_count": 4,
+        "animation": "star_cast",
+        "animation_group_id": "kit-v2-claude-star_cast",
+        "direction": "east"
+      },
+      {
+        "row": 28,
+        "type": "animation",
+        "frame_count": 4,
+        "animation": "star_cast",
+        "animation_group_id": "kit-v2-claude-star_cast",
+        "direction": "north-east"
+      },
+      {
+        "row": 29,
+        "type": "animation",
+        "frame_count": 4,
+        "animation": "star_cast",
+        "animation_group_id": "kit-v2-claude-star_cast",
+        "direction": "north"
+      },
+      {
+        "row": 30,
+        "type": "animation",
+        "frame_count": 4,
+        "animation": "star_cast",
+        "animation_group_id": "kit-v2-claude-star_cast",
+        "direction": "north-west"
+      },
+      {
+        "row": 31,
+        "type": "animation",
+        "frame_count": 4,
+        "animation": "star_cast",
+        "animation_group_id": "kit-v2-claude-star_cast",
+        "direction": "west"
+      },
+      {
+        "row": 32,
+        "type": "animation",
+        "frame_count": 4,
+        "animation": "star_cast",
+        "animation_group_id": "kit-v2-claude-star_cast",
+        "direction": "south-west"
+      },
+      {
+        "row": 33,
+        "type": "animation",
+        "frame_count": 4,
+        "animation": "idle_emote",
+        "animation_group_id": "kit-v2-claude-idle_emote",
+        "direction": "south"
+      },
+      {
+        "row": 34,
+        "type": "animation",
+        "frame_count": 4,
+        "animation": "idle_emote",
+        "animation_group_id": "kit-v2-claude-idle_emote",
+        "direction": "south-east"
+      },
+      {
+        "row": 35,
+        "type": "animation",
+        "frame_count": 4,
+        "animation": "idle_emote",
+        "animation_group_id": "kit-v2-claude-idle_emote",
+        "direction": "east"
+      },
+      {
+        "row": 36,
+        "type": "animation",
+        "frame_count": 4,
+        "animation": "idle_emote",
+        "animation_group_id": "kit-v2-claude-idle_emote",
+        "direction": "north-east"
+      },
+      {
+        "row": 37,
+        "type": "animation",
+        "frame_count": 4,
+        "animation": "idle_emote",
+        "animation_group_id": "kit-v2-claude-idle_emote",
+        "direction": "north"
+      },
+      {
+        "row": 38,
+        "type": "animation",
+        "frame_count": 4,
+        "animation": "idle_emote",
+        "animation_group_id": "kit-v2-claude-idle_emote",
+        "direction": "north-west"
+      },
+      {
+        "row": 39,
+        "type": "animation",
+        "frame_count": 4,
+        "animation": "idle_emote",
+        "animation_group_id": "kit-v2-claude-idle_emote",
+        "direction": "west"
+      },
+      {
+        "row": 40,
+        "type": "animation",
+        "frame_count": 4,
+        "animation": "idle_emote",
+        "animation_group_id": "kit-v2-claude-idle_emote",
+        "direction": "south-west"
+      },
+      {
+        "row": 41,
+        "type": "animation",
+        "frame_count": 4,
+        "animation": "hurt",
+        "animation_group_id": "kit-v2-claude-hurt",
+        "direction": "south"
+      },
+      {
+        "row": 42,
+        "type": "animation",
+        "frame_count": 4,
+        "animation": "hurt",
+        "animation_group_id": "kit-v2-claude-hurt",
+        "direction": "south-east"
+      },
+      {
+        "row": 43,
+        "type": "animation",
+        "frame_count": 4,
+        "animation": "hurt",
+        "animation_group_id": "kit-v2-claude-hurt",
+        "direction": "east"
+      },
+      {
+        "row": 44,
+        "type": "animation",
+        "frame_count": 4,
+        "animation": "hurt",
+        "animation_group_id": "kit-v2-claude-hurt",
+        "direction": "north-east"
+      },
+      {
+        "row": 45,
+        "type": "animation",
+        "frame_count": 4,
+        "animation": "hurt",
+        "animation_group_id": "kit-v2-claude-hurt",
+        "direction": "north"
+      },
+      {
+        "row": 46,
+        "type": "animation",
+        "frame_count": 4,
+        "animation": "hurt",
+        "animation_group_id": "kit-v2-claude-hurt",
+        "direction": "north-west"
+      },
+      {
+        "row": 47,
+        "type": "animation",
+        "frame_count": 4,
+        "animation": "hurt",
+        "animation_group_id": "kit-v2-claude-hurt",
+        "direction": "west"
+      },
+      {
+        "row": 48,
+        "type": "animation",
+        "frame_count": 4,
+        "animation": "hurt",
+        "animation_group_id": "kit-v2-claude-hurt",
+        "direction": "south-west"
+      },
+      {
+        "row": 49,
+        "type": "animation",
+        "frame_count": 4,
+        "animation": "death",
+        "animation_group_id": "kit-v2-claude-death",
+        "direction": "south"
+      },
+      {
+        "row": 50,
+        "type": "animation",
+        "frame_count": 4,
+        "animation": "death",
+        "animation_group_id": "kit-v2-claude-death",
+        "direction": "south-east"
+      },
+      {
+        "row": 51,
+        "type": "animation",
+        "frame_count": 4,
+        "animation": "death",
+        "animation_group_id": "kit-v2-claude-death",
+        "direction": "east"
+      },
+      {
+        "row": 52,
+        "type": "animation",
+        "frame_count": 4,
+        "animation": "death",
+        "animation_group_id": "kit-v2-claude-death",
+        "direction": "north-east"
+      },
+      {
+        "row": 53,
+        "type": "animation",
+        "frame_count": 4,
+        "animation": "death",
+        "animation_group_id": "kit-v2-claude-death",
+        "direction": "north"
+      },
+      {
+        "row": 54,
+        "type": "animation",
+        "frame_count": 4,
+        "animation": "death",
+        "animation_group_id": "kit-v2-claude-death",
+        "direction": "north-west"
+      },
+      {
+        "row": 55,
+        "type": "animation",
+        "frame_count": 4,
+        "animation": "death",
+        "animation_group_id": "kit-v2-claude-death",
+        "direction": "west"
+      },
+      {
+        "row": 56,
+        "type": "animation",
+        "frame_count": 4,
+        "animation": "death",
+        "animation_group_id": "kit-v2-claude-death",
+        "direction": "south-west"
       }
     ]
   },
   "export_version": "1.0",
-  "export_date": "2026-11-29T12:14:54.990722+00:00"
+  "export_date": "2026-11-29T12:14:54.990722+00:00",
+  "kit_integrated": true,
+  "verified_sequences": 56
 }

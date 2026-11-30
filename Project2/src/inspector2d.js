@@ -1,11 +1,11 @@
-import { DIRS_8, DIR_LABELS_ZH, ANIM_LABELS_ZH } from "./spritesheet.js";
+import { DIRS_8, DIR_LABELS_ZH, ANIM_LABELS_ZH, REQUIRED_ACTIONS } from "./spritesheet.js";
 
 export function createInspector2D(root, initialSheet) {
   let sheet = initialSheet;
-  let activeAnim = Object.keys(sheet.animations)[0] || "rotations";
+  let activeAnim = "idle";
   let activeDir = "south";
-  let fps = 9;
-  let zoom = 4;
+  let fps = 8;
+  let zoom = 3;
   let playing = true;
   let bgMode = "twilight";
   let currentFrame = 0;
@@ -31,7 +31,9 @@ export function createInspector2D(root, initialSheet) {
   const fullSheetCanvas = root.querySelector("#insp-fullsheet");
 
   function renderAnimButtons() {
-    const names = [...Object.keys(sheet.animations), "rotations"];
+    const knownOrder = [...REQUIRED_ACTIONS, "rotations"];
+    const extra = Object.keys(sheet.animations).filter((k) => !knownOrder.includes(k));
+    const names = [...knownOrder.filter((k) => k === "rotations" || sheet.animations[k]), ...extra];
     if (!names.includes(activeAnim)) activeAnim = names[0];
     animButtonsEl.innerHTML = "";
     for (const name of names) {
@@ -161,12 +163,14 @@ export function createInspector2D(root, initialSheet) {
       : resolved.resolvedDir === activeDir
         ? ""
         : ` (回退至 ${DIR_LABELS_ZH[resolved.resolvedDir]})`;
-    infoEl.textContent = `${ANIM_LABELS_ZH[activeAnim] || activeAnim} · ${DIR_LABELS_ZH[activeDir]}${exactNote} · 第 ${f + 1}/${resolved.frameCount} 帧 · 单格 ${sheet.cellWidth}×${sheet.cellHeight}px`;
+    const check = sheet.verifyCompleteness ? sheet.verifyCompleteness() : null;
+    const badgeStr = check ? ` · 校验 ${check.present}/${check.total}` : "";
+    infoEl.textContent = `${ANIM_LABELS_ZH[activeAnim] || activeAnim} · ${DIR_LABELS_ZH[activeDir]}${exactNote} · 第 ${f + 1}/${resolved.frameCount} 帧 · 单格 ${sheet.cellWidth}×${sheet.cellHeight}px${badgeStr}`;
     highlightStrip();
   }
 
   function drawFullSheet() {
-    const scale = 2;
+    const scale = sheet.cellWidth >= 100 ? 1 : 2;
     fullSheetCanvas.width = sheet.sheetWidth * scale;
     fullSheetCanvas.height = sheet.sheetHeight * scale;
     const ctx = fullSheetCanvas.getContext("2d");

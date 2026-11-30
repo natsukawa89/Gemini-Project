@@ -13,15 +13,17 @@
   "spritesheet": {
     "path": "dafeiyu.png",
     "cell_size": {
-      "width": 88,
-      "height": 88
+      "width": 112,
+      "height": 112
     },
     "sheet_size": {
-      "width": 704,
-      "height": 968
+      "width": 896,
+      "height": 6384
     },
     "columns": 8,
     "pivot": "cell-center",
+    "foot_y": 92,
+    "native_body_height": 61,
     "rows": [
       {
         "row": 0,
@@ -43,7 +45,7 @@
         "type": "animation",
         "frame_count": 8,
         "animation": "idle",
-        "animation_group_id": "214b371d-7f75-4eff-a7d5-01bdc7247594",
+        "animation_group_id": "kit-v2-dafeiyu-idle",
         "direction": "south"
       },
       {
@@ -51,7 +53,7 @@
         "type": "animation",
         "frame_count": 8,
         "animation": "idle",
-        "animation_group_id": "214b371d-7f75-4eff-a7d5-01bdc7247594",
+        "animation_group_id": "kit-v2-dafeiyu-idle",
         "direction": "south-east"
       },
       {
@@ -59,7 +61,7 @@
         "type": "animation",
         "frame_count": 8,
         "animation": "idle",
-        "animation_group_id": "214b371d-7f75-4eff-a7d5-01bdc7247594",
+        "animation_group_id": "kit-v2-dafeiyu-idle",
         "direction": "east"
       },
       {
@@ -67,7 +69,7 @@
         "type": "animation",
         "frame_count": 8,
         "animation": "idle",
-        "animation_group_id": "214b371d-7f75-4eff-a7d5-01bdc7247594",
+        "animation_group_id": "kit-v2-dafeiyu-idle",
         "direction": "north-east"
       },
       {
@@ -75,51 +77,421 @@
         "type": "animation",
         "frame_count": 8,
         "animation": "idle",
-        "animation_group_id": "214b371d-7f75-4eff-a7d5-01bdc7247594",
+        "animation_group_id": "kit-v2-dafeiyu-idle",
         "direction": "north"
       },
       {
         "row": 6,
         "type": "animation",
         "frame_count": 8,
-        "animation": "walking",
-        "animation_group_id": "e948eee8-497f-4416-b6e8-a6b658b1bd35",
-        "direction": "south"
+        "animation": "idle",
+        "animation_group_id": "kit-v2-dafeiyu-idle",
+        "direction": "north-west"
       },
       {
         "row": 7,
         "type": "animation",
         "frame_count": 8,
-        "animation": "walking",
-        "animation_group_id": "e948eee8-497f-4416-b6e8-a6b658b1bd35",
-        "direction": "south-east"
+        "animation": "idle",
+        "animation_group_id": "kit-v2-dafeiyu-idle",
+        "direction": "west"
       },
       {
         "row": 8,
         "type": "animation",
         "frame_count": 8,
-        "animation": "walking",
-        "animation_group_id": "e948eee8-497f-4416-b6e8-a6b658b1bd35",
-        "direction": "east"
+        "animation": "idle",
+        "animation_group_id": "kit-v2-dafeiyu-idle",
+        "direction": "south-west"
       },
       {
         "row": 9,
         "type": "animation",
         "frame_count": 8,
         "animation": "walking",
-        "animation_group_id": "e948eee8-497f-4416-b6e8-a6b658b1bd35",
-        "direction": "north-east"
+        "animation_group_id": "kit-v2-dafeiyu-walking",
+        "direction": "south"
       },
       {
         "row": 10,
         "type": "animation",
         "frame_count": 8,
         "animation": "walking",
-        "animation_group_id": "e948eee8-497f-4416-b6e8-a6b658b1bd35",
+        "animation_group_id": "kit-v2-dafeiyu-walking",
+        "direction": "south-east"
+      },
+      {
+        "row": 11,
+        "type": "animation",
+        "frame_count": 8,
+        "animation": "walking",
+        "animation_group_id": "kit-v2-dafeiyu-walking",
+        "direction": "east"
+      },
+      {
+        "row": 12,
+        "type": "animation",
+        "frame_count": 8,
+        "animation": "walking",
+        "animation_group_id": "kit-v2-dafeiyu-walking",
+        "direction": "north-east"
+      },
+      {
+        "row": 13,
+        "type": "animation",
+        "frame_count": 8,
+        "animation": "walking",
+        "animation_group_id": "kit-v2-dafeiyu-walking",
         "direction": "north"
+      },
+      {
+        "row": 14,
+        "type": "animation",
+        "frame_count": 8,
+        "animation": "walking",
+        "animation_group_id": "kit-v2-dafeiyu-walking",
+        "direction": "north-west"
+      },
+      {
+        "row": 15,
+        "type": "animation",
+        "frame_count": 8,
+        "animation": "walking",
+        "animation_group_id": "kit-v2-dafeiyu-walking",
+        "direction": "west"
+      },
+      {
+        "row": 16,
+        "type": "animation",
+        "frame_count": 8,
+        "animation": "walking",
+        "animation_group_id": "kit-v2-dafeiyu-walking",
+        "direction": "south-west"
+      },
+      {
+        "row": 17,
+        "type": "animation",
+        "frame_count": 4,
+        "animation": "running",
+        "animation_group_id": "kit-v2-dafeiyu-running",
+        "direction": "south"
+      },
+      {
+        "row": 18,
+        "type": "animation",
+        "frame_count": 4,
+        "animation": "running",
+        "animation_group_id": "kit-v2-dafeiyu-running",
+        "direction": "south-east"
+      },
+      {
+        "row": 19,
+        "type": "animation",
+        "frame_count": 4,
+        "animation": "running",
+        "animation_group_id": "kit-v2-dafeiyu-running",
+        "direction": "east"
+      },
+      {
+        "row": 20,
+        "type": "animation",
+        "frame_count": 4,
+        "animation": "running",
+        "animation_group_id": "kit-v2-dafeiyu-running",
+        "direction": "north-east"
+      },
+      {
+        "row": 21,
+        "type": "animation",
+        "frame_count": 4,
+        "animation": "running",
+        "animation_group_id": "kit-v2-dafeiyu-running",
+        "direction": "north"
+      },
+      {
+        "row": 22,
+        "type": "animation",
+        "frame_count": 4,
+        "animation": "running",
+        "animation_group_id": "kit-v2-dafeiyu-running",
+        "direction": "north-west"
+      },
+      {
+        "row": 23,
+        "type": "animation",
+        "frame_count": 4,
+        "animation": "running",
+        "animation_group_id": "kit-v2-dafeiyu-running",
+        "direction": "west"
+      },
+      {
+        "row": 24,
+        "type": "animation",
+        "frame_count": 4,
+        "animation": "running",
+        "animation_group_id": "kit-v2-dafeiyu-running",
+        "direction": "south-west"
+      },
+      {
+        "row": 25,
+        "type": "animation",
+        "frame_count": 4,
+        "animation": "star_cast",
+        "animation_group_id": "kit-v2-dafeiyu-star_cast",
+        "direction": "south"
+      },
+      {
+        "row": 26,
+        "type": "animation",
+        "frame_count": 4,
+        "animation": "star_cast",
+        "animation_group_id": "kit-v2-dafeiyu-star_cast",
+        "direction": "south-east"
+      },
+      {
+        "row": 27,
+        "type": "animation",
+        "frame_count": 4,
+        "animation": "star_cast",
+        "animation_group_id": "kit-v2-dafeiyu-star_cast",
+        "direction": "east"
+      },
+      {
+        "row": 28,
+        "type": "animation",
+        "frame_count": 4,
+        "animation": "star_cast",
+        "animation_group_id": "kit-v2-dafeiyu-star_cast",
+        "direction": "north-east"
+      },
+      {
+        "row": 29,
+        "type": "animation",
+        "frame_count": 4,
+        "animation": "star_cast",
+        "animation_group_id": "kit-v2-dafeiyu-star_cast",
+        "direction": "north"
+      },
+      {
+        "row": 30,
+        "type": "animation",
+        "frame_count": 4,
+        "animation": "star_cast",
+        "animation_group_id": "kit-v2-dafeiyu-star_cast",
+        "direction": "north-west"
+      },
+      {
+        "row": 31,
+        "type": "animation",
+        "frame_count": 4,
+        "animation": "star_cast",
+        "animation_group_id": "kit-v2-dafeiyu-star_cast",
+        "direction": "west"
+      },
+      {
+        "row": 32,
+        "type": "animation",
+        "frame_count": 4,
+        "animation": "star_cast",
+        "animation_group_id": "kit-v2-dafeiyu-star_cast",
+        "direction": "south-west"
+      },
+      {
+        "row": 33,
+        "type": "animation",
+        "frame_count": 4,
+        "animation": "idle_emote",
+        "animation_group_id": "kit-v2-dafeiyu-idle_emote",
+        "direction": "south"
+      },
+      {
+        "row": 34,
+        "type": "animation",
+        "frame_count": 4,
+        "animation": "idle_emote",
+        "animation_group_id": "kit-v2-dafeiyu-idle_emote",
+        "direction": "south-east"
+      },
+      {
+        "row": 35,
+        "type": "animation",
+        "frame_count": 4,
+        "animation": "idle_emote",
+        "animation_group_id": "kit-v2-dafeiyu-idle_emote",
+        "direction": "east"
+      },
+      {
+        "row": 36,
+        "type": "animation",
+        "frame_count": 4,
+        "animation": "idle_emote",
+        "animation_group_id": "kit-v2-dafeiyu-idle_emote",
+        "direction": "north-east"
+      },
+      {
+        "row": 37,
+        "type": "animation",
+        "frame_count": 4,
+        "animation": "idle_emote",
+        "animation_group_id": "kit-v2-dafeiyu-idle_emote",
+        "direction": "north"
+      },
+      {
+        "row": 38,
+        "type": "animation",
+        "frame_count": 4,
+        "animation": "idle_emote",
+        "animation_group_id": "kit-v2-dafeiyu-idle_emote",
+        "direction": "north-west"
+      },
+      {
+        "row": 39,
+        "type": "animation",
+        "frame_count": 4,
+        "animation": "idle_emote",
+        "animation_group_id": "kit-v2-dafeiyu-idle_emote",
+        "direction": "west"
+      },
+      {
+        "row": 40,
+        "type": "animation",
+        "frame_count": 4,
+        "animation": "idle_emote",
+        "animation_group_id": "kit-v2-dafeiyu-idle_emote",
+        "direction": "south-west"
+      },
+      {
+        "row": 41,
+        "type": "animation",
+        "frame_count": 4,
+        "animation": "hurt",
+        "animation_group_id": "kit-v2-dafeiyu-hurt",
+        "direction": "south"
+      },
+      {
+        "row": 42,
+        "type": "animation",
+        "frame_count": 4,
+        "animation": "hurt",
+        "animation_group_id": "kit-v2-dafeiyu-hurt",
+        "direction": "south-east"
+      },
+      {
+        "row": 43,
+        "type": "animation",
+        "frame_count": 4,
+        "animation": "hurt",
+        "animation_group_id": "kit-v2-dafeiyu-hurt",
+        "direction": "east"
+      },
+      {
+        "row": 44,
+        "type": "animation",
+        "frame_count": 4,
+        "animation": "hurt",
+        "animation_group_id": "kit-v2-dafeiyu-hurt",
+        "direction": "north-east"
+      },
+      {
+        "row": 45,
+        "type": "animation",
+        "frame_count": 4,
+        "animation": "hurt",
+        "animation_group_id": "kit-v2-dafeiyu-hurt",
+        "direction": "north"
+      },
+      {
+        "row": 46,
+        "type": "animation",
+        "frame_count": 4,
+        "animation": "hurt",
+        "animation_group_id": "kit-v2-dafeiyu-hurt",
+        "direction": "north-west"
+      },
+      {
+        "row": 47,
+        "type": "animation",
+        "frame_count": 4,
+        "animation": "hurt",
+        "animation_group_id": "kit-v2-dafeiyu-hurt",
+        "direction": "west"
+      },
+      {
+        "row": 48,
+        "type": "animation",
+        "frame_count": 4,
+        "animation": "hurt",
+        "animation_group_id": "kit-v2-dafeiyu-hurt",
+        "direction": "south-west"
+      },
+      {
+        "row": 49,
+        "type": "animation",
+        "frame_count": 4,
+        "animation": "death",
+        "animation_group_id": "kit-v2-dafeiyu-death",
+        "direction": "south"
+      },
+      {
+        "row": 50,
+        "type": "animation",
+        "frame_count": 4,
+        "animation": "death",
+        "animation_group_id": "kit-v2-dafeiyu-death",
+        "direction": "south-east"
+      },
+      {
+        "row": 51,
+        "type": "animation",
+        "frame_count": 4,
+        "animation": "death",
+        "animation_group_id": "kit-v2-dafeiyu-death",
+        "direction": "east"
+      },
+      {
+        "row": 52,
+        "type": "animation",
+        "frame_count": 4,
+        "animation": "death",
+        "animation_group_id": "kit-v2-dafeiyu-death",
+        "direction": "north-east"
+      },
+      {
+        "row": 53,
+        "type": "animation",
+        "frame_count": 4,
+        "animation": "death",
+        "animation_group_id": "kit-v2-dafeiyu-death",
+        "direction": "north"
+      },
+      {
+        "row": 54,
+        "type": "animation",
+        "frame_count": 4,
+        "animation": "death",
+        "animation_group_id": "kit-v2-dafeiyu-death",
+        "direction": "north-west"
+      },
+      {
+        "row": 55,
+        "type": "animation",
+        "frame_count": 4,
+        "animation": "death",
+        "animation_group_id": "kit-v2-dafeiyu-death",
+        "direction": "west"
+      },
+      {
+        "row": 56,
+        "type": "animation",
+        "frame_count": 4,
+        "animation": "death",
+        "animation_group_id": "kit-v2-dafeiyu-death",
+        "direction": "south-west"
       }
     ]
   },
   "export_version": "1.0",
-  "export_date": "2026-11-29T12:03:37.275531+00:00"
+  "export_date": "2026-11-29T12:03:37.275531+00:00",
+  "kit_integrated": true,
+  "verified_sequences": 56
 }
