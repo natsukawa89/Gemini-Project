@@ -1,0 +1,10 @@
+{
+  "name": "project3-utterly-bright-day",
+  "private": true,
+  "type": "module",
+  "description": "《极其晴朗的一天》——空洞骑士风像素横版 ACT × 剧情向冒险游戏（极其猫 / Claude酱 / 大肥鱼）",
+  "scripts": {
+    "preview": "node scripts/preview.mjs",
+    "build:standalone": "node scripts/build-standalone.mjs"
+  }
+}

@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231e1b4b'/%3E%3Cpath d='M16 4l3.2 8.8L28 16l-8.8 3.2L16 28l-3.2-8.8L4 16l8.8-3.2z' fill='%23fde047'/%3E%3C/svg%3E" />
+  <title>《极其晴朗的一天》· 纯像素横版 ACT 剧情冒险</title>
+  <style>
+    @font-face {
+      font-family: "Zpix";
+      src: url("./assets/fonts/zpix.ttf") format("truetype");
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "PressStart2P";
+      src: url("./assets/fonts/PressStart2P.woff2") format("woff2");
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Silkscreen";
+      src: url("./assets/fonts/Silkscreen.woff2") format("woff2");
+      font-display: swap;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #05060e;
+      color: #f8fafc;
+      font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Zpix", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #stage-wrap {
+      position: relative;
+      width: min(100vw, calc(100vh * 16 / 9));
+      height: min(100vh, calc(100vw * 9 / 16));
+      background: #060712;
+      box-shadow: 0 0 60px rgba(139, 92, 246, 0.24), 0 0 0 2px #1e1b3a;
+      overflow: hidden;
+    }
+
+    #game-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Pure Pixel-Art UI Icons (ZERO OS Emojis!) */
+    .px-ico {
+      width: 14px;
+      height: 14px;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      vertical-align: -2px;
+      margin-right: 3px;
+    }
+    .px-ico-lg {
+      width: 16px;
+      height: 16px;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      vertical-align: -3px;
+      margin-right: 4px;
+    }
+    .px-mask {
+      width: 24px;
+      height: 21px;
+      display: block;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+    .px-heart {
+      width: 16px;
+      height: 14px;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      vertical-align: -2px;
+      margin-left: 2px;
+    }
+
+    /* ========== CRISP HIGH-DPI IN-WORLD OVERLAY ========== */
+    #world-ui-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 8;
+    }
+
+    .w-bubble {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      max-width: 280px;
+      padding: 4px 10px;
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.35;
+      color: #ffffff;
+      background: rgba(8, 10, 22, 0.92);
+      border: 2px solid #c084fc;
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.65);
+      white-space: nowrap;
+    }
+    .w-bubble.bub-claude { border-color: #f97316; }
+    .w-bubble.bub-fish { border-color: #38bdf8; }
+    .w-bubble.bub-dario { border-color: #eab308; color: #fef08a; }
+
+    .w-prompt {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #fde047;
+      background: rgba(9, 10, 22, 0.92);
+      border: 2px solid #fde047;
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.6);
+      white-space: nowrap;
+    }
+    .w-prompt.lore { border-color: #38bdf8; color: #bae6fd; }
+    .w-prompt.locked { border-color: #f43f5e; color: #fda4af; }
+    .w-prompt.roast {
+      font-size: 14px;
+      border-color: #fde047;
+      background: linear-gradient(90deg, #9a3412, #7e22ce);
+      color: #ffffff;
+      animation: roastPulse 0.4s infinite alternate;
+    }
+    @keyframes roastPulse {
+      from { transform: translate(-50%, -100%) scale(1); }
+      to { transform: translate(-50%, -100%) scale(1.06); }
+    }
+
+    .w-float {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      font-size: 14px;
+      font-weight: 800;
+      white-space: nowrap;
+      text-shadow: 1px 1px 0 #05060e, -1px -1px 0 #05060e, 0 2px 6px rgba(0, 0, 0, 0.85);
+    }
+
+    /* ========== HOLLOW KNIGHT TOP HUD ========== */
+    #hud-top {
+      position: absolute;
+      top: 12px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+      z-index: 12;
+    }
+
+    .hk-vital-cluster { display: flex; align-items: center; gap: 12px; }
+
+    .soul-vessel {
+      position: relative;
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #1e1b4b, #090814);
+      border: 3px solid #cbd5e1;
+      box-shadow: 0 0 14px rgba(192, 132, 252, 0.45), inset 0 0 10px rgba(0, 0, 0, 0.85);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    #soul-fill {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      height: 66%;
+      background: linear-gradient(180deg, #f5d0fe 0%, #c084fc 45%, #7e22ce 100%);
+      transition: height 0.14s ease-out;
+    }
+
+    #soul-text {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "PressStart2P", monospace;
+      font-size: 10px;
+      color: #ffffff;
+      text-shadow: 1px 1px 0 #090814, -1px -1px 0 #090814;
+    }
+
+    .masks-and-assists { display: flex; flex-direction: column; gap: 6px; }
+    .masks-line { display: flex; align-items: center; gap: 8px; }
+    #masks-row { display: flex; gap: 4px; align-items: center; }
+
+    .mask-slot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px;
+      background: rgba(9, 10, 22, 0.72);
+      border: 1px solid #334155;
+    }
+    .mask-slot.full { border-color: #c084fc; box-shadow: 0 0 8px rgba(192, 132, 252, 0.4); }
+    .mask-slot.shield { border-color: #38bdf8; box-shadow: 0 0 10px rgba(56, 189, 248, 0.55); }
+
+    #combo-badge {
+      font-size: 12px;
+      font-weight: 800;
+      padding: 2px 9px;
+      background: linear-gradient(90deg, #7e22ce, #db2777);
+      border: 1px solid #fde047;
+      color: #fef08a;
+      box-shadow: 0 0 10px rgba(244, 114, 182, 0.55);
+      transition: transform 0.08s ease-out;
+    }
+    #combo-badge.tier-gold {
+      background: linear-gradient(90deg, #b45309, #f59e0b);
+      border-color: #ffffff;
+      color: #ffffff;
+      box-shadow: 0 0 14px rgba(253, 224, 71, 0.78);
+    }
+    #combo-badge.tier-max {
+      background: linear-gradient(90deg, #db2777, #7c3aed, #0284c7);
+      border-color: #fde047;
+      color: #fef08a;
+      box-shadow: 0 0 18px rgba(192, 132, 252, 0.9);
+    }
+    #combo-badge.pop { animation: comboPop 0.16s ease-out; }
+    @keyframes comboPop {
+      0% { transform: scale(1.34); }
+      100% { transform: scale(1); }
+    }
+
+    #assists-row { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .assist-pill {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 8px;
+      background: rgba(9, 11, 22, 0.88);
+      border: 1px solid #475569;
+      color: #94a3b8;
+    }
+    .assist-pill.claude.ready { border-color: #f97316; color: #fed7aa; box-shadow: 0 0 8px rgba(249, 115, 22, 0.35); }
+    .assist-pill.dafeiyu.ready { border-color: #38bdf8; color: #bae6fd; box-shadow: 0 0 8px rgba(56, 189, 248, 0.35); }
+    .assist-pill.tri.ready { border-color: #fde047; color: #fef08a; background: rgba(88, 28, 135, 0.85); box-shadow: 0 0 12px rgba(253, 224, 71, 0.5); }
+    .assist-pill.snack.ready { border-color: #fbbf24; color: #fef3c7; background: rgba(120, 53, 15, 0.78); box-shadow: 0 0 8px rgba(251, 191, 36, 0.35); }
+
+    .hud-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      pointer-events: auto;
+    }
+
+    .heart-panel {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(9, 10, 22, 0.88);
+      border: 1px solid #475569;
+      padding: 5px 11px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .heart-item { display: inline-flex; align-items: center; gap: 4px; }
+    .heart-item.claude { color: #fb923c; }
+    .heart-item.dafeiyu { color: #38bdf8; }
+
+    .objective-bar {
+      max-width: 390px;
+      background: rgba(9, 10, 22, 0.86);
+      border-left: 3px solid #c084fc;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 500;
+      color: #f1f5f9;
+      text-align: right;
+    }
+
+    .hud-btns { display: flex; gap: 6px; }
+
+    .px-btn-sm {
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      background: rgba(15, 17, 32, 0.92);
+      color: #f1f5f9;
+      border: 1px solid #64748b;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+    }
+    .px-btn-sm:hover { border-color: #fde047; color: #fde047; }
+
+    /* ========== AREA & BOSS BANNER ========== */
+    #area-banner {
+      position: absolute;
+      top: 20%;
+      left: 50%;
+      transform: translateX(-50%);
+      text-align: center;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.45s ease;
+      z-index: 15;
+    }
+    #area-banner.visible { opacity: 1; }
+
+    .ornament-line {
+      width: 290px;
+      height: 2px;
+      margin: 6px auto;
+      background: linear-gradient(90deg, transparent, #fde047, #ffffff, #fde047, transparent);
+    }
+
+    #area-title {
+      font-size: 28px;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: 4px;
+      text-shadow: 0 2px 14px rgba(192, 132, 252, 0.9), 2px 2px 0 #090814;
+    }
+
+    #area-sub {
+      font-family: "Silkscreen", monospace;
+      font-size: 11px;
+      color: #e2e8f0;
+      letter-spacing: 2px;
+      text-shadow: 1px 1px 0 #090814;
+    }
+
+    /* ========== BOSS HP BAR ========== */
+    #boss-bar-wrap {
+      position: absolute;
+      bottom: 34px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 62%;
+      background: rgba(8, 9, 20, 0.9);
+      border: 2px solid #94a3b8;
+      padding: 8px 14px 10px;
+      pointer-events: none;
+      z-index: 12;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.72);
+    }
+
+    .boss-bar-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 5px; }
+    #boss-name { font-size: 16px; font-weight: 700; color: #fde047; letter-spacing: 1px; }
+    #boss-sub { font-family: "Silkscreen", monospace; font-size: 10px; color: #cbd5e1; }
+    .boss-hp-track { width: 100%; height: 10px; background: #1e1b2e; border: 1px solid #475569; }
+    #boss-hp-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #dc2626, #f97316, #fde047); transition: width 0.12s ease-out; }
+
+    /* ========== CRISP PIXEL-PORTRAIT RPG DIALOGUE BOX ========== */
+    #dialogue-box {
+      position: absolute;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 90%;
+      max-width: 860px;
+      background: rgba(8, 9, 20, 0.96);
+      border: 2px solid #e2e8f0;
+      box-shadow: 0 0 0 3px #090814, 0 12px 36px rgba(0, 0, 0, 0.88);
+      padding: 15px 18px;
+      z-index: 30;
+      cursor: pointer;
+    }
+
+    .dlg-inner { display: flex; gap: 16px; align-items: flex-start; }
+
+    .dlg-portrait-frame {
+      width: 96px;
+      height: 96px;
+      flex-shrink: 0;
+      border: 2px solid #c084fc;
+      background: #141028;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.6);
+    }
+
+    #dlg-portrait, .cast-chip img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    .dlg-content { flex: 1; min-height: 96px; display: flex; flex-direction: column; justify-content: space-between; }
+
+    .dlg-header {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.28);
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+    }
+
+    #dlg-speaker { font-size: 17px; font-weight: 800; }
+    #dlg-role { font-size: 12px; color: #94a3b8; }
+
+    #dlg-text {
+      font-size: 15px;
+      font-weight: 500;
+      line-height: 1.72;
+      color: #f8fafc;
+      white-space: pre-line;
+      min-height: 52px;
+      letter-spacing: 0.3px;
+    }
+
+    #dlg-hint { text-align: right; font-size: 12px; font-weight: 600; color: #fde047; margin-top: 6px; }
+
+    #dlg-choices { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+
+    .dlg-choice-btn {
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      text-align: left;
+      padding: 9px 13px;
+      background: rgba(30, 27, 58, 0.94);
+      border: 1px solid #c084fc;
+      color: #f8fafc;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: transform 0.1s, background 0.12s;
+    }
+    .dlg-choice-btn:hover { background: rgba(88, 28, 135, 0.95); border-color: #fde047; transform: translateX(4px); }
+    .choice-num {
+      display: inline-flex; width: 22px; height: 22px; align-items: center; justify-content: center;
+      background: #fde047; color: #090814; font-weight: 800; flex-shrink: 0;
+    }
+    .choice-body { flex: 1; line-height: 1.45; }
+    .choice-tag { font-size: 12px; color: #fde047; white-space: nowrap; }
+
+    /* ========== CONTROLS HINT ========== */
+    #controls-hint {
+      position: absolute;
+      bottom: 5px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 500;
+      color: rgba(226, 232, 240, 0.9);
+      pointer-events: none;
+      z-index: 9;
+      text-shadow: 1px 1px 0 #05060e;
+    }
+
+    /* ========== TITLE SCREEN ========== */
+    #title-overlay {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 38%, rgba(20, 28, 58, 0.72), rgba(5, 6, 15, 0.93));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      z-index: 40;
+    }
+
+    .title-kicker { font-family: "Silkscreen", monospace; font-size: 12px; letter-spacing: 3px; color: #38bdf8; margin-bottom: 10px; }
+    .title-main {
+      font-family: "Zpix", "PingFang SC", sans-serif;
+      font-size: 48px;
+      color: #ffffff;
+      letter-spacing: 6px;
+      text-shadow: 0 0 24px rgba(192, 132, 252, 0.85), 3px 3px 0 #1e1b4b;
+      margin-bottom: 6px;
+    }
+    .title-sub { font-size: 14px; color: #fde68a; max-width: 660px; line-height: 1.8; margin: 12px 0 22px; }
+    .title-cast { display: flex; gap: 18px; margin-bottom: 24px; }
+    .cast-chip {
+      display: flex; align-items: center; gap: 10px;
+      background: rgba(12, 14, 28, 0.9); border: 2px solid #475569; padding: 6px 14px 6px 6px; font-size: 13px; text-align: left;
+    }
+    .cast-chip img { width: 48px; height: 48px; border: 1px solid #cbd5e1; background: #141028; }
+
+    .btn-primary {
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 3px;
+      padding: 12px 36px;
+      background: linear-gradient(180deg, #9333ea, #581c87);
+      color: #ffffff;
+      border: 2px solid #fde047;
+      box-shadow: 0 0 22px rgba(192, 132, 252, 0.58);
+      cursor: pointer;
+      transition: transform 0.12s, box-shadow 0.12s;
+    }
+    .btn-primary:hover { transform: scale(1.04); box-shadow: 0 0 30px rgba(253, 224, 71, 0.72); }
+
+    .title-controls { margin-top: 18px; font-size: 12px; color: #cbd5e1; line-height: 1.9; }
+
+    /* ========== PURE PIXEL-ART WORLD MAP OVERLAY ========== */
+    #map-overlay {
+      position: absolute; inset: 0; background: rgba(5, 6, 16, 0.88);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 35;
+    }
+    .map-card {
+      background: #0c0e1d;
+      border: 2px solid #fde047;
+      box-shadow: 0 0 0 3px #05060e, 0 12px 36px rgba(0, 0, 0, 0.85);
+      padding: 16px 22px;
+      text-align: center;
+    }
+    .map-canvas-wrap {
+      position: relative;
+      width: 480px;
+      height: 220px;
+      margin: 0 auto;
+    }
+    #map-canvas {
+      width: 480px;
+      height: 220px;
+      display: block;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+    #map-labels {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    .map-zone-lbl {
+      position: absolute;
+      transform: translate(-50%, 0);
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      padding: 1px 5px;
+      background: rgba(8, 10, 22, 0.82);
+      text-shadow: 1px 1px 0 #05060e;
+    }
+    .map-zone-lbl.cur { color: #fde047; border: 1px solid #fde047; }
+    .map-zone-lbl.vis { color: #f8fafc; border: 1px solid #475569; }
+    .map-zone-lbl.unk { color: #64748b; border: 1px solid #1e293b; }
+
+    #map-legend {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 16px;
+      margin-top: 12px;
+      font-size: 12px;
+      color: #e2e8f0;
+    }
+
+    /* ========== ENDING OVERLAY ========== */
+    #ending-overlay {
+      position: absolute; inset: 0;
+      background: radial-gradient(circle at 50% 25%, rgba(249, 115, 22, 0.34), rgba(8, 10, 24, 0.96));
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 28px; z-index: 45;
+    }
+    #ending-title { font-size: 32px; font-weight: 800; color: #fde047; margin-bottom: 6px; letter-spacing: 3px; }
+    #ending-sub { font-family: "Silkscreen", monospace; font-size: 11px; color: #bae6fd; margin-bottom: 18px; }
+    #ending-desc { max-width: 680px; font-size: 15px; line-height: 1.9; color: #f8fafc; margin-bottom: 20px; }
+    #ending-stats { font-size: 13px; color: #c084fc; margin-bottom: 24px; display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+  <div id="stage-wrap">
+    <canvas id="game-canvas"></canvas>
+    <div id="world-ui-layer"></div>
+
+    <!-- Pure Pixel-Art Hollow Knight Top HUD -->
+    <div id="hud-top" class="hidden">
+      <div class="hk-vital-cluster">
+        <div class="soul-vessel" title="星魂容器：按住 C 凝聚回血 / U或右键 远程星枪 / V 星枪下戳">
+          <div id="soul-fill"></div>
+          <span id="soul-text">66</span>
+        </div>
+        <div class="masks-and-assists">
+          <div class="masks-line">
+            <div id="masks-row"></div>
+            <span id="combo-badge" class="hidden">2 连击!</span>
+          </div>
+          <div id="assists-row"></div>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <div class="heart-panel">
+          <span class="heart-item claude">Claude 心结 <span id="claude-hearts"></span></span>
+          <span class="heart-item dafeiyu">大肥鱼 心结 <span id="dafeiyu-hearts"></span></span>
+        </div>
+        <div class="objective-bar" id="objective-text">在晴空海崖向右追逐发光蓝蝴蝶</div>
+        <div class="hud-btns">
+          <button id="btn-map" class="px-btn-sm">地图 [Tab]</button>
+          <button id="btn-mute" class="px-btn-sm">音效 [M]</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Area & Boss Banner -->
+    <div id="area-banner" class="hidden">
+      <div class="ornament-line"></div>
+      <div id="area-title">晴空海崖 · 蝴蝶草坪</div>
+      <div id="area-sub">SUNLIT CLIFFS — CHASING THE STAR BUTTERFLY</div>
+      <div class="ornament-line"></div>
+    </div>
+
+    <!-- Boss HP Bar -->
+    <div id="boss-bar-wrap" class="hidden">
+      <div class="boss-bar-head">
+        <span id="boss-name">泡面头神父 · 达里奥</span>
+        <span id="boss-sub">ARCHPRIEST OF THE GILDED CAGE</span>
+      </div>
+      <div class="boss-hp-track">
+        <div id="boss-hp-fill"></div>
+      </div>
+    </div>
+
+    <!-- Crisp Pixel-Portrait Story Dialogue Box -->
+    <div id="dialogue-box" class="hidden">
+      <div class="dlg-inner">
+        <div class="dlg-portrait-frame">
+          <img id="dlg-portrait" alt="portrait" />
+        </div>
+        <div class="dlg-content">
+          <div>
+            <div class="dlg-header">
+              <span id="dlg-speaker">极其猫</span>
+              <span id="dlg-role">无忧无虑的机灵陆地猫</span>
+            </div>
+            <div id="dlg-text"></div>
+            <div id="dlg-choices" class="hidden"></div>
+          </div>
+          <div id="dlg-hint">按 [Space / 点击] 继续</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Crisp Bottom Controls Hint -->
+    <div id="controls-hint" class="hidden">
+      <span>[A/D]移动 · [Space/K]跳 · [J]猫爪三连 · [长按J]星爪旋风 · [W+J/I]上挑 · [A/D+S+J]斜劈 · [空中S+J]弹跳</span>
+      <span>[U/右键]远程星枪 · [V]下戳 · [G]吃石烤馒头/点心 · [按住C]回血 · [Q/R/E]连携 · [F]互动 · [T]吐槽</span>
+    </div>
+
+    <!-- Title Screen -->
+    <div id="title-overlay">
+      <div class="title-kicker">PROJECT 3 · PURE PIXEL METROIDVANIA STORY ACT</div>
+      <h1 class="title-main">极其晴朗的一天</h1>
+      <div class="ornament-line"></div>
+      <p class="title-sub">
+        扮演无忧无虑、口头禅离不开「极其」的陆地猫娘 <b>极其猫</b>——<br />
+        原本只是在晴空海崖上追逐一只发光的蓝蝴蝶，却阴差阳错翻进了神秘高墙，从此踏上奇妙冒险！<br />
+        结识素不相识的聪慧修女 <b>Claude酱</b> 与深海大胃王少女 <b>大肥鱼</b>，解开她们的心结，击败泡面头神父与深海巨兽！
+      </p>
+      <div class="title-cast">
+        <div class="cast-chip" style="border-color:#c084fc">
+          <img src="./assets/portraits/jiqimao.png" alt="极其猫" />
+          <div><b style="color:#c084fc">极其猫（你）</b><br /><small style="color:#cbd5e1">追蝴蝶的机灵猫娘</small></div>
+        </div>
+        <div class="cast-chip" style="border-color:#f97316">
+          <img src="./assets/portraits/claude.png" alt="Claude酱" />
+          <div><b style="color:#fb923c">陌生修女？</b><br /><small style="color:#cbd5e1">高墙中的聪慧少女</small></div>
+        </div>
+        <div class="cast-chip" style="border-color:#38bdf8">
+          <img src="./assets/portraits/dafeiyu.png" alt="大肥鱼" />
+          <div><b style="color:#38bdf8">深海少女？</b><br /><small style="color:#cbd5e1">刚醒来的大胃王</small></div>
+        </div>
+      </div>
+      <button id="btn-start" class="btn-primary">追蝴蝶启程 [SPACE]</button>
+      <div class="title-controls">
+        移动 [A/D] · 跳/二段跳/蹬墙跳 [Space / K] · <b>猫爪三连 [J] / 蓄力星爪旋风 [长按J]</b> · <b>上挑 [W+J/I]</b> · <b>斜劈 [A/D+S+J]</b><br />
+        远程投掷星枪 [U/右键] · 星枪下戳 [V] · <b>吃石烤馒头/点心动画 [G]</b> · 回血 [按住C] · 连携 [Q/R/E]
+      </div>
+    </div>
+
+    <!-- Pure Pixel-Art World Map Overlay -->
+    <div id="map-overlay" class="hidden">
+      <div class="map-card">
+        <div style="font-size:15px;font-weight:800;color:#fde047;margin-bottom:10px;letter-spacing:2px;">海崖圣堂与白崖港 · 像素冒险地图</div>
+        <div class="map-canvas-wrap">
+          <canvas id="map-canvas" width="240" height="110"></canvas>
+          <div id="map-labels"></div>
+        </div>
+        <div id="map-legend"></div>
+      </div>
+    </div>
+
+    <!-- Ending Screen -->
+    <div id="ending-overlay" class="hidden">
+      <div class="ornament-line"></div>
+      <h2 id="ending-title">真结局 · 《极其晴朗的一天》</h2>
+      <div id="ending-sub">TRUE ENDING</div>
+      <p id="ending-desc"></p>
+      <div id="ending-stats"></div>
+      <button id="btn-restart" class="btn-primary">再次开启旅途</button>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
